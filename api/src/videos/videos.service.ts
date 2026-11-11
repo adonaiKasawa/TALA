@@ -90,7 +90,9 @@ export class VideosService {
     const c = this.config.value;
     if (data.size > c.MEDIA_MAX_BYTES)
       throw new BadRequestException('Le fichier dépasse la taille autorisée.');
-    await this.storage.reserve(data.size);
+    await this.storage.reserve(
+      data.editRecipe?.clips ? Math.max(data.size * 2, 33554432) : data.size,
+    );
     const video = await this.db.$transaction(
       async (tx) => {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${actor.issuer + '|' + actor.subject},0))`;
@@ -181,7 +183,12 @@ export class VideosService {
       { timeout: 30000 },
     );
   }
-  async saveOverlay(id: string, actor: Principal, bytes: Buffer) {
+  async savePng(
+    id: string,
+    actor: Principal,
+    bytes: Buffer,
+    kind: 'overlay' | 'cover',
+  ) {
     await this.owned(id, actor);
     if (
       bytes.length < 33 ||
@@ -191,7 +198,7 @@ export class VideosService {
         .equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) ||
       bytes.toString('ascii', 12, 16) !== 'IHDR'
     )
-      throw new BadRequestException('Un calque PNG valide est requis.');
+      throw new BadRequestException('Une image PNG valide est requise.');
     const width = bytes.readUInt32BE(16),
       height = bytes.readUInt32BE(20);
     if (
@@ -207,14 +214,19 @@ export class VideosService {
       const v = await tx.video.findFirstOrThrow({
         where: { id, ...this.owner(actor) },
       });
+      const recipe = editRecipe.parse(v.editRecipe || {});
       if (
         !['draft', 'uploading'].includes(v.status) ||
-        !editRecipe.parse(v.editRecipe || {}).overlay
+        v.expiresAt < new Date() ||
+        !(kind === 'cover' ? recipe.customCover : recipe.overlay)
       )
         throw new ConflictException('Ce montage ne peut plus être modifié.');
-      await this.storage.saveOverlay(id, bytes);
+      await this.storage.savePng(id, kind, bytes);
     });
-    return { message: 'Calque enregistré.' };
+    return {
+      message:
+        kind === 'cover' ? 'Couverture enregistrée.' : 'Calque enregistré.',
+    };
   }
   async complete(id: string, actor: Principal) {
     await this.owned(id, actor);
@@ -232,7 +244,8 @@ export class VideosService {
         throw new BadRequestException(
           'Le fichier n’est pas complètement envoyé.',
         );
-      if (editRecipe.parse(v.editRecipe || {}).overlay) {
+      const recipe = editRecipe.parse(v.editRecipe || {});
+      if (recipe.overlay) {
         try {
           if ((await this.storage.size(id, 'overlay.png')) < 33)
             throw new Error();
@@ -241,6 +254,13 @@ export class VideosService {
             'Le calque du montage n’est pas complètement envoyé.',
           );
         }
+      }
+      if (recipe.customCover) {
+        const size = await this.storage.size(id, 'cover.png').catch(() => 0);
+        if (size < 33)
+          throw new BadRequestException(
+            'Envoyez la couverture personnalisée avant de terminer.',
+          );
       }
       return tx.video.update({
         where: { id },
@@ -431,7 +451,11 @@ export class VideosService {
     if (
       !video ||
       !['ready', 'published'].includes(video.status) ||
-      video.driver !== 'local'
+      (video.driver !== 'local' &&
+        !(
+          file === 'thumbnail' &&
+          editRecipe.parse(video.editRecipe || {}).customCover
+        ))
     )
       throw new NotFoundException();
     return file === 'video'

@@ -38,6 +38,36 @@ jest.mock(
   () => require('react-native-safe-area-context/jest/mock').default,
 );
 afterEach(() => jest.clearAllMocks());
+test('le minuteur précède la prise et le montage reçoit toutes les séquences', async () => {
+  jest.useFakeTimers();
+  const captured = jest.fn(async () => {});
+  let renderer!: Renderer.ReactTestRenderer;
+  try {
+    await Renderer.act(async () => {
+      renderer = Renderer.create(<CaptureScreen close={() => {}} gallery={async () => {}} captured={captured} />);
+    });
+    const press = (label: string) => renderer.root.findAllByProps({ accessibilityLabel: label })[0].props.onPress();
+    await Renderer.act(async () => {
+      renderer.root.findByType('CameraNative' as never).props.onStarted();
+      press('Prises multiples');
+      press('Minuteur : désactivé');
+    });
+    for (const [index, path] of ['/cache/prise-1.mp4', '/cache/prise-2.mp4'].entries()) {
+      await Renderer.act(async () => press('Enregistrer une vidéo'));
+      await Renderer.act(async () => jest.advanceTimersByTimeAsync(2000));
+      expect(mockStart).toHaveBeenCalledTimes(index);
+      await Renderer.act(async () => jest.advanceTimersByTimeAsync(1000));
+      expect(mockStart).toHaveBeenCalledTimes(index + 1);
+      await Renderer.act(async () => mockStart.mock.calls[index][0](path));
+      expect(captured).not.toHaveBeenCalled();
+    }
+    await Renderer.act(async () => press('Monter 2 prises'));
+    expect(captured).toHaveBeenCalledWith('/cache/prise-1.mp4', 'none', ['/cache/prise-2.mp4']);
+  } finally {
+    if (renderer) await Renderer.act(async () => renderer.unmount());
+    jest.useRealTimers();
+  }
+});
 beforeEach(() => {
   AppState.currentState = 'active';
 });
@@ -52,6 +82,8 @@ test('caméra : ouverture directe, galerie accessible et effet transmis avec la 
   });
   const camera = renderer.root.findByType('CameraNative' as never);
   expect(camera.props.isActive).toBe(true);
+  expect(renderer.root.findAllByProps({accessibilityLabel:'Durée 180 secondes'})[0].props.accessibilityState.selected).toBe(true);
+  await Renderer.act(async()=>renderer.root.findAllByProps({accessibilityLabel:'Durée 15 secondes'})[0].props.onPress());
   await Renderer.act(async () =>
     renderer.root
       .findAllByProps({ accessibilityLabel: 'Ouvrir la galerie' })[0]
@@ -70,7 +102,7 @@ test('caméra : ouverture directe, galerie accessible et effet transmis avec la 
       .props.onPress(),
   );
   expect(mockOutput.createRecorder).toHaveBeenCalledWith({
-    maxDuration: 180,
+    maxDuration: 15,
     maxFileSize: 500 * 1024 * 1024,
   });
   expect(mockStart).toHaveBeenCalledTimes(1);

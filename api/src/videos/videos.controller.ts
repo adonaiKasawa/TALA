@@ -25,7 +25,12 @@ import {
 } from '../auth/auth.metadata.js';
 import { VideosService } from './videos.service.js';
 import { MuxService } from './mux.service.js';
-import { createVideo, patchVideo, videoId } from './video.schema.js';
+import {
+  createVideo,
+  editRecipe,
+  patchVideo,
+  videoId,
+} from './video.schema.js';
 import {
   CaptionsService,
   captionBody,
@@ -151,6 +156,21 @@ export class VideosController {
     @CurrentPrincipal() actor: Principal,
     @Req() req: Request,
   ) {
+    return this.uploadPng(id, actor, req, 'overlay');
+  }
+  @Put('videos/:id/cover') cover(
+    @Param('id') id: string,
+    @CurrentPrincipal() actor: Principal,
+    @Req() req: Request,
+  ) {
+    return this.uploadPng(id, actor, req, 'cover');
+  }
+  private async uploadPng(
+    id: string,
+    actor: Principal,
+    req: Request,
+    kind: 'overlay' | 'cover',
+  ) {
     id = videoId.parse(id);
     await this.videos.owned(id, actor);
     if (req.get('content-type')?.split(';')[0] !== 'image/png')
@@ -176,7 +196,7 @@ export class VideosController {
     } finally {
       clearTimeout(timer);
     }
-    return this.videos.saveOverlay(id, actor, Buffer.concat(parts));
+    return this.videos.savePng(id, actor, Buffer.concat(parts), kind);
   }
   @Post('videos/:id/complete') complete(
     @Param('id') id: string,
@@ -219,6 +239,9 @@ export class VideosController {
     return {
       video: this.videos.view(v),
       ...playback,
+      ...(editRecipe.parse(v.editRecipe || {}).customCover
+        ? { thumbnail: this.videos.localUrl(v.id, 'thumbnail') }
+        : {}),
       captions: await this.captions.tracks(v.id),
     };
   }

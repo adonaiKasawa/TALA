@@ -17,8 +17,20 @@ const files = [
   'prepared.mp4',
   'candidate.mp4',
   'overlay.png',
+  'cover.png',
   'poster.jpg',
   'poster.tmp.jpg',
+  'timed.ass',
+  'clip-0.bin',
+  'clip-1.bin',
+  'clip-2.bin',
+  'clip-3.bin',
+  'clip-4.bin',
+  'clip-5.bin',
+  'clip-6.bin',
+  'clip-7.bin',
+  'clip-8.bin',
+  'clip-9.bin',
 ] as const;
 export type MediaFile = (typeof files)[number];
 @Injectable()
@@ -77,8 +89,8 @@ export class PrivateStorage implements OnModuleInit {
   async size(id: string, file: MediaFile) {
     return (await stat(await this.path(id, file))).size;
   }
-  async saveOverlay(id: string, bytes: Buffer) {
-    const file = await open(await this.path(id, 'overlay.png'), 'w');
+  async savePng(id: string, kind: 'overlay' | 'cover', bytes: Buffer) {
+    const file = await open(await this.path(id, `${kind}.png`), 'w');
     try {
       await file.writeFile(bytes);
       await file.sync();
@@ -89,11 +101,22 @@ export class PrivateStorage implements OnModuleInit {
   async stream(id: string, file: MediaFile, start?: number, end?: number) {
     return createReadStream(await this.path(id, file), { start, end });
   }
-  async removeFiles(id: string, sourceOnly = false) {
+  async removeFiles(id: string, sourceOnly = false, retainCover = false) {
     // Callers must first load the owned Video row; the private root is service-owned.
     for (const file of sourceOnly
-      ? (['source.bin', 'candidate.mp4', 'overlay.png'] as MediaFile[])
+      ? files.filter(
+          (file) =>
+            file.startsWith('clip-') ||
+            [
+              'source.bin',
+              'candidate.mp4',
+              'overlay.png',
+              'cover.png',
+              'timed.ass',
+            ].includes(file),
+        )
       : files) {
+      if (file === 'poster.jpg' && retainCover) continue;
       const path = await this.path(id, file);
       try {
         await unlink(path);

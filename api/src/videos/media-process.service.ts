@@ -1,11 +1,23 @@
 import { Injectable } from '@nestjs/common';
 import { spawn } from 'node:child_process';
 import { editRecipe } from './video.schema.js';
-import { copyFile, open, stat, rename, unlink } from 'node:fs/promises';
+import { cropFrame } from './framing.js';
+import {
+  copyFile,
+  open,
+  stat,
+  rename,
+  unlink,
+  writeFile,
+} from 'node:fs/promises';
+import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
-import { createReadStream } from 'node:fs';
+import { createReadStream, createWriteStream } from 'node:fs';
+import { pipeline } from 'node:stream/promises';
 import { VideoConfig } from './video-config.service.js';
-import { PrivateStorage } from './private-storage.service.js';
+import { PrivateStorage, type MediaFile } from './private-storage.service.js';
+import { timelineGraph } from './timeline-graph.js';
+import { timedTextAss, type TimedText } from './timed-text.js';
 import type { Video } from '../generated/prisma/client.js';
 type Probe = {
   format: { duration: string; format_name: string };
@@ -33,11 +45,13 @@ export class MediaProcess {
     args: string[],
     signal?: AbortSignal,
     timeout = this.config.value.MEDIA_PROCESS_TIMEOUT_MS,
+    cwd?: string,
   ) {
     return new Promise<{ stdout: string; stderr: string }>(
       (resolve, reject) => {
         const child = spawn(executable, args, {
           shell: false,
+          cwd,
           windowsHide: true,
           stdio: ['ignore', 'pipe', 'pipe'],
         });
@@ -90,7 +104,7 @@ export class MediaProcess {
       path,
     ];
   }
-  ffmpeg(args: string[], signal?: AbortSignal) {
+  ffmpeg(args: string[], signal?: AbortSignal, cwd?: string) {
     return this.run(
       this.config.value.FFMPEG_PATH,
       [
@@ -108,6 +122,8 @@ export class MediaProcess {
         ...args,
       ],
       signal,
+      undefined,
+      cwd,
     );
   }
   async probe(path: string, signal?: AbortSignal): Promise<Probe> {
@@ -143,8 +159,116 @@ export class MediaProcess {
     }
   }
   async analyze(v: Video, signal?: AbortSignal) {
-    const source = await this.storage.path(v.id, 'source.bin'),
-      file = await open(source, 'r');
+    const recipe = editRecipe.parse(v.editRecipe || {});
+    const source = await this.storage.path(v.id, 'source.bin');
+    if (!recipe.clips)
+      return {
+        ...(await this.analyzeClip(v, source, signal)),
+        timeline: false as const,
+      };
+    if (
+      (await stat(source)).size !== v.expectedBytes ||
+      recipe.clips.reduce((size, clip) => size + clip.bytes, 0) !==
+        v.expectedBytes
+    )
+      throw new RejectedMedia('MEDIA_SIZE_MISMATCH');
+    let offset = 0;
+    const clips: Awaited<ReturnType<MediaProcess['analyzeClip']>>[] = [];
+    for (const { bytes, ...edit } of recipe.clips) {
+      const path = await this.storage.path(
+        v.id,
+        `clip-${clips.length}.bin` as MediaFile,
+      );
+      await pipeline(
+        createReadStream(source, { start: offset, end: offset + bytes - 1 }),
+        createWriteStream(path),
+        { signal },
+      );
+      clips.push(
+        await this.analyzeClip(
+          {
+            ...v,
+            expectedBytes: bytes,
+            editRecipe: {
+              ...edit,
+              ...(recipe.framing ? { framing: recipe.framing } : {}),
+              ...(recipe.grading ? { grading: recipe.grading } : {}),
+            },
+            thumbnailTime: 0,
+          },
+          path,
+          signal,
+        ),
+      );
+      offset += bytes;
+    }
+    if (clips.some((clip) => this.hdr(clip.video)))
+      throw new RejectedMedia('MEDIA_EDIT_HDR_UNSUPPORTED');
+    const overlap = recipe.transition === 'dissolve' ? 0.25 : 0;
+    if (overlap && clips.some((clip) => clip.duration < 0.5))
+      throw new RejectedMedia('MEDIA_EDIT_RANGE');
+    const duration =
+      clips.reduce((seconds, clip) => seconds + clip.duration, 0) -
+      overlap * (clips.length - 1);
+    if (
+      duration > this.config.value.MEDIA_MAX_DURATION ||
+      (v.kind === 'short' && duration > 180)
+    )
+      throw new RejectedMedia('MEDIA_DURATION_LIMIT');
+    if (v.thumbnailTime >= duration)
+      throw new RejectedMedia('MEDIA_THUMBNAIL_RANGE');
+    this.validateTexts(recipe.timedTexts, duration);
+    const first = clips[0];
+    const scale = Math.min(
+      1,
+      1920 / Math.max(first.width, first.height),
+      1080 / Math.min(first.width, first.height),
+    );
+    return {
+      timeline: true as const,
+      clips,
+      overlap,
+      transition: recipe.transition,
+      duration,
+      fps: 30,
+      width: Math.max(16, Math.floor((first.width * scale) / 2) * 2),
+      height: Math.max(16, Math.floor((first.height * scale) / 2) * 2),
+      overlay: recipe.overlay,
+      timedTexts: recipe.timedTexts,
+      sourceHash: await this.hashSource(source, signal),
+    };
+  }
+  private hdr(video: Probe['streams'][number]) {
+    return (
+      ['smpte2084', 'arib-std-b67'].includes(video.color_transfer || '') ||
+      /p(?:10|12|16)(?:le|be)?$/.test(video.pix_fmt || '')
+    );
+  }
+  private async hashSource(source: string, signal?: AbortSignal) {
+    const hash = createHash('sha256');
+    for await (const chunk of createReadStream(source, { signal }))
+      hash.update(chunk as Buffer);
+    return hash.digest('hex');
+  }
+  private validateTexts(texts: TimedText[], duration: number) {
+    if (texts.some((layer) => layer.end > duration + 0.05))
+      throw new RejectedMedia('MEDIA_EDIT_RANGE');
+  }
+  private async writeTexts(
+    id: string,
+    texts: TimedText[],
+    width: number,
+    height: number,
+  ) {
+    if (texts.length)
+      await writeFile(
+        await this.storage.path(id, 'timed.ass'),
+        timedTextAss(texts, width, height),
+        { mode: 0o600 },
+      );
+  }
+  private async analyzeClip(v: Video, source: string, signal?: AbortSignal) {
+    const file = await open(source, 'r');
     const head = Buffer.alloc(16);
     try {
       await file.read(head, 0, 16, 0);
@@ -197,8 +321,10 @@ export class MediaProcess {
       end < sourceDuration - 0.001 ||
       recipe.speed !== 1 ||
       recipe.muted ||
-      recipe.overlay;
-    const videoFilters = `trim=start=${recipe.start}:end=${end},setpts=(PTS-STARTPTS)/${recipe.speed},fps=${fps}`;
+      recipe.overlay ||
+      !!recipe.framing ||
+      !!recipe.grading?.intensity ||
+      recipe.timedTexts.length > 0;
     const audioFilters = `atrim=start=${recipe.start}:end=${end},asetpts=PTS-STARTPTS,atempo=${recipe.speed}`;
     if (
       !video.width ||
@@ -214,14 +340,28 @@ export class MediaProcess {
       throw new RejectedMedia('MEDIA_DIMENSIONS_LIMIT');
     if (v.thumbnailTime >= duration)
       throw new RejectedMedia('MEDIA_THUMBNAIL_RANGE');
-    const hash = createHash('sha256');
-    for await (const chunk of createReadStream(source)) {
-      if (signal?.aborted) throw new Error('MEDIA_CANCELLED');
-      hash.update(chunk as Buffer);
-    }
+    this.validateTexts(recipe.timedTexts, duration);
     const rotation =
       Math.abs(video.side_data_list?.find((s) => s.rotation)?.rotation || 0) %
       180;
+    const width = rotation === 90 ? video.height : video.width;
+    const height = rotation === 90 ? video.width : video.height;
+    const crop = recipe.framing && cropFrame(width, height, recipe.framing);
+    if (crop && (crop.width < 16 || crop.height < 16))
+      throw new RejectedMedia('MEDIA_DIMENSIONS_LIMIT');
+    const grade = recipe.grading;
+    const videoFilters = [
+      `trim=start=${recipe.start}:end=${end}`,
+      `setpts=(PTS-STARTPTS)/${recipe.speed}`,
+      `fps=${fps}`,
+      ...(crop ? [crop.filter] : []),
+      ...(grade?.intensity
+        ? [
+            `eq=contrast=${(1 + (grade.contrast - 1) * grade.intensity).toFixed(4)}:saturation=${(1 + (grade.saturation - 1) * grade.intensity).toFixed(4)}`,
+          ]
+        : []),
+      ...(recipe.timedTexts.length ? ['ass=timed.ass'] : []),
+    ].join(',');
     return {
       source,
       probe,
@@ -233,10 +373,11 @@ export class MediaProcess {
       audioFilters,
       muted: recipe.muted,
       overlay: recipe.overlay,
+      timedTexts: recipe.timedTexts,
       fps,
-      width: rotation === 90 ? video.height : video.width,
-      height: rotation === 90 ? video.width : video.height,
-      sourceHash: hash.digest('hex'),
+      width: crop ? crop.width : width,
+      height: crop ? crop.height : height,
+      sourceHash: await this.hashSource(source, signal),
     };
   }
   async prepare(
@@ -244,8 +385,11 @@ export class MediaProcess {
     info: Awaited<ReturnType<MediaProcess['analyze']>>,
     signal?: AbortSignal,
   ) {
+    if (info.timeline) return this.prepareTimeline(v, info, signal);
     const output = await this.storage.path(v.id, 'prepared.mp4'),
       candidate = await this.storage.path(v.id, 'candidate.mp4');
+    const cwd = dirname(candidate);
+    await this.writeTexts(v.id, info.timedTexts, info.width, info.height);
     const overlayPath = info.overlay
       ? await this.storage.path(v.id, 'overlay.png')
       : null;
@@ -263,9 +407,7 @@ export class MediaProcess {
       : [];
     const composition = (index: number, label: string) =>
       `[0:v:0]${info.videoFilters}[base];[${index}:v:0]scale=${info.width}:${info.height},format=rgba[art];[base][art]overlay=0:0:eof_action=repeat:format=auto,format=yuv420p[${label}]`;
-    const hdr =
-      ['smpte2084', 'arib-std-b67'].includes(info.video.color_transfer || '') ||
-      /p(?:10|12|16)(?:le|be)?$/.test(info.video.pix_fmt || '');
+    const hdr = this.hdr(info.video);
     const canPreserveLocal =
       !hdr &&
       info.video.codec_name === 'h264' &&
@@ -348,6 +490,7 @@ export class MediaProcess {
         candidate,
       ],
       signal,
+      cwd,
     );
     const result = await this.probe(candidate, signal),
       stream = result.streams.find((s) => s.codec_type === 'video');
@@ -375,6 +518,7 @@ export class MediaProcess {
         '-',
       ],
       signal,
+      cwd,
     );
     const quality = Number(stats.stderr.match(/All:([0-9.]+)/)?.[1]);
     const size = (await stat(candidate)).size;
@@ -458,16 +602,136 @@ export class MediaProcess {
       preparedBytes: size,
     };
   }
-  async thumbnail(v: Video, signal?: AbortSignal) {
-    const input = await this.storage.path(v.id, 'prepared.mp4'),
-      temp = await this.storage.path(v.id, 'poster.tmp.jpg');
+  private async prepareTimeline(
+    v: Video,
+    info: Extract<
+      Awaited<ReturnType<MediaProcess['analyze']>>,
+      { timeline: true }
+    >,
+    signal?: AbortSignal,
+  ) {
+    const output = await this.storage.path(v.id, 'prepared.mp4');
+    const candidate = await this.storage.path(v.id, 'candidate.mp4');
+    const cwd = dirname(candidate);
+    await this.writeTexts(v.id, info.timedTexts, info.width, info.height);
+    const inputs = info.clips.flatMap((clip) => this.input(clip.source));
+    if (info.overlay)
+      inputs.push(
+        '-protocol_whitelist',
+        'file',
+        '-f',
+        'image2',
+        '-pattern_type',
+        'none',
+        '-i',
+        await this.storage.path(v.id, 'overlay.png'),
+      );
     await this.ffmpeg(
       [
         '-v',
         'error',
-        '-ss',
-        String(v.thumbnailTime),
-        ...this.input(input),
+        '-xerror',
+        ...inputs,
+        '-filter_complex',
+        timelineGraph(info, true),
+        '-map',
+        '[edited]',
+        '-map',
+        '[audio]',
+        '-map_metadata',
+        '-1',
+        '-c:v',
+        'libx264',
+        '-crf',
+        '14',
+        '-preset',
+        'medium',
+        '-threads',
+        '2',
+        '-pix_fmt',
+        'yuv420p',
+        '-c:a',
+        'aac',
+        '-b:a',
+        '192k',
+        '-movflags',
+        '+faststart',
+        '-fs',
+        String(Math.min(1073741824, Math.max(33554432, v.expectedBytes * 4))),
+        candidate,
+      ],
+      signal,
+      cwd,
+    );
+    const result = await this.probe(candidate, signal);
+    const video = result.streams.find(
+      (stream) => stream.codec_type === 'video',
+    );
+    if (
+      !video ||
+      video.width !== info.width ||
+      video.height !== info.height ||
+      Math.abs(Number(result.format.duration) - info.duration) > 0.25
+    )
+      throw new RejectedMedia('MEDIA_OUTPUT_MISMATCH');
+    const index = info.clips.length + Number(info.overlay);
+    const stats = await this.ffmpeg(
+      [
+        '-v',
+        'info',
+        '-xerror',
+        ...inputs,
+        ...this.input(candidate),
+        '-filter_complex',
+        `${timelineGraph(info, false)};[${index}:v:0]setpts=PTS-STARTPTS[dist];[edited][dist]ssim`,
+        '-an',
+        '-f',
+        'null',
+        '-',
+      ],
+      signal,
+      cwd,
+    );
+    const quality = Number(stats.stderr.match(/All:([0-9.]+)/)?.[1]);
+    if (!Number.isFinite(quality) || quality < 0.985)
+      throw new RejectedMedia('MEDIA_QUALITY_CHECK_FAILED');
+    await rename(candidate, output);
+    return {
+      optimization: 'timeline-h264-crf14-ssim-v1',
+      qualityScore: quality,
+      preparedBytes: (await stat(output)).size,
+    };
+  }
+  async thumbnail(v: Video, signal?: AbortSignal) {
+    const custom = editRecipe.parse(v.editRecipe || {}).customCover;
+    const input = await this.storage.path(
+        v.id,
+        custom ? 'cover.png' : 'prepared.mp4',
+      ),
+      temp = await this.storage.path(v.id, 'poster.tmp.jpg');
+    const poster = await this.storage.path(v.id, 'poster.jpg');
+    if (
+      custom &&
+      v.temporaryCleanedAt &&
+      (await stat(poster).catch(() => null))
+    )
+      return;
+    await this.ffmpeg(
+      [
+        '-v',
+        'error',
+        ...(custom
+          ? [
+              '-protocol_whitelist',
+              'file',
+              '-f',
+              'image2',
+              '-pattern_type',
+              'none',
+              '-i',
+              input,
+            ]
+          : ['-ss', String(v.thumbnailTime), ...this.input(input)]),
         '-map',
         '0:v:0',
         '-frames:v',
@@ -482,6 +746,6 @@ export class MediaProcess {
     );
     if (!(await stat(temp)).size)
       throw new RejectedMedia('MEDIA_THUMBNAIL_FAILED');
-    await rename(temp, await this.storage.path(v.id, 'poster.jpg'));
+    await rename(temp, poster);
   }
 }

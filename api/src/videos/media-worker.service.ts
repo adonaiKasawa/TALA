@@ -8,6 +8,7 @@ import { MuxService } from './mux.service.js';
 import { MediaQueue } from './media-queue.service.js';
 import { Worker } from 'bullmq';
 import type { Prisma } from '../generated/prisma/client.js';
+import { editRecipe } from './video.schema.js';
 const processing = [
   'queued',
   'analyzing',
@@ -211,6 +212,8 @@ export class MediaWorker implements OnModuleDestroy {
             id,
             video.driver === 'local' &&
               ['ready', 'published'].includes(video.status),
+            ['ready', 'published'].includes(video.status) &&
+              editRecipe.parse(video.editRecipe || {}).customCover,
           );
           await update({ temporaryCleanedAt: new Date() });
         }

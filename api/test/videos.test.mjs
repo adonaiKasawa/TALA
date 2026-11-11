@@ -366,6 +366,49 @@ test('Montage : recettes invalides refusées avant tout import', async () => {
     assert.equal((await api('/videos','POST',{title:'Montage invalide',size:source.length,editRecipe})).status,400);
   }
 });
+test('Timeline : deux séquences, carré, fondu et texte minuté réellement encodés', async () => {
+  const solid = (color) => execFileSync(process.env.FFMPEG_PATH, [
+    '-v', 'error', '-f', 'lavfi', '-i', `color=${color}:s=160x284:r=30`,
+    '-t', '2', '-c:v', 'libx264', '-movflags', 'frag_keyframe+empty_moov', '-f', 'mp4', '-',
+  ]);
+  const first = solid('red'), second = solid('blue');
+  const bundle = Buffer.concat([first, second]);
+  const editRecipe = {
+    clips: [
+      { bytes: first.length, start: 0.25, end: 1.25 },
+      { bytes: second.length, start: 0.5, end: 1.5, muted: true },
+    ],
+    framing: { ratio: '1:1', zoom: 1, x: 0.5, y: 0.7 },
+    transition: 'dissolve',
+    timedTexts: [{ text: 'TALA', start: 0.2, end: 0.65 }],
+  };
+  const invalid = await api('/videos', 'POST', { title: 'Taille incohérente', size: bundle.length - 1, editRecipe });
+  assert.equal(invalid.status, 400);
+  const draft = await reserve({ size: bundle.length, editRecipe });
+  const split = first.length + 16;
+  assert.equal((await api(`/videos/${draft.id}/content`, 'PUT', bundle.subarray(0, split), tokenA, { 'upload-offset': '0' })).status, 200);
+  assert.equal((await api(`/videos/${draft.id}/content`, 'PUT', bundle.subarray(split), tokenA, { 'upload-offset': String(split) })).status, 200);
+  assert.equal((await api(`/videos/${draft.id}/complete`, 'POST')).status, 201);
+  await worker.process(draft.id);
+  const rendered = await db.video.findUniqueOrThrow({ where: { id: draft.id } });
+  assert.equal(rendered.status, 'ready', rendered.errorCode || '');
+  assert.equal(rendered.width, 160);
+  assert.equal(rendered.height, 160);
+  assert.ok(Math.abs(rendered.duration - 1.75) < 0.05);
+  assert.ok(rendered.qualityScore >= 0.985);
+  const output = await storage.path(draft.id, 'prepared.mp4');
+  const frame = (time) => execFileSync(process.env.FFMPEG_PATH, ['-v', 'error', '-ss', String(time), '-i', output, '-frames:v', '1', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-']);
+  const brightPixels = (pixels) => {
+    let count = 0;
+    for (let i = 0; i < pixels.length; i += 3) if (Math.min(pixels[i], pixels[i + 1], pixels[i + 2]) > 210) count++;
+    return count;
+  };
+  const before = frame(0.1), during = frame(0.4), after = frame(1.5);
+  assert.ok(before[0] > 200 && after[2] > 200, 'L’ordre des séquences doit être conservé.');
+  assert.equal(brightPixels(before), 0);
+  assert.ok(brightPixels(during) > 0, 'Le texte doit apparaître pendant sa fenêtre.');
+  assert.equal(brightPixels(after), 0);
+});
 test('Calque privé : propriétaire, PNG borné, envoi obligatoire et rendu réellement intégré',async()=>{
  const v=await reserve({editRecipe:{overlay:true}});
  await api(`/videos/${v.id}/content`,'PUT',source,tokenA,{'upload-offset':'0'});
@@ -383,6 +426,24 @@ test('Calque privé : propriétaire, PNG borné, envoi obligatoire et rendu rée
  assert.equal(video.status,'ready',video.errorCode||'');assert.ok(video.qualityScore>=.985);
  const pixels=execFileSync(process.env.FFMPEG_PATH,['-v','error','-i',await storage.path(v.id,'prepared.mp4'),'-frames:v','1','-vf','scale=1:1','-pix_fmt','rgb24','-f','rawvideo','-'],{stdio:['ignore','pipe','pipe']});
  assert.ok(pixels[0]>230&&pixels[1]<20&&pixels[2]>230,'Le calque doit être visible dans les pixels encodés.');
+});
+test('Couverture personnalisée : contrôle du propriétaire et miniature publiée', async () => {
+  const draft = await reserve({ editRecipe: { customCover: true } });
+  await api(`/videos/${draft.id}/content`, 'PUT', source, tokenA, { 'upload-offset': '0' });
+  assert.equal((await api(`/videos/${draft.id}/complete`, 'POST')).status, 400);
+  const png = execFileSync(process.env.FFMPEG_PATH, ['-v', 'error', '-f', 'lavfi', '-i', 'color=red:s=160x160', '-frames:v', '1', '-c:v', 'png', '-f', 'image2pipe', '-']);
+  assert.equal((await api(`/videos/${draft.id}/cover`, 'PUT', png, tokenB, { 'content-type': 'image/png' })).status, 404);
+  assert.equal((await api(`/videos/${draft.id}/cover`, 'PUT', png, tokenA, { 'content-type': 'image/png' })).status, 200);
+  assert.equal((await api(`/videos/${draft.id}/complete`, 'POST')).status, 201);
+  await worker.process(draft.id);
+  const playback = await (await api(`/videos/${draft.id}/playback`)).json();
+  const response = await fetch(playback.thumbnail);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('content-type'), 'image/jpeg');
+  const pixels = execFileSync(process.env.FFMPEG_PATH, ['-v', 'error', '-i', await storage.path(draft.id, 'poster.jpg'), '-vf', 'scale=1:1', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-']);
+  assert.ok(pixels[0] > 220 && pixels[1] < 20 && pixels[2] < 20);
+  await storage.removeFiles(draft.id, false, true);
+  assert.equal((await fetch(playback.thumbnail)).status, 200);
 });
 test('Lecture privée signée, HTTP Range et refus des signatures altérées', async () => {
   const playback = await (await api(`/videos/${videoId}/playback`)).json();
