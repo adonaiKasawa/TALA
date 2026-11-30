@@ -10,6 +10,7 @@ import {
 import { feedRequest } from '../feed/api';
 import { Creator } from '../feed/Library';
 import { VideoGrid, type GridItem } from './VideoGrid';
+import { ActiveChallenges } from '../video/Challenges';
 type Results = {
   creators: { username: string; displayName: string }[];
   videos: GridItem[];
@@ -73,7 +74,7 @@ export function SearchScreen({ signedIn }: { signedIn: boolean }) {
         )}
         {loading && <Text style={s.muted}>Recherche…</Text>}
         {query.trim().length < 2 && (
-          <Text style={s.empty}>Une idée, un créateur, une découverte.</Text>
+          <ActiveChallenges signedIn={signedIn} />
         )}
         {result && (
           <>
@@ -83,18 +84,38 @@ export function SearchScreen({ signedIn }: { signedIn: boolean }) {
             {result.creators.map(p => (
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel={
+                  'Voir le profil de ' + p.displayName + ', @' + p.username
+                }
                 key={p.username}
                 style={s.person}
                 onPress={() => setCreator(p.username)}
               >
-                <Text style={s.white}>{p.displayName}</Text>
-                <Text style={s.muted}>@{p.username}</Text>
+                <View style={s.avatar}>
+                  <Text style={s.avatarText}>
+                    {(p.displayName || p.username).slice(0, 1).toUpperCase()}
+                  </Text>
+                </View>
+                <View style={s.flex}>
+                  <Text style={s.white}>{p.displayName}</Text>
+                  <Text style={s.username}>@{p.username}</Text>
+                </View>
               </Pressable>
             ))}
             {result.hashtags.length > 0 && (
-              <Text style={s.tags}>
-                {result.hashtags.map(v => '#' + v).join('   ')}
-              </Text>
+              <View style={s.tags}>
+                {result.hashtags.map(v => (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={'Rechercher le hashtag ' + v}
+                    key={v}
+                    onPress={() => setQuery(v)}
+                    style={s.chip}
+                  >
+                    <Text style={s.chipText}>#{v}</Text>
+                  </Pressable>
+                ))}
+              </View>
             )}
             {result.videos.length > 0 && <Text style={s.heading}>Vidéos</Text>}
             <VideoGrid items={result.videos} signedIn={signedIn} />
@@ -154,10 +175,42 @@ const s = StyleSheet.create({
     color: '#fff',
     paddingHorizontal: 20,
   },
-  person: { paddingHorizontal: 20, paddingVertical: 12, gap: 4 },
-  white: { color: '#fff', fontSize: 16 },
+  person: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 20,
+    paddingVertical: 8,
+    minHeight: 60,
+  },
+  avatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#30271c',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: { color: '#ffc64b', fontSize: 18, fontWeight: '800' },
+  white: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  username: { color: '#aaa', fontSize: 14, marginTop: 2 },
   muted: { color: '#aaa', paddingHorizontal: 20 },
   empty: { padding: 32, textAlign: 'center', color: '#aaa' },
   error: { color: '#ff9db2', padding: 20 },
-  tags: { color: '#ffc64b', paddingHorizontal: 20 },
+  tags: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    paddingHorizontal: 20,
+  },
+  chip: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    borderRadius: 999,
+    backgroundColor: '#242629',
+    borderWidth: 1,
+    borderColor: '#303236',
+  },
+  chipText: { color: '#ffc64b', fontSize: 14, fontWeight: '600' },
 });

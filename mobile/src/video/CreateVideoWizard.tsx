@@ -31,6 +31,7 @@ import { CaptureScreen } from './CaptureScreen';
 import { ChallengePicker } from './Challenges';
 import { pickCover } from './pick-cover';
 import { emptyArtwork, type Artwork } from './artwork';
+import { ProjectHistory, type ProjectSnapshot } from './project-history';
 import {
   request,
   uploadVideoBlock,
@@ -38,6 +39,8 @@ import {
 } from '../services/session';
 import {
   clipDuration,
+  transitionOverlap,
+  transitionLimit,
   type ClipEdit,
   type Transition,
 } from './editing';
@@ -88,10 +91,14 @@ export function CreateVideoWizard({
     [file, setFile] = useState<LocalClip | null>(null);
   const [clips, setClips] = useState<LocalClip[]>([]);
   const [transition, setTransition] = useState<Transition>('cut');
+  const [transitionDuration, setTransitionDuration] = useState<number>();
   const [challengeId, setChallengeId] = useState('');
   const linkedChallenge = useRef('');
   const [customCover, setCustomCover] = useState<string>();
   const drafts = useRef(new Map<string, Composition>());
+  const projectHistory = useRef(new ProjectHistory());
+  const [editorRevision, setEditorRevision] = useState(0);
+  const [, refreshHistory] = useState(0);
   const [title, setTitle] = useState(''),
     [description, setDescription] = useState(''),
     [visibility, setVisibility] = useState<'private' | 'public' | 'unlisted'>(
@@ -166,6 +173,8 @@ export function CreateVideoWizard({
         setOwner(identity.id);
         if (saved) {
           setClips(saved.clips);
+          saved.clips.forEach(clip => cached.current.add(clip.path));
+          saved.retainedPaths?.forEach(path => cached.current.add(path));
           const selected =
             saved.clips[
               Math.max(0, Math.min(saved.clips.length - 1, saved.selected))
@@ -176,11 +185,12 @@ export function CreateVideoWizard({
             drafts.current.set(clip.path, {
               edit: clip.edit,
               duration: clip.duration,
-              cover: 0,
+              cover: saved.covers?.[clip.path] || 0,
               art: saved.composition?.art || emptyArtwork(),
             }),
           );
           setTransition(saved.transition);
+          setTransitionDuration(saved.transitionDuration);
           setTitle(saved.title);
           setDescription(saved.description);
           setVisibility(saved.visibility);
@@ -209,7 +219,66 @@ export function CreateVideoWizard({
   const projectEdits = clips.map(
     clip => drafts.current.get(clip.path)?.edit || clip.edit,
   );
-  const totalDuration = projectDuration(projectEdits, transition);
+  const totalDuration = projectDuration(projectEdits, transition, transitionDuration);
+  function snapshot(current?: Composition): ProjectSnapshot {
+    const global = current || composition;
+    return {
+      clips,
+      selected: file?.path || '',
+      transition,
+      transitionDuration,
+      compositions: Object.fromEntries(clips.map(clip => {
+        const value = clip.path === file?.path && global
+          ? global
+          : drafts.current.get(clip.path) || {
+              edit: clip.edit, duration: clip.duration, cover: 0,
+              art: global?.art || emptyArtwork(),
+            };
+        return [clip.path, {
+          ...value,
+          art: global?.art || value.art,
+          edit: {
+            ...value.edit,
+            framing: global?.edit.framing,
+            grading: global?.edit.grading,
+            vfx: global?.edit.vfx,
+            timedTexts: global?.edit.timedTexts,
+          },
+        }];
+      })),
+    };
+  }
+  // Structural changes are individual commands; selection never changes the recipe.
+  useEffect(() => {
+    if (clips.length) {
+      projectHistory.current.record(snapshot());
+      refreshHistory(value => value + 1);
+    }
+    // Composition changes are recorded by the editor callback, grouped per gesture.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clips, transition, transitionDuration]);
+  function checkpoint(current: Composition) {
+    projectHistory.current.record(snapshot(current), 'edit:' + file?.path);
+    if (file) drafts.current.set(file.path, current);
+    setComposition(current);
+    refreshHistory(value => value + 1);
+  }
+  function restoreProject(value: ProjectSnapshot | null) {
+    if (!value) return;
+    drafts.current = new Map(Object.entries(value.compositions));
+    const selected = value.clips.find(clip => clip.path === value.selected) || value.clips[0];
+    const restored = value.compositions[selected.path];
+    setClips(value.clips);
+    setFile(selected);
+    setTransition(value.transition);
+    setTransitionDuration(value.transitionDuration);
+    setComposition(restored);
+    setDuration(restored.duration);
+    setEdit(restored.edit);
+    setCover(restored.cover);
+    setSeekTo(restored.edit.start);
+    setEditorRevision(revision => revision + 1);
+  }
   const latestDraft = useRef<Parameters<typeof saveDraft>[1] | null>(null);
   latestDraft.current = file
     ? {
@@ -222,6 +291,7 @@ export function CreateVideoWizard({
         selected: clips.findIndex(clip => clip.path === file.path),
         composition,
         transition,
+        transitionDuration,
         title,
         description,
         visibility,
@@ -229,6 +299,8 @@ export function CreateVideoWizard({
         challengeId,
         serverId: id,
         overlay,
+        retainedPaths: [...cached.current],
+        covers: Object.fromEntries(clips.map(clip => [clip.path, drafts.current.get(clip.path)?.cover || 0])),
       }
     : null;
   useEffect(() => {
@@ -250,6 +322,7 @@ export function CreateVideoWizard({
     clips,
     composition,
     transition,
+    transitionDuration,
     title,
     description,
     visibility,
@@ -260,7 +333,8 @@ export function CreateVideoWizard({
   ]);
   async function clearProject() {
     if (owner) await deleteDraft(owner);
-    await Promise.all(clips.map(clip => removeCopy(clip.path)));
+    await Promise.all([...cached.current].map(path => removeCopy(path)));
+    projectHistory.current.reset();
     if (customCover) await removeCopy(customCover);
     if (overlay?.startsWith(studioDirectory() + '/'))
       await BlobUtil.fs.unlink(overlay).catch(() => {});
@@ -306,6 +380,7 @@ export function CreateVideoWizard({
     sourcePosition?: number,
   ) {
     setSeekTo(sourcePosition);
+    checkpoint(current);
     if (file) drafts.current.set(file.path, current);
     const saved = drafts.current.get(next.path);
     setFile(next);
@@ -315,6 +390,7 @@ export function CreateVideoWizard({
         framing: current.edit.framing,
         timedTexts: current.edit.timedTexts,
         grading: current.edit.grading,
+        vfx: current.edit.vfx,
       },
       cover: saved?.cover || 0,
       duration: saved?.duration || next.duration,
@@ -413,7 +489,8 @@ export function CreateVideoWizard({
         selectClip(imported[0], append);
         return true;
       }
-      await Promise.all(clips.map(part => removeCopy(part.path)));
+      await Promise.all([...cached.current].filter(path => !imported.some(part => part.path === path)).map(path => removeCopy(path)));
+      projectHistory.current.reset();
       drafts.current.clear();
       for (const part of imported)
         drafts.current.set(part.path, {
@@ -427,6 +504,7 @@ export function CreateVideoWizard({
       setChallengeId('');
       linkedChallenge.current = '';
       setTransition('cut');
+      setTransitionDuration(undefined);
       setFile(imported[0]);
       setDescription('');
       setId('');
@@ -474,7 +552,7 @@ export function CreateVideoWizard({
       return { start, end, speed, muted, bytes: part.size };
     });
     const totalBytes = clips.reduce((sum, part) => sum + part.size, 0);
-    const totalDuration = projectDuration(segments, transition);
+    const totalDuration = projectDuration(segments, transition, transitionDuration);
     setProgress(0);
     setStatus('Envoi de votre vidéo…');
     try {
@@ -495,6 +573,7 @@ export function CreateVideoWizard({
                   transition,
                   clips.findIndex(clip => clip.path === file.path),
                   cover,
+                  transitionDuration,
                 ),
               ),
             ),
@@ -503,9 +582,11 @@ export function CreateVideoWizard({
                 ? {
                     clips: segments,
                     transition,
+                    transitionDuration,
                     framing: edit.framing,
                     timedTexts: edit.timedTexts,
                     grading: edit.grading,
+                    vfx: edit.vfx,
                   }
                 : edit),
               overlay: !!overlay,
@@ -661,26 +742,39 @@ export function CreateVideoWizard({
     if (
       cuts.some(
         cut =>
-          !cut?.end || (transition === 'dissolve' && clipDuration(cut) < 0.5),
+          !cut?.end ||
+          (transitionOverlap(transition, transitionDuration) > 0 && clipDuration(cut) + .000001 < 2 * transitionOverlap(transition, transitionDuration)),
       )
     ) {
       if (result.overlay) releaseCapture(result.overlay);
       Alert.alert(
         'Vérifiez les séquences',
-        'Ouvrez chaque clip. Pour un fondu enchaîné, gardez au moins une demi-seconde par séquence.',
+        'Ouvrez chaque clip. Réduisez la durée de transition ou rallongez les séquences.',
       );
       return;
     }
     const total = projectDuration(
       cuts.filter((cut): cut is ClipEdit => !!cut),
       transition,
+      transitionDuration,
     );
+    if (clips.length > 1 && transition !== 'cut' && transitionDuration !== undefined &&
+        transitionDuration > transitionLimit(transition, cuts.map(cut => clipDuration(cut!))) + .000001) {
+      if (result.overlay) releaseCapture(result.overlay);
+      Alert.alert('Vérifiez la transition', 'Réduisez sa durée ou rallongez les séquences.');
+      return;
+    }
     if (result.edit.timedTexts?.some(layer => layer.end > total + 0.05)) {
       if (result.overlay) releaseCapture(result.overlay);
       Alert.alert(
         'Vérifiez les textes minutés',
         'La fin du texte doit se trouver dans le montage.',
       );
+      return;
+    }
+    if (result.edit.vfx && result.edit.vfx.start + result.edit.vfx.duration > total + .05) {
+      if (result.overlay) releaseCapture(result.overlay);
+      Alert.alert('Vérifiez le VFX', 'Ajustez le début et la durée du VFX pour le garder dans le montage.');
       return;
     }
     if (result.overlay && owner) {
@@ -759,7 +853,8 @@ export function CreateVideoWizard({
       await Promise.all(imported.map(part => removeCopy(part.path)));
       throw error;
     }
-    await Promise.all(clips.map(part => removeCopy(part.path)));
+    await Promise.all([...cached.current].filter(path => !imported.some(part => part.path === path)).map(path => removeCopy(path)));
+    projectHistory.current.reset();
     drafts.current.clear();
     for (const part of imported)
       drafts.current.set(part.path, {
@@ -773,6 +868,7 @@ export function CreateVideoWizard({
     setChallengeId('');
     linkedChallenge.current = '';
     setTransition('cut');
+    setTransitionDuration(undefined);
     setClips(imported);
     setFile(imported[0]);
     setId('');
@@ -880,6 +976,19 @@ export function CreateVideoWizard({
             uri={'file://' + file.path}
             initial={composition}
             sequenceOptions={{
+              revision: editorRevision,
+              history: {
+                canUndo: current => projectHistory.current.canUndo || projectHistory.current.differs(snapshot(current)),
+                canRedo: current => projectHistory.current.canRedo && !projectHistory.current.differs(snapshot(current)),
+                undo: current => {
+                  checkpoint(current);
+                  restoreProject(projectHistory.current.undo());
+                },
+                redo: current => {
+                  checkpoint(current);
+                  restoreProject(projectHistory.current.redo());
+                },
+              },
               count: clips.length,
               selected: clips.findIndex(part => part.path === file.path),
               ready: clips.map(
@@ -887,8 +996,9 @@ export function CreateVideoWizard({
                   !!(drafts.current.get(part.path)?.edit.end || part.edit.end),
               ),
               transition,
+              transitionDuration,
               offset:
-                projectTimeline(projectEdits, transition)[
+                projectTimeline(projectEdits, transition, transitionDuration)[
                   clips.findIndex(part => part.path === file.path)
                 ]?.start || 0,
               clips: clips.map(clip => ({
@@ -896,11 +1006,12 @@ export function CreateVideoWizard({
                 edit: drafts.current.get(clip.path)?.edit || clip.edit,
               })),
               seekTo,
-              change: current => {
-                drafts.current.set(file.path, current);
-                setComposition(current);
+              change: checkpoint,
+              setTransition: (value, current, seconds) => {
+                checkpoint(current);
+                setTransition(value);
+                setTransitionDuration(seconds);
               },
-              setTransition,
               add: choose,
               select: (index, current, position) => {
                 if (clips[index].path !== file.path)
@@ -910,19 +1021,20 @@ export function CreateVideoWizard({
                 const next = [...clips],
                   to = index + delta;
                 if (to < 0 || to >= next.length) return;
-                drafts.current.set(file.path, current);
+                checkpoint(current);
                 const [moved] = next.splice(index, 1);
                 next.splice(to, 0, moved);
                 setClips(next);
               },
               remove: (index, current) => {
+                checkpoint(current);
                 const part = clips[index];
                 const next = clips.filter(clip => clip.path !== part.path);
                 if (!next.length) return;
                 if (file.path === part.path)
                   selectClip(next[Math.min(index, next.length - 1)], current);
                 drafts.current.delete(part.path);
-                void removeCopy(part.path);
+                // Keep the private media while Undo can restore its clip.
                 setClips(next);
                 if (next.length === 1) setTransition('cut');
               },

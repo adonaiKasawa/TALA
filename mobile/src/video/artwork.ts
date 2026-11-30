@@ -6,6 +6,7 @@ export type Stroke = {
   points: Point[];
 };
 export type TextLayer = {
+  sticker?: string;
   id: string;
   text: string;
   x: number;
@@ -15,6 +16,8 @@ export type TextLayer = {
   background: 'none' | 'dark' | 'light';
 };
 export type Artwork = {
+  graphicEffect?: string;
+  graphicOpacity?: number;
   effect: 'none' | 'warm' | 'cool' | 'vignette';
   texts: TextLayer[];
   strokes: Stroke[];
@@ -26,7 +29,7 @@ export const emptyArtwork = (): Artwork => ({
 });
 export function hasArtwork(art: Artwork) {
   return (
-    art.effect !== 'none' || art.texts.length > 0 || art.strokes.length > 0
+    !!art.graphicEffect || art.effect !== 'none' || art.texts.length > 0 || art.strokes.length > 0
   );
 }
 export function fitFrame(

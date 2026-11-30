@@ -9,7 +9,9 @@ import {
   type ListViewToken,
 } from 'react-native';
 import { Icon } from '../components/Icon';
+import { NotificationBell } from '../notifications/NotificationBell';
 import BlobUtil from 'react-native-blob-util';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import {
   feedRequest,
   type FeedItem,
@@ -19,18 +21,36 @@ import {
 import { FeedCard } from '../feed/FeedCard';
 import { Library, Creator } from '../feed/Library';
 import { feedStyles as s } from '../feed/styles';
+import { layout } from '../components/theme';
 import { Button, styles } from '../components/ui';
 const settingsPath = BlobUtil.fs.dirs.DocumentDir + '/tala-player.json';
-export function FeedScreen({ signedIn }: { signedIn: boolean }) {
-  const [kind, setKind] = useState('short'),
+const swipeRetentionMs = 700;
+
+export function FeedScreen({
+  signedIn,
+  initialVideo = '',
+  initialKind = 'short',
+  onNotifications,
+  activityRevision = 0,
+}: {
+  signedIn: boolean;
+  initialVideo?: string;
+  initialKind?: string;
+  onNotifications?: () => void;
+  activityRevision?: number;
+}) {
+  const [kind, setKind] = useState(initialKind),
     [mode, setMode] = useState('latest'),
     [creatorFilter, setCreatorFilter] = useState(''),
     [tag, setTag] = useState(''),
-    [video, setVideo] = useState(''),
+    [video, setVideo] = useState(initialVideo),
     [position, setPosition] = useState(0);
   const [items, setItems] = useState<FeedItem[]>([]),
     [cursor, setCursor] = useState<string | null>(null),
-    [index, setIndex] = useState(-1),
+    [{ index, anchorIndex }, setViewport] = useState({
+      index: -1,
+      anchorIndex: -1,
+    }),
     [height, setHeight] = useState(600),
     [foreground, setForeground] = useState(AppState.currentState === 'active');
   const [saver, setSaver] = useState(false),
@@ -39,9 +59,16 @@ export function FeedScreen({ signedIn }: { signedIn: boolean }) {
     [error, setError] = useState(''),
     [loading, setLoading] = useState(true);
   const [preferences, setPreferences] = useState(false);
+  const [toolbarHeight, setToolbarHeight] = useState<number>(layout.header);
+  const [muted, setMuted] = useState(false);
   const list = useRef<FlatList<FeedItem>>(null),
+    fullScreenRef = useRef(false),
     loadingRef = useRef(false),
     generation = useRef(0);
+  const viewability = useRef({
+    itemVisiblePercentThreshold: 75,
+    minimumViewTime: 100,
+  }).current;
   const send: Send = useCallback(
     (path, method, body) => feedRequest(signedIn, path, method, body),
     [signedIn],
@@ -57,6 +84,7 @@ export function FeedScreen({ signedIn }: { signedIn: boolean }) {
       const current = after ? generation.current : ++generation.current;
       loadingRef.current = true;
       setLoading(true);
+      if (!after) setViewport({ index: -1, anchorIndex: -1 });
       try {
         const page = await send<FeedPage>(
           '/feed?' +
@@ -74,7 +102,8 @@ export function FeedScreen({ signedIn }: { signedIn: boolean }) {
         if (!after) {
           // A replacement page is scrolled to its first item. FlatList does
           // not emit viewability again when the visible keys are unchanged.
-          setIndex(page.items.length ? 0 : -1);
+          const firstIndex = page.items.length ? 0 : -1;
+          setViewport({ index: firstIndex, anchorIndex: firstIndex });
           list.current?.scrollToOffset({ offset: 0, animated: false });
         }
       } catch (e) {
@@ -90,6 +119,9 @@ export function FeedScreen({ signedIn }: { signedIn: boolean }) {
   );
   useEffect(() => {
     load();
+    return () => {
+      generation.current += 1;
+    };
   }, [load]);
   useEffect(() => {
     BlobUtil.fs
@@ -106,19 +138,61 @@ export function FeedScreen({ signedIn }: { signedIn: boolean }) {
   }, []);
   const onViewableItemsChanged = useRef(
     ({ viewableItems }: { viewableItems: ListViewToken[] }) => {
+      if (fullScreenRef.current) return;
       const first = viewableItems.find(v => v.isViewable);
-      setIndex(first?.index ?? -1);
+      const nextIndex = first?.index ?? -1;
+      setViewport(previous =>
+        nextIndex === previous.index
+          ? previous
+          : {
+              index: nextIndex,
+              anchorIndex: nextIndex < 0 ? previous.anchorIndex : nextIndex,
+            },
+      );
     },
   ).current;
-  function tab(title: string, action: () => void, selected = false) {
+  useEffect(() => {
+    if (index >= 0 || anchorIndex < 0) return;
+    // The 75% viewability threshold leaves a gap between two pages.
+    // Keep the existing players paused during it, then release them if
+    // no video becomes visible (for example on the list footer).
+    const timer = setTimeout(() => {
+      setViewport(previous =>
+        previous.index < 0 ? { index: -1, anchorIndex: -1 } : previous,
+      );
+    }, swipeRetentionMs);
+    return () => clearTimeout(timer);
+  }, [index, anchorIndex]);
+  function tab(
+    title: string,
+    action: () => void,
+    selected = false,
+    primary = false,
+  ) {
     return (
       <Pressable
-        style={[s.tab, selected && s.selected]}
+        style={({ pressed }) => [
+          s.tab,
+          primary && s.primaryTab,
+          pressed && s.tabPressed,
+        ]}
         accessibilityRole="button"
         accessibilityState={{ selected }}
         onPress={action}
       >
-        <Text style={[s.tabText, selected && s.selectedText]}>{title}</Text>
+        <Text
+          numberOfLines={1}
+          style={[
+            s.tabText,
+            primary && s.primaryTabText,
+            selected && s.selectedText,
+          ]}
+        >
+          {title}
+        </Text>
+        {primary && (
+          <View style={[s.tabIndicator, selected && s.tabIndicatorActive]} />
+        )}
       </Pressable>
     );
   }
@@ -130,8 +204,35 @@ export function FeedScreen({ signedIn }: { signedIn: boolean }) {
   }
   return (
     <View style={s.flex}>
-      <View style={s.toolbar}>
+      <View pointerEvents="none" style={s.toolbarShade}>
+        <Svg width="100%" height="100%">
+          <Defs>
+            <LinearGradient id="feed-chrome" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor="#000" stopOpacity="0.58" />
+              <Stop offset="0.55" stopColor="#000" stopOpacity="0.32" />
+              <Stop offset="1" stopColor="#000" stopOpacity="0" />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#feed-chrome)" />
+        </Svg>
+      </View>
+      <View
+        style={[
+          s.toolbar,
+          !!(preferences || creatorFilter || tag || video) && s.toolbarSolid,
+        ]}
+        onLayout={event => setToolbarHeight(event.nativeEvent.layout.height)}
+      >
         <View style={s.feedTabs}>
+          {onNotifications && (
+            <View style={{ position: 'absolute', left: 0 }}>
+              <NotificationBell
+                signedIn={signedIn}
+                revision={activityRevision}
+                onPress={onNotifications}
+              />
+            </View>
+          )}
           {tab(
             'Découvrir',
             () => {
@@ -139,6 +240,7 @@ export function FeedScreen({ signedIn }: { signedIn: boolean }) {
               setMode('latest');
             },
             mode === 'latest',
+            true,
           )}
           {tab(
             'Abonnements',
@@ -147,6 +249,7 @@ export function FeedScreen({ signedIn }: { signedIn: boolean }) {
               setMode('following');
             },
             mode === 'following',
+            true,
           )}
           {tab(
             'Favoris',
@@ -155,6 +258,7 @@ export function FeedScreen({ signedIn }: { signedIn: boolean }) {
               setMode('saved');
             },
             mode === 'saved',
+            true,
           )}
           <Pressable
             accessibilityRole="button"
@@ -224,13 +328,32 @@ export function FeedScreen({ signedIn }: { signedIn: boolean }) {
       </View>
       <View
         style={s.flex}
-        onLayout={e => setHeight(Math.max(1, e.nativeEvent.layout.height))}
+        onLayout={e => {
+          if (fullScreenRef.current) return;
+          const nextHeight = Math.max(1, e.nativeEvent.layout.height);
+          if (nextHeight === height) return;
+          setHeight(nextHeight);
+          // Preserve the selected reel when rotation or split-screen changes
+          // the paging geometry. Otherwise the old offset straddles two reels.
+          if (index >= 0)
+            requestAnimationFrame(() =>
+              list.current?.scrollToOffset({
+                offset: nextHeight * index,
+                animated: false,
+              }),
+            );
+        }}
       >
         <FlatList
           ref={list}
           data={items}
           keyExtractor={item => item.id}
           pagingEnabled
+          decelerationRate="fast"
+          disableIntervalMomentum
+          snapToInterval={height}
+          snapToAlignment="start"
+          scrollEnabled={!panel && !creator && !preferences}
           showsVerticalScrollIndicator={false}
           windowSize={3}
           maxToRenderPerBatch={2}
@@ -240,19 +363,34 @@ export function FeedScreen({ signedIn }: { signedIn: boolean }) {
             offset: height * i,
             index: i,
           })}
-          viewabilityConfig={{
-            itemVisiblePercentThreshold: 75,
-            minimumViewTime: 250,
-          }}
+          viewabilityConfig={viewability}
           onViewableItemsChanged={onViewableItemsChanged}
-          extraData={{ index, height, saver, foreground, panel, creator }}
+          extraData={{
+            index,
+            anchorIndex,
+            height,
+            saver,
+            foreground,
+            panel,
+            creator,
+            preferences,
+            muted,
+          }}
           renderItem={({ item, index: i }) => (
             <FeedCard
               item={item}
-              active={i === index && foreground && !panel && !creator}
-              preload={i === index + 1}
+              onFullscreenChange={enabled => {
+                fullScreenRef.current = enabled;
+              }}
+              active={
+                i === index && foreground && !panel && !creator && !preferences
+              }
+              retain={foreground && index < 0 && i === anchorIndex}
+              preload={foreground && anchorIndex >= 0 && i === anchorIndex + 1}
               height={height}
               saver={saver}
+              muted={muted}
+              onMutedChange={setMuted}
               signedIn={signedIn}
               send={send}
               initialPosition={video === item.id ? position : 0}
@@ -269,7 +407,7 @@ export function FeedScreen({ signedIn }: { signedIn: boolean }) {
             if (cursor && !loading && !error) load(cursor);
           }}
           ListEmptyComponent={
-            <View style={s.empty}>
+            <View style={[s.empty, { paddingTop: toolbarHeight + 24 }]}>
               <Text style={styles.title}>
                 {loading
                   ? 'Ouverture du fil…'
@@ -281,9 +419,11 @@ export function FeedScreen({ signedIn }: { signedIn: boolean }) {
                 accessibilityRole={error ? 'alert' : undefined}
                 style={styles.text}
               >
-                {error || 'Aucune vidéo publiée ne correspond à ce fil.'}
+                {loading
+                  ? 'Vos prochaines découvertes se préparent.'
+                  : error || 'Aucune vidéo publiée ne correspond à ce fil.'}
               </Text>
-              <Button title="Réessayer" onPress={() => load()} />
+              {!loading && <Button title="Réessayer" onPress={() => load()} />}
             </View>
           }
           ListFooterComponent={
@@ -296,6 +436,7 @@ export function FeedScreen({ signedIn }: { signedIn: boolean }) {
                 )}
                 <Button
                   secondary
+                  disabled={loading}
                   title={
                     loading
                       ? 'Chargement…'

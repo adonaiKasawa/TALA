@@ -134,6 +134,10 @@
 				TargetAttributes = {
 					13B07F861A680F5B00A75B9A = {
 						LastSwiftMigration = 1120;
+						SystemCapabilities = {
+							com.apple.Push = { enabled = 1; };
+							com.apple.BackgroundModes = { enabled = 1; };
+						};
 					};
 				};
 			};
@@ -264,6 +268,8 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = TalaMobile/Info.plist;
+				CODE_SIGN_ENTITLEMENTS = TalaMobile/TalaMobile.entitlements;
+				APS_ENVIRONMENT = development;
 				SWIFT_OBJC_BRIDGING_HEADER = "TalaMobile/TalaMobile-Bridging-Header.h";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -294,6 +300,8 @@
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = TalaMobile/Info.plist;
+				CODE_SIGN_ENTITLEMENTS = TalaMobile/TalaMobile.entitlements;
+				APS_ENVIRONMENT = production;
 				SWIFT_OBJC_BRIDGING_HEADER = "TalaMobile/TalaMobile-Bridging-Header.h";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (

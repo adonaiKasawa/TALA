@@ -1,5 +1,7 @@
 import React from 'react';
-import { StyleSheet, Text, View, type ViewProps } from 'react-native';
+import { Image, StyleSheet, Text, View, type ViewProps } from 'react-native';
+import { stickerSources } from './sticker-catalog';
+import { effectSources } from './effect-catalog';
 import Svg, { Defs, RadialGradient, Stop, Rect, Path } from 'react-native-svg';
 import type { Artwork, TextLayer } from './artwork';
 export const textLayerStyle = (
@@ -44,6 +46,7 @@ export function ArtworkView({
       {...props}
       style={[{ width, height }, canvasStyle.canvas, props.style]}
     >
+      {!!art.graphicEffect && effectSources[art.graphicEffect] && <Image source={effectSources[art.graphicEffect]} resizeMode="stretch" style={[StyleSheet.absoluteFill, { opacity: art.graphicOpacity ?? 1 }]} />}
       <Svg
         pointerEvents="none"
         width={width}
@@ -86,7 +89,7 @@ export function ArtworkView({
         ))}
       </Svg>
       {art.texts.map(layer => (
-        <Text key={layer.id} style={textLayerStyle(layer, width, height)}>
+        layer.sticker && stickerSources[layer.sticker] ? <Image key={layer.id} source={stickerSources[layer.sticker]} style={{ position: 'absolute', left: layer.x * width, top: layer.y * height, width: layer.size * width * 1.5, height: layer.size * width * 1.5 }} /> : <Text key={layer.id} style={textLayerStyle(layer, width, height)}>
           {layer.text}
         </Text>
       ))}

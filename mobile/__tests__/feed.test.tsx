@@ -3,6 +3,9 @@ import Renderer from 'react-test-renderer';
 import { FeedCard } from '../src/feed/FeedCard';
 import { FeedPlayer } from '../src/feed/FeedPlayer';
 import type { FeedItem } from '../src/feed/api';
+import { hlsQualities } from '../src/feed/hls-qualities';
+const mockSeek = jest.fn(),
+  mockFullscreen = jest.fn();
 jest.mock('../src/services/session', () => ({ request: jest.fn() }));
 jest.mock(
   'react-native-safe-area-context',
@@ -13,7 +16,10 @@ jest.mock('react-native-video', () => {
   return {
     __esModule: true,
     default: R.forwardRef((props: object, ref: unknown) => {
-      R.useImperativeHandle(ref, () => ({ seek: jest.fn() }));
+      R.useImperativeHandle(ref, () => ({
+        seek: mockSeek,
+        presentFullscreenPlayer: mockFullscreen,
+      }));
       return R.createElement('MockVideo', props);
     }),
     SelectedVideoTrackType: { AUTO: 'auto', RESOLUTION: 'resolution' },
@@ -39,6 +45,111 @@ const playback = {
     { language: 'fr', label: 'Français', url: 'https://media.example/fr.vtt' },
   ],
 };
+test('vidéo longue : reprise unique, vitesse persistante, sauts bornés, plein écran et fin sans boucle', async () => {
+  jest.useFakeTimers();
+  let renderer!: Renderer.ReactTestRenderer;
+  mockSeek.mockClear();
+  mockFullscreen.mockClear();
+  const fullscreen = jest.fn(),
+    sample = jest.fn(),
+    event = jest.fn();
+  try {
+    await Renderer.act(async () => {
+      renderer = Renderer.create(
+        <FeedPlayer
+          id={item.id}
+          active
+          longForm
+          saver={false}
+          send={
+            jest.fn(async () => ({
+              ...playback,
+              resumePositionMs: 23000,
+            })) as never
+          }
+          onSample={sample}
+          onEvent={event}
+          onFullscreenChange={fullscreen}
+        />,
+      );
+    });
+    const video = () => renderer.root.findByType('MockVideo' as never);
+    await Renderer.act(async () =>
+      video().props.onLoad({ duration: 120, videoTracks: [], textTracks: [] }),
+    );
+    expect(mockSeek).toHaveBeenLastCalledWith(23);
+    expect(video().props.repeat).toBe(false);
+    await Renderer.act(async () =>
+      renderer.root
+        .findByProps({ testID: 'feed-controls-toggle' })
+        .props.onPress(),
+    );
+    await Renderer.act(async () =>
+      renderer.root
+        .findByProps({ accessibilityLabel: 'Réglages de lecture' })
+        .props.onPress(),
+    );
+    await Renderer.act(async () =>
+      renderer.root
+        .findByProps({ accessibilityLabel: 'Vitesse 1.5×' })
+        .props.onPress(),
+    );
+    expect(video().props.rate).toBe(1.5);
+    await Renderer.act(async () =>
+      renderer.root
+        .findByType(require('react-native').Modal)
+        .props.onRequestClose(),
+    );
+    await Renderer.act(async () =>
+      video().props.onProgress({ currentTime: 115 }),
+    );
+    await Renderer.act(async () =>
+      renderer.root
+        .findByProps({ accessibilityLabel: 'Avancer de dix secondes' })
+        .props.onPress(),
+    );
+    expect(mockSeek.mock.calls.at(-1)![0]).toBeLessThanOrEqual(120);
+    await Renderer.act(async () =>
+      renderer.root
+        .findByProps({ accessibilityLabel: 'Plein écran paysage' })
+        .props.onPress(),
+    );
+    expect(mockFullscreen).toHaveBeenCalledTimes(1);
+    await Renderer.act(async () =>
+      video().props.onFullscreenPlayerWillPresent(),
+    );
+    expect(fullscreen).toHaveBeenLastCalledWith(true);
+    expect(video().props.controls).toBe(true);
+    await Renderer.act(async () =>
+      video().props.onPlaybackStateChanged({ isPlaying: false }),
+    );
+    expect(sample).toHaveBeenLastCalledWith(120, false);
+    expect(video().props.paused).toBe(true);
+    await Renderer.act(async () =>
+      video().props.onPlaybackStateChanged({ isPlaying: true }),
+    );
+    expect(video().props.paused).toBe(false);
+    await Renderer.act(async () => video().props.onEnd());
+    expect(event).toHaveBeenCalledWith('complete');
+    expect(event).not.toHaveBeenCalledWith('replay');
+    expect(video().props.paused).toBe(true);
+  } finally {
+    if (renderer) await Renderer.act(async () => renderer.unmount());
+    jest.useRealTimers();
+  }
+  expect(fullscreen).toHaveBeenLastCalledWith(false);
+});
+test('qualités HLS : uniquement les variantes du manifeste, y compris une vidéo verticale', () => {
+  expect(
+    hlsQualities(
+      '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=2000000,RESOLUTION=720x1280\na.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=4000000,RESOLUTION=1920x1080\nb.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=2500000,RESOLUTION=1280x720\nc.m3u8',
+    ),
+  ).toEqual([
+    { height: 720, bitrate: 2500000 },
+    { height: 1080, bitrate: 4000000 },
+  ]);
+  expect(hlsQualities('#EXTM3U\n#EXTINF:5,\na.ts')).toEqual([]);
+});
 test('les gestes séparent pause, like, son et accélération sans commandes superposées', async () => {
   jest.useFakeTimers();
   let renderer!: Renderer.ReactTestRenderer;
@@ -164,6 +275,46 @@ test('le double appui garde le like et le plus d’abonnement disparaît après 
 });
 jest.setTimeout(30000);
 
+test('l’ambiance horizontale réutilise la miniature sans ajouter de lecteur', async () => {
+  const props = {
+    id: item.id,
+    active: true,
+    presented: true,
+    stageHeight: 600,
+    saver: false,
+    send: jest.fn(async () => playback) as never,
+    onSample: jest.fn(),
+    onEvent: jest.fn(),
+  };
+  let renderer!: Renderer.ReactTestRenderer;
+  await Renderer.act(async () => {
+    renderer = Renderer.create(<FeedPlayer {...props} />);
+  });
+  const video = () => renderer.root.findByType('MockVideo' as never);
+  const posters = () =>
+    renderer.root.findAllByProps({ testID: 'feed-ambient-poster' });
+  expect(posters()).toHaveLength(0);
+  await Renderer.act(async () => {
+    video().props.onLoad({
+      duration: 20,
+      videoTracks: [],
+      textTracks: [],
+      naturalSize: { width: 960, height: 540 },
+    });
+  });
+  expect(posters()[0].props.source).toEqual({ uri: playback.thumbnail });
+  expect(video().props.resizeMode).toBe('contain');
+  await Renderer.act(async () => {
+    renderer.update(<FeedPlayer {...props} active={false} />);
+  });
+  expect(posters()[0].props.source.uri).toBe(playback.thumbnail);
+  await Renderer.act(async () => {
+    renderer.update(<FeedPlayer {...props} saver />);
+  });
+  expect(posters()).toHaveLength(0);
+  await Renderer.act(async () => renderer.unmount());
+});
+
 test.each([false, true])(
   'le buffer du fil respecte les contraintes Android (économie=%s)',
   async saver => {
@@ -266,12 +417,26 @@ test('activer une piste force sa sélection, indépendamment des préférences s
       textTracks: [{ index: 0, title: 'Français', language: 'fr' }],
     });
   });
+  const controls = () =>
+    renderer.root.findByProps({ testID: 'feed-controls-toggle' });
+  expect(controls().props.accessibilityState.expanded).toBe(false);
+  expect(
+    renderer.root.findAllByProps({ accessibilityLabel: 'Position de lecture' }),
+  ).toHaveLength(0);
+  await Renderer.act(async () => controls().props.onPress());
+  expect(controls().props.accessibilityState.expanded).toBe(true);
+  expect(renderer.root.findByType('MockVideo' as never).props.paused).toBe(
+    false,
+  );
   const settings = renderer.root.findByProps({
     accessibilityLabel: 'Réglages de lecture',
   });
   expect(settings.props.accessibilityState.expanded).toBe(false);
   await Renderer.act(async () => settings.props.onPress());
   expect(settings.props.accessibilityState.expanded).toBe(true);
+  expect(renderer.root.findByType('MockVideo' as never).props.paused).toBe(
+    true,
+  );
   await Renderer.act(async () =>
     renderer.root.findByProps({ testID: 'feed-captions' }).props.onPress(),
   );
@@ -285,4 +450,53 @@ test('activer une piste force sa sélection, indépendamment des préférences s
     renderer.root.findByType('MockVideo' as never).props.selectedTextTrack.type,
   ).toBe('disabled');
   await Renderer.act(async () => renderer.unmount());
+});
+
+test('une erreur arrête la mesure et réessayer recrée le lecteur après renouvellement de l’URL', async () => {
+  let renderer!: Renderer.ReactTestRenderer;
+  let resume!: (value: typeof playback) => void;
+  const sample = jest.fn();
+  const send = jest
+    .fn()
+    .mockResolvedValueOnce(playback)
+    .mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          resume = resolve;
+        }),
+    );
+  try {
+    await Renderer.act(async () => {
+      renderer = Renderer.create(
+        <FeedPlayer
+          id={item.id}
+          active
+          saver={false}
+          send={send as never}
+          onSample={sample}
+          onEvent={jest.fn()}
+        />,
+      );
+    });
+    await Renderer.act(async () => {
+      renderer.root.findByType('MockVideo' as never).props.onError();
+    });
+    expect(sample).toHaveBeenLastCalledWith(0, false);
+    expect(renderer.root.findByType('MockVideo' as never).props.paused).toBe(
+      true,
+    );
+    await Renderer.act(async () => {
+      renderer.root.findByProps({ testID: 'feed-retry' }).props.onPress();
+    });
+    expect(renderer.root.findAllByType('MockVideo' as never)).toHaveLength(0);
+    await Renderer.act(async () => {
+      resume(playback);
+    });
+    expect(renderer.root.findByType('MockVideo' as never).props.paused).toBe(
+      false,
+    );
+    expect(send).toHaveBeenCalledTimes(2);
+  } finally {
+    if (renderer) await Renderer.act(async () => renderer.unmount());
+  }
 });

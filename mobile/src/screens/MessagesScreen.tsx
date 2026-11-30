@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  BackHandler,
   FlatList,
   Pressable,
   StyleSheet,
@@ -9,23 +10,31 @@ import {
 } from 'react-native';
 import { request } from '../services/session';
 import { Action, Button } from '../components/ui';
+import { VideoPicker, type SharedVideo } from '../messages/VideoPicker';
+import { VideoSheet } from './VideoGrid';
 type Message = {
   id: string;
   senderId: string;
   text: string;
   createdAt: string;
+  video?: ({ available: true } & SharedVideo) | { available: false } | null;
 };
 type Thread = {
   id: string;
   peer: { username: string; displayName: string };
   last: Message | null;
   unread: number;
+  status?: string;
+  incomingRequest?: boolean;
 };
 type Page = {
   me: string;
   peer: Thread['peer'];
   items: Message[];
   nextCursor: string | null;
+  status?: string;
+  incomingRequest?: boolean;
+  canSend?: boolean;
 };
 const uuid = () =>
   'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
@@ -40,7 +49,15 @@ export function MessagesScreen() {
     [text, setText] = useState(''),
     [error, setError] = useState(''),
     [loading, setLoading] = useState(true);
-  const pending = useRef<{ clientId: string; text: string } | null>(null),
+  const [folder, setFolder] = useState<'inbox' | 'requests'>('inbox');
+  const [attachment, setAttachment] = useState<SharedVideo | null>(null),
+    [picking, setPicking] = useState(false),
+    [playing, setPlaying] = useState<SharedVideo | null>(null);
+  const pending = useRef<{
+      clientId: string;
+      text: string;
+      videoId?: string;
+    } | null>(null),
     generation = useRef(0);
   const activeThread = useRef(selected),
     olderLoaded = useRef(false);
@@ -48,6 +65,14 @@ export function MessagesScreen() {
   const invalidate = useCallback(() => {
     generation.current++;
   }, []);
+  useEffect(() => {
+    if (!selected) return;
+    const listener = BackHandler.addEventListener('hardwareBackPress', () => {
+      setSelected('');
+      return true;
+    });
+    return () => listener.remove();
+  }, [selected]);
   const load = useCallback(async () => {
     const version = ++generation.current;
     try {
@@ -70,7 +95,8 @@ export function MessagesScreen() {
               }
             : value,
         );
-        await request(`/conversations/${selected}/read`, 'api', 'PUT');
+        if (!value.status || value.status === 'accepted')
+          await request(`/conversations/${selected}/read`, 'api', 'PUT');
       } else {
         const value = (await request('/me/conversations')) as {
           items: Thread[];
@@ -90,6 +116,7 @@ export function MessagesScreen() {
     olderLoaded.current = false;
     setLoading(true);
     setText('');
+    setAttachment(null);
     pending.current = null;
     load();
     const timer = setInterval(() => load(), 5000);
@@ -103,14 +130,21 @@ export function MessagesScreen() {
       username: username.trim().replace(/^@/, ''),
     })) as { id: string };
     setUsername('');
+    setFolder('inbox');
     setSelected(value.id);
   }
   async function send() {
-    if (!text.trim()) return false;
+    if ((!text.trim() && !attachment) || !page || page.canSend === false)
+      return false;
     const outgoing =
-      pending.current?.text === text.trim()
+      pending.current?.text === text.trim() &&
+      pending.current?.videoId === attachment?.id
         ? pending.current
-        : { clientId: uuid(), text: text.trim() };
+        : {
+            clientId: uuid(),
+            text: text.trim(),
+            ...(attachment ? { videoId: attachment.id } : {}),
+          };
     pending.current = outgoing;
     await request(
       `/conversations/${selected}/messages`,
@@ -121,13 +155,32 @@ export function MessagesScreen() {
     if (activeThread.current !== selected) return;
     pending.current = null;
     setText('');
+    setAttachment(null);
     await load();
   }
+  async function decide(accept: boolean) {
+    await request(`/conversations/${selected}/request`, 'api', 'PUT', {
+      accept,
+    });
+    if (activeThread.current !== selected) return;
+    if (accept) { setFolder('inbox'); await load(); }
+    else setSelected('');
+  }
+  const displayed = threads.filter(thread =>
+    folder === 'requests' ? thread.incomingRequest : !thread.incomingRequest,
+  );
   return (
     <View style={s.flex}>
       <View style={s.header}>
         {selected && (
           <Button secondary title="Retour" onPress={() => setSelected('')} />
+        )}
+        {selected && !!page?.peer && (
+          <View style={s.peerAvatar}>
+            <Text style={s.peerInitial}>
+              {page.peer.displayName.slice(0, 1).toUpperCase()}
+            </Text>
+          </View>
         )}
         <Text style={s.title}>{page?.peer.displayName || 'Messages'}</Text>
       </View>
@@ -138,11 +191,41 @@ export function MessagesScreen() {
       )}
       {selected ? (
         <>
+          {page?.status === 'pending' && (
+            <View style={s.request}>
+              <Text style={s.preview}>
+                {page.incomingRequest
+                  ? 'Acceptez cette demande pour répondre. Le message reste non lu avant acceptation.'
+                  : 'Un premier message est autorisé. Attendez ensuite l’acceptation du destinataire.'}
+              </Text>
+              {page.incomingRequest && (
+                <View style={s.requestActions}>
+                  <Action
+                    title="Accepter la demande"
+                    work={() => decide(true)}
+                  />
+                  <Action
+                    title="Refuser la demande"
+                    secondary
+                    work={() => decide(false)}
+                  />
+                </View>
+              )}
+            </View>
+          )}
+          {page?.status === 'declined' && (
+            <Text style={s.empty}>
+              Cette conversation n’est pas disponible.
+            </Text>
+          )}
           <FlatList
-            data={page?.items || []}
+            inverted
+            data={page ? [...page.items].reverse() : []}
             keyExtractor={v => v.id}
             contentContainerStyle={s.list}
-            ListHeaderComponent={
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            ListFooterComponent={
               page?.nextCursor ? (
                 <Action
                   secondary
@@ -181,6 +264,18 @@ export function MessagesScreen() {
                 style={[s.bubble, item.senderId === page?.me ? s.own : s.peer]}
               >
                 <Text style={s.message}>{item.text}</Text>
+                {item.video &&
+                  (item.video.available ? (
+                    <Button
+                      secondary
+                      title={'Regarder « ' + item.video.title + ' »'}
+                      onPress={() => {
+                        if (item.video?.available) setPlaying(item.video);
+                      }}
+                    />
+                  ) : (
+                    <Text style={s.preview}>Vidéo indisponible</Text>
+                  ))}
                 <Text style={s.time}>
                   {new Date(item.createdAt).toLocaleTimeString('fr-FR', {
                     hour: '2-digit',
@@ -190,22 +285,57 @@ export function MessagesScreen() {
               </View>
             )}
           />
-          <View style={s.composer}>
-            <TextInput
-              accessibilityLabel="Votre message"
-              placeholder="Votre message…"
-              placeholderTextColor="#888"
-              style={s.input}
-              value={text}
-              onChangeText={setText}
-              multiline
-              maxLength={2000}
-            />
-            <Action title="Envoyer" work={send} />
-          </View>
+          {!!page && page.canSend !== false && (
+            <>
+              {attachment && (
+                <View style={s.request}>
+                  <Text style={s.message}>{attachment.title}</Text>
+                  <Button
+                    secondary
+                    title="Retirer la vidéo jointe"
+                    onPress={() => setAttachment(null)}
+                  />
+                </View>
+              )}
+              <View style={s.composer}>
+                <Button
+                  secondary
+                  title="Vidéo"
+                  onPress={() => setPicking(true)}
+                />
+                <TextInput
+                  accessibilityLabel="Votre message"
+                  placeholder="Votre message…"
+                  placeholderTextColor="#888"
+                  style={s.input}
+                  value={text}
+                  onChangeText={setText}
+                  multiline
+                  maxLength={2000}
+                />
+                <Action title="Envoyer" work={send} />
+              </View>
+            </>
+          )}
         </>
       ) : (
         <>
+          <View style={s.requestActions}>
+            {(['inbox', 'requests'] as const).map(value => (
+              <Button
+                key={value}
+                secondary
+                selected={folder === value}
+                title={
+                  value === 'inbox'
+                    ? 'Conversations'
+                    : 'Demandes · ' +
+                      threads.filter(thread => thread.incomingRequest).length
+                }
+                onPress={() => setFolder(value)}
+              />
+            ))}
+          </View>
           <View style={s.newThread}>
             <TextInput
               accessibilityLabel="Pseudonyme du destinataire"
@@ -219,18 +349,21 @@ export function MessagesScreen() {
             <Action title="Ouvrir" work={open} />
           </View>
           <FlatList
-            data={threads}
+            data={displayed}
             keyExtractor={v => v.id}
             ListEmptyComponent={
               <Text style={s.empty}>
                 {loading
                   ? 'Chargement…'
+                  : folder === 'requests'
+                  ? 'Aucune demande de message.'
                   : 'Vos conversations privées apparaîtront ici.'}
               </Text>
             }
             renderItem={({ item }) => (
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel={'Conversation avec @' + item.peer.username}
                 style={s.thread}
                 onPress={() => setSelected(item.id)}
               >
@@ -240,6 +373,9 @@ export function MessagesScreen() {
                 <View style={s.flex}>
                   <Text style={s.person}>{item.peer.displayName}</Text>
                   <Text numberOfLines={1} style={s.preview}>
+                    {item.status === 'pending' && !item.incomingRequest
+                      ? 'Demande envoyée · '
+                      : ''}
                     {item.last?.text || 'Nouvelle conversation'}
                   </Text>
                 </View>
@@ -249,12 +385,40 @@ export function MessagesScreen() {
           />
         </>
       )}
+      {picking && (
+        <VideoPicker
+          close={() => setPicking(false)}
+          choose={video => {
+            setAttachment(video);
+            setPicking(false);
+          }}
+        />
+      )}
+      {playing && (
+        <VideoSheet item={playing} signedIn close={() => setPlaying(null)} />
+      )}
     </View>
   );
 }
 const s = StyleSheet.create({
+  request: { padding: 12, gap: 8 },
+  requestActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    paddingHorizontal: 12,
+    gap: 8,
+  },
   flex: { flex: 1 },
   header: { padding: 20, flexDirection: 'row', alignItems: 'center', gap: 16 },
+  peerAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#30271c',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  peerInitial: { color: '#ffc64b', fontSize: 17, fontWeight: '800' },
   title: { color: '#fff', fontSize: 26, fontWeight: '800', flex: 1 },
   error: { color: '#ff9db2', padding: 16 },
   newThread: {

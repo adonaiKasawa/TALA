@@ -40,6 +40,7 @@ export function SecurityScreen({
           {identity.mfaEnabled ? 'activée' : 'non activée'}
         </Text>
       </Section>
+      <Button title="Notifications et préférences" secondary onPress={() => navigate('notifications')} />
       <Button
         secondary
         title={

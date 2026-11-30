@@ -1,4 +1,4 @@
-import { request } from '../services/session';
+import { ClientError, request } from '../services/session';
 import { config } from '../config';
 export type FeedItem = {
   id: string;
@@ -17,6 +17,7 @@ export type FeedItem = {
 };
 export type FeedPage = { items: FeedItem[]; nextCursor: string | null };
 export type Playback = {
+  resumePositionMs?: number;
   url: string;
   thumbnail: string;
   type: string;
@@ -33,8 +34,23 @@ export async function feedRequest<T>(
   method = 'GET',
   body?: unknown,
 ): Promise<T> {
-  if (signedIn) return (await request(path, 'api', method, body)) as T;
-  if (method !== 'GET') throw new Error('Connectez-vous pour continuer.');
+  const privateRead =
+    /^\/(me|conversations)\//.test(path) ||
+    (path.startsWith('/feed?') && /[?&]mode=(following|saved)(?:&|$)/.test(path));
+  const publicRead = method === 'GET' && !privateRead;
+  if (signedIn) {
+    try {
+      return (await request(path, 'api', method, body)) as T;
+    } catch (error) {
+      if (
+        !publicRead ||
+        !(error instanceof ClientError) ||
+        error.status !== 401
+      )
+        throw error;
+    }
+  }
+  if (!publicRead) throw new ClientError('Connectez-vous pour continuer.', 401);
   const r = await fetch(config().api + '/api/v1' + path, {
     signal: AbortSignal.timeout(15000),
   });

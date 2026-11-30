@@ -41,6 +41,7 @@ class StudioMediaModule(private val context: ReactApplicationContext) : ReactCon
     })
   }
   override fun getName() = "StudioMedia"
+  override fun getConstants(): MutableMap<String, Any> = mutableMapOf("localProfile" to BuildConfig.LOCAL_PROFILE)
 
   @ReactMethod
   fun pickVideos(promise: Promise) {

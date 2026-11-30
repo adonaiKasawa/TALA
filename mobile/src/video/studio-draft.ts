@@ -2,7 +2,7 @@ import BlobUtil from 'react-native-blob-util';
 import { NativeModules } from 'react-native';
 import type { Composition } from './ClipComposer';
 import type { StudioClip } from './studio-project';
-import type { Transition } from './editing';
+import { transitionCatalog, type Transition } from './editing';
 
 export type StudioDraft = {
   version: 1;
@@ -10,6 +10,7 @@ export type StudioDraft = {
   selected: number;
   composition?: Composition;
   transition: Transition;
+  transitionDuration?: number;
   title: string;
   description: string;
   visibility: 'private' | 'public' | 'unlisted';
@@ -17,6 +18,9 @@ export type StudioDraft = {
   challengeId: string;
   serverId: string;
   overlay?: string;
+  /** Private files retained for session Undo; reclaimed with this draft. */
+  retainedPaths?: string[];
+  covers?: Record<string, number>;
 };
 export const studioDirectory = () =>
   BlobUtil.fs.dirs.DocumentDir + '/tala-studio';
@@ -81,9 +85,11 @@ export async function loadDraft(owner: string): Promise<StudioDraft | null> {
       !Array.isArray(value.clips) ||
       !value.clips.length ||
       value.clips.length > 10 ||
-      !['cut', 'fade', 'dissolve'].includes(value.transition)
+      !transitionCatalog.some(entry => entry.id === value.transition)
     )
       return null;
+    if (value.transitionDuration !== undefined &&
+        (!Number.isFinite(value.transitionDuration) || value.transitionDuration < .1 || value.transitionDuration > 3)) return null;
     for (const clip of value.clips) {
       if (
         !clip.path.startsWith(studioDirectory() + '/') ||
@@ -99,6 +105,11 @@ export async function loadDraft(owner: string): Promise<StudioDraft | null> {
       const metadata = await inspectClip(clip.path, clip.size);
       clip.thumbnails = metadata.thumbnails;
     }
+    value.retainedPaths = Array.isArray(value.retainedPaths)
+      ? value.retainedPaths.filter(path => typeof path === 'string' &&
+          path.startsWith(studioDirectory() + '/tala-upload-') &&
+          !path.slice(studioDirectory().length + 1).includes('/') && !path.includes('..'))
+      : [];
     return value;
   } catch {
     return null;

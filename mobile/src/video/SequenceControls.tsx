@@ -2,19 +2,27 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Action, Button } from '../components/ui';
 import type { Composition } from './ClipComposer';
-import type { Transition } from './editing';
+import { transitionCatalog, type Transition } from './editing';
 import type { StudioClip } from './studio-project';
 
 export type SequenceOptions = {
+  revision?: number;
+  history?: {
+    canUndo: (current: Composition) => boolean;
+    canRedo: (current: Composition) => boolean;
+    undo: (current: Composition) => void;
+    redo: (current: Composition) => void;
+  };
   count: number;
   selected: number;
   ready: boolean[];
   transition: Transition;
+  transitionDuration?: number;
   offset: number;
   clips: StudioClip[];
   seekTo?: number;
   change: (current: Composition) => void;
-  setTransition: (value: Transition) => void;
+  setTransition: (value: Transition, current: Composition, duration?: number) => void;
   add: (current: Composition) => Promise<boolean>;
   select: (index: number, current: Composition, source?: number) => void;
   move: (index: number, delta: number, current: Composition) => void;
@@ -76,19 +84,13 @@ export function SequenceControls({
       {options.count > 1 && (
         <>
           <Text style={s.help}>Transition entre les clips</Text>
-          {(
-            [
-              ['cut', 'Coupe franche'],
-              ['fade', 'Fondu au noir'],
-              ['dissolve', 'Fondu enchaîné'],
-            ] as const
-          ).map(([value, label]) => (
+          {transitionCatalog.map(({ id, label, detail }) => (
             <Button
-              key={value}
-              title={label}
+              key={id}
+              title={label + ' · ' + detail}
               secondary
-              selected={options.transition === value}
-              onPress={() => options.setTransition(value)}
+              selected={options.transition === id}
+              onPress={() => options.setTransition(id, current)}
             />
           ))}
         </>

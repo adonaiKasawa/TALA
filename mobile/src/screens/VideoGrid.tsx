@@ -1,5 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  AppState,
+  Image,
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import Video from 'react-native-video';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { feedRequest, type Playback } from '../feed/api';
@@ -15,10 +24,12 @@ export function VideoTile({
   item,
   signedIn,
   open,
+  width,
 }: {
   item: GridItem;
   signedIn: boolean;
   open: () => void;
+  width: number;
 }) {
   const [thumbnail, setThumbnail] = useState('');
   useEffect(() => {
@@ -39,7 +50,7 @@ export function VideoTile({
         item.title + ', ' + (item.views || 0) + ' vues suivies'
       }
       onPress={open}
-      style={s.tile}
+      style={[s.tile, { width, height: Math.round((width * 16) / 9) }]}
     >
       {thumbnail ? (
         <Image
@@ -67,6 +78,8 @@ export function VideoGrid({
 }) {
   const [selected, setSelected] = useState<GridItem | null>(null);
   const [visible, setVisible] = useState(12);
+  const { width } = useWindowDimensions();
+  const tileWidth = Math.floor((width - 4) / 3);
   return (
     <>
       <View style={s.grid}>
@@ -75,6 +88,7 @@ export function VideoGrid({
             key={item.id}
             item={item}
             signedIn={signedIn}
+            width={tileWidth}
             open={() => setSelected(item)}
           />
         ))}
@@ -106,9 +120,19 @@ export function VideoSheet({
   close: () => void;
 }) {
   const [playback, setPlayback] = useState<Playback | null>(null),
-    [error, setError] = useState('');
+    [error, setError] = useState(''),
+    [attempt, setAttempt] = useState(0),
+    [foreground, setForeground] = useState(AppState.currentState === 'active');
+  useEffect(() => {
+    const listener = AppState.addEventListener('change', state =>
+      setForeground(state === 'active'),
+    );
+    return () => listener.remove();
+  }, []);
   useEffect(() => {
     let alive = true;
+    setPlayback(null);
+    setError('');
     feedRequest<Playback>(signedIn, `/videos/${item.id}/playback`)
       .then(v => {
         if (alive) setPlayback(v);
@@ -119,7 +143,7 @@ export function VideoSheet({
     return () => {
       alive = false;
     };
-  }, [item.id, signedIn]);
+  }, [item.id, signedIn, attempt]);
   return (
     <Modal presentationStyle="fullScreen" onRequestClose={close}>
       <SafeAreaView style={s.player}>
@@ -131,18 +155,28 @@ export function VideoSheet({
         </View>
         {playback ? (
           <Video
+            key={attempt}
             source={{ uri: playback.url }}
             style={s.flex}
             resizeMode="contain"
             controls
             repeat
+            paused={!foreground || !!error}
+            playInBackground={false}
+            playWhenInactive={false}
             onError={() => setError('Cette vidéo ne peut pas être lue.')}
           />
         ) : null}
         {!!error && (
-          <Text style={s.white} accessibilityRole="alert">
-            {error}
-          </Text>
+          <View>
+            <Text style={s.white} accessibilityRole="alert">
+              {error}
+            </Text>
+            <Button
+              title="Réessayer la lecture"
+              onPress={() => setAttempt(value => value + 1)}
+            />
+          </View>
         )}
       </SafeAreaView>
     </Modal>
@@ -151,8 +185,6 @@ export function VideoSheet({
 const s = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 2 },
   tile: {
-    width: '32.9%',
-    aspectRatio: 0.7,
     backgroundColor: '#22252a',
     justifyContent: 'center',
   },

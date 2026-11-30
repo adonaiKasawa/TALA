@@ -1,4 +1,5 @@
 import React from 'react';
+import { AppState, DeviceEventEmitter, ScrollView } from 'react-native';
 import Renderer from 'react-test-renderer';
 import { CreateVideoWizard } from '../src/video/CreateVideoWizard';
 import { Button, Field } from '../src/components/ui';
@@ -10,6 +11,13 @@ import {
 } from '../src/services/session';
 import { captureRef } from 'react-native-view-shot';
 import { ArtworkView } from '../src/video/ArtworkView';
+import { ClipComposer } from '../src/video/ClipComposer';
+import BlobUtil from 'react-native-blob-util';
+import { StickerPicker } from '../src/video/StickerPicker';
+import { VfxPicker } from '../src/video/VfxPicker';
+import { TransitionPicker } from '../src/video/TransitionPicker';
+import { StudioSlider } from '../src/video/StudioSlider';
+import { TrimTimeField } from '../src/video/TrimTimeField';
 jest.mock('../src/video/studio-draft', () => ({
   studioDirectory: () => '/documents/tala-studio',
   retainMedia: jest.fn(async (path: string) => path),
@@ -85,6 +93,7 @@ jest.mock('react-native-video', () => {
   const R = require('react');
   return {
     __esModule: true,
+    ViewType: { TEXTURE: 0 },
     default: R.forwardRef((props: object, ref: unknown) => {
       R.useImperativeHandle(ref, () => ({ seek: jest.fn() }));
       return R.createElement('PreviewVideo', props);
@@ -122,9 +131,32 @@ test('deux clips : durée globale, aperçu encodé avant publication et reprise 
     await Renderer.act(async () => { renderer = Renderer.create(<CreateVideoWizard posted={posted} reload={jest.fn(async () => {})} />); });
     await press('Choisir une vidéo');
     await Renderer.act(async () => { renderer.root.findByType('PreviewVideo' as never).props.onLoad({ duration: 12 }); });
+    await Renderer.act(async () => {
+      renderer.root.findAll(node => typeof node.props.accessibilityLabel === 'string' && node.props.accessibilityLabel.startsWith('Clip 2,') && node.props.onPress)[0].props.onPress();
+    });
+    await press('Effets');
+    await press('VFX Flammes');
+    expect(renderer.root.findByType(VfxPicker).props.value?.id).toBe('flame');
+    await press('Fermer les outils');
+    await press('Séquences');
+    expect(renderer.root.findAllByType(StudioSlider).find(node => node.props.label === 'Durée de transition')!.props.disabled).toBe(true);
+    let parent = renderer.root.findAllByProps({ testID: 'transition-duration-controls' })[0].parent;
+    while (parent && parent.type !== ClipComposer) { expect(parent.type).not.toBe(ScrollView); parent = parent.parent; }
+    await Renderer.act(async () => { renderer.root.findByType(TransitionPicker).props.change('dissolve'); });
+    await press('Durée de transition 2 secondes');
+    expect(renderer.root.findAllByType(StudioSlider).find(node => node.props.label === 'Durée de transition')!.props.value).toBe(2);
+    await Renderer.act(async () => { renderer.root.findAllByType(StudioSlider).find(node => node.props.label === 'Durée de transition')!.props.change(1.5); });
+    await press('Appliquer la transition');
+    expect(renderer.root.findByType(ClipComposer).props.sequenceOptions.transitionDuration).toBe(1.5);
+    await press('Annuler la modification');
+    expect(renderer.root.findByType(ClipComposer).props.sequenceOptions.transition).toBe('cut');
+    await press('Refaire la modification');
+    expect(renderer.root.findByType(ClipComposer).props.sequenceOptions.transitionDuration).toBe(1.5);
     await press('Suivant');
-    expect(JSON.stringify(renderer.toJSON())).toContain('20.00');
+    expect(JSON.stringify(renderer.toJSON())).toContain('18.50');
     await press('Prévisualiser l’export');
+    expect(jest.mocked(request).mock.calls.find(([path, , method]) => path === '/videos' && method === 'POST')?.[3]).toEqual(expect.objectContaining({ editRecipe: expect.objectContaining({ transition: 'dissolve', transitionDuration: 1.5, vfx: expect.objectContaining({ id: 'flame' }) }) }));
+    expect(saveDraft).toHaveBeenCalledWith('fixture-user', expect.objectContaining({ transitionDuration: 1.5 }));
     expect(request).toHaveBeenCalledWith('/videos/video-montage/playback');
     expect(jest.mocked(request).mock.calls.some(([path]) => path.endsWith('/publish'))).toBe(false);
     expect(saveDraft).toHaveBeenCalledWith('fixture-user', expect.objectContaining({ serverId: 'video-montage' }));
@@ -300,7 +332,9 @@ test('texte, sticker et effet sont exportés avant de terminer l’import', asyn
     await press('Terminer le texte');
     await press('Stickers');
     await press('Ajouter 🔥');
+    await press('Fermer les outils');
     await press('Effets');
+    await press('Effets Couleur');
     await press('Chaud');
     await press('Fermer les outils');
     expect(renderer.root.findByType(ArtworkView).props.art.texts).toHaveLength(
@@ -483,4 +517,125 @@ test('une erreur de lecture empêche la validation et la publication du montage'
   } finally {
     if (renderer) await Renderer.act(async () => renderer.unmount());
   }
+});
+
+test('historique du projet : vitesse immédiate, sélection, retrait/restauration et ordre', async () => {
+  let renderer!: Renderer.ReactTestRenderer;
+  jest.mocked(request).mockImplementation(async path => path === '/account/me' ? { id: 'history-owner' } : {});
+  jest.mocked(pick).mockResolvedValueOnce([
+    { uri: 'content://history-a', size: 100, name: 'a.mp4' },
+    { uri: 'content://history-b', size: 100, name: 'b.mp4' },
+  ] as never);
+  for (const [name, duration] of [['history-a', 12], ['history-b', 8]] as const) {
+    const path = '/cache/tala-upload-' + name + '.video';
+    jest.mocked(keepLocalCopy).mockResolvedValueOnce([{ status: 'success', localUri: 'file://' + path }] as never);
+    jest.mocked(inspectClip).mockResolvedValueOnce({ path, duration, size: 100, width: 360, height: 640, thumbnails: [], edit: { start: 0, end: duration, speed: 1, muted: false } });
+  }
+  const press = (label: string) => Renderer.act(async () => {
+    const button = renderer.root.findAllByType(Button).find(node => node.props.title === label)
+      || renderer.root.findAllByProps({ accessibilityLabel: label })[0];
+    expect(button.props.disabled).not.toBe(true);
+    await button.props.onPress();
+  });
+  const composer = () => renderer.root.findByType(ClipComposer);
+  const options = () => composer().props.sequenceOptions;
+  const current = () => {
+    const clip = options().clips[options().selected];
+    return { ...composer().props.initial, duration: clip.duration, edit: clip.edit,
+      cover: composer().props.initial?.cover || 0, art: renderer.root.findByType(ArtworkView).props.art };
+  };
+  try {
+    await Renderer.act(async () => { renderer = Renderer.create(<CreateVideoWizard posted={jest.fn()} reload={jest.fn(async () => {})} />); });
+    await press('Choisir une vidéo');
+    await Renderer.act(async () => renderer.root.findByType('PreviewVideo' as never).props.onLoad({ duration: 12 }));
+    await press('Vitesse');
+    await press('2×');
+    // No wait for the autosave/debounce: Undo must capture the live edit.
+    await press('Annuler la modification');
+    expect(renderer.root.findByType('PreviewVideo' as never).props.rate).toBe(1);
+    await press('Refaire la modification');
+    expect(renderer.root.findByType('PreviewVideo' as never).props.rate).toBe(2);
+    await press('Annuler la modification');
+    await Renderer.act(async () => options().select(1, current()));
+    expect(options().selected).toBe(1);
+    expect(options().history.canUndo(current())).toBe(false);
+    await Renderer.act(async () => options().remove(0, current()));
+    expect(options().count).toBe(1);
+    expect(BlobUtil.fs.unlink).not.toHaveBeenCalledWith('/cache/tala-upload-history-a.video');
+    await press('Annuler la modification');
+    expect(options().count).toBe(2);
+    expect(options().selected).toBe(1);
+    await press('Refaire la modification');
+    expect(options().count).toBe(1);
+    await press('Annuler la modification');
+    await Renderer.act(async () => options().move(1, -1, current()));
+    expect(options().clips[0].path).toContain('history-b');
+    expect(options().history.canRedo(current())).toBe(false);
+    await press('Annuler la modification');
+    expect(options().clips[0].path).toContain('history-a');
+    await Renderer.act(async () => options().setTransition('dissolve', current()));
+    await press('Annuler la modification');
+    expect(options().transition).toBe('cut');
+    expect(saveDraft).toHaveBeenLastCalledWith('history-owner', expect.objectContaining({ clips: expect.arrayContaining([expect.objectContaining({ path: '/cache/tala-upload-history-a.video' })]) }));
+  } finally { if (renderer) await Renderer.act(async () => renderer.unmount()); }
+});
+
+test('les panneaux remplacent la timeline ; stickers, effets et texte animé modifient le montage', async () => {
+  const appState = Object.getOwnPropertyDescriptor(AppState, 'currentState')!;
+  Object.defineProperty(AppState, 'currentState', { configurable: true, value: 'active' });
+  let renderer!: Renderer.ReactTestRenderer;
+  jest.mocked(request).mockImplementation(async () => ({}));
+  const press = (label: string) => Renderer.act(async () => {
+    const button = renderer.root.findAllByType(Button).find(node => node.props.title === label)
+      || renderer.root.findAllByProps({ accessibilityLabel: label })[0];
+    await button.props.onPress();
+  });
+  try {
+    await Renderer.act(async () => { renderer = Renderer.create(<CreateVideoWizard posted={jest.fn()} reload={jest.fn(async () => {})} />); });
+    await press('Choisir une vidéo');
+    await Renderer.act(async () => renderer.root.findByType('PreviewVideo' as never).props.onLoad({ duration: 5 }));
+    expect(renderer.root.findAllByProps({ accessibilityLabel: 'Position dans le montage' })).not.toHaveLength(0);
+    await press('Stickers');
+    expect(renderer.root.findAllByProps({ accessibilityLabel: 'Position dans le montage' })).toHaveLength(0);
+    await Renderer.act(async () => renderer.root.findByType(StickerPicker).props.add('fire'));
+    expect(renderer.root.findByType(ArtworkView).props.art.texts[0].sticker).toBe('fire');
+    await press('Supprimer le sticker');
+    expect(renderer.root.findByType(ArtworkView).props.art.texts).toHaveLength(0);
+    await press('Annuler la modification');
+    expect(renderer.root.findByType(ArtworkView).props.art.texts[0].sticker).toBe('fire');
+    await press('Refaire la modification');
+    expect(renderer.root.findByType(ArtworkView).props.art.texts).toHaveLength(0);
+    expect(renderer.root.findAllByProps({ accessibilityLabel: 'Position dans le montage' })).not.toHaveLength(0);
+    await press('Effets');
+    await press('Effets Lumières');
+    await press('Halo Ambre');
+    expect(renderer.root.findByType(ArtworkView).props.art.graphicEffect).toBe('glow-amber');
+    expect(renderer.root.findAllByProps({ accessibilityLabel: 'Position dans le montage' })).toHaveLength(0);
+    await press('Fermer les outils');
+    await press('Texte');
+    await Renderer.act(async () => renderer.root.findAllByProps({ accessibilityLabel: 'Texte sur la vidéo' })[0].props.onChangeText('TALA animé'));
+    await press('Créer un texte animé');
+    const player = renderer.root.findByType('PreviewVideo' as never);
+    expect(player.props.paused).toBe(false);
+    await Renderer.act(async () => player.props.onProgress({ currentTime: .15 }));
+    await press('Fermer les outils');
+    expect(renderer.root.findAllByProps({ accessibilityLabel: 'Position dans le montage' })).not.toHaveLength(0);
+    await press('Découper');
+    expect(renderer.root.findAllByProps({ accessibilityLabel: 'Position dans le montage' })).not.toHaveLength(0);
+    for (let i = 0; i < 6; i++) await press('Agrandir la timeline');
+    expect(renderer.root.findByType(TrimControl).props.zoom).toBe(64);
+    await Renderer.act(async () => renderer.root.findAllByType(TrimTimeField).find(node => node.props.label === 'Début')!.props.change(1.234));
+    expect(renderer.root.findByType(TrimControl).props.start).toBe(1.234);
+    const input = () => renderer.root.findAllByProps({ accessibilityLabel: 'Début en secondes source' }).find(node => typeof node.type === 'string')!;
+    const focusedInput = input();
+    await Renderer.act(async () => input().props.onFocus());
+    await Renderer.act(async () => DeviceEventEmitter.emit('keyboardDidShow', { endCoordinates: { height: 300 } }));
+    expect(input()).toBe(focusedInput);
+    expect(renderer.root.findByType(TrimControl).props.compact).toBe(true);
+    await Renderer.act(async () => input().props.onChangeText('2,345'));
+    await Renderer.act(async () => input().props.onSubmitEditing());
+    await Renderer.act(async () => DeviceEventEmitter.emit('keyboardDidHide', {}));
+    expect(renderer.root.findByType(TrimControl).props.start).toBe(2.345);
+    expect(renderer.root.findByType(TrimControl).props.compact).toBe(false);
+  } finally { if(renderer) await Renderer.act(async () => renderer.unmount()); Object.defineProperty(AppState, 'currentState', appState); }
 });

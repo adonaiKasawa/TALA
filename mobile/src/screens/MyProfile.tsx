@@ -28,12 +28,14 @@ export function MyProfile({
   account,
   preview,
   library,
+  creator,
 }: {
   profile: Profile | null;
   reload: () => Promise<void>;
   account: () => void;
   preview: () => void;
   library: () => void;
+  creator?: () => void;
 }) {
   const [editing, setEditing] = useState(false),
     [tab, setTab] = useState<'videos' | 'reposts' | 'favorites'>('videos'),
@@ -83,9 +85,14 @@ export function MyProfile({
       </View>
     );
   return (
-    <ScrollView contentContainerStyle={s.page}>
+    <ScrollView
+      contentContainerStyle={s.page}
+      keyboardShouldPersistTaps="handled"
+    >
       <View style={s.top}>
-        <Text style={s.username}>@{profile.username}</Text>
+        <Text numberOfLines={2} style={s.username}>
+          @{profile.username}
+        </Text>
         <Button secondary title="Compte" onPress={account} />
       </View>
       <View style={s.identity}>
@@ -112,6 +119,7 @@ export function MyProfile({
         ))}
       </View>
       <View style={s.actions}>
+        {creator && <Button title="Espace créateur" onPress={creator} />}
         <Button
           secondary
           title="Modifier le profil"
@@ -181,7 +189,13 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  username: { color: '#fff', fontWeight: '700', fontSize: 20 },
+  username: {
+    color: '#fff',
+    fontWeight: '700',
+    fontSize: 20,
+    flex: 1,
+    paddingRight: 12,
+  },
   identity: { alignItems: 'center', paddingHorizontal: 24, gap: 10 },
   avatar: {
     width: 88,
@@ -195,10 +209,16 @@ const s = StyleSheet.create({
   name: { fontSize: 24, fontWeight: '800', color: '#fff' },
   bio: { color: '#ccc', textAlign: 'center', lineHeight: 20 },
   stats: { flexDirection: 'row', justifyContent: 'space-evenly' },
-  stat: { alignItems: 'center', gap: 4 },
+  stat: { flex: 1, alignItems: 'center', gap: 4, paddingHorizontal: 4 },
   count: { fontSize: 20, fontWeight: '700', color: '#fff' },
   muted: { color: '#a4a4a8', fontSize: 12, textAlign: 'center' },
-  actions: { flexDirection: 'row', justifyContent: 'center', gap: 12 },
+  actions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+  },
   tabs: {
     flexDirection: 'row',
     borderBottomWidth: 1,
@@ -206,6 +226,7 @@ const s = StyleSheet.create({
   },
   tab: {
     flex: 1,
+    paddingHorizontal: 4,
     minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',

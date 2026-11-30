@@ -1,3 +1,6 @@
+import { NativeModules } from 'react-native';
+export const localProfile = NativeModules.StudioMedia?.localProfile === true;
+export const allowLocalHttp = __DEV__ || localProfile;
 export const development = {
   issuer: 'http://localhost:4000',
   api: 'http://localhost:4001',
@@ -8,15 +11,15 @@ export const development = {
   identityAudience: 'urn:tala:identity',
 };
 // Fill with the HTTPS web origin before distributing public links.
-export const publicWebOrigin = __DEV__ ? 'http://localhost:3000' : '';
+export const publicWebOrigin = allowLocalHttp ? 'http://localhost:3000' : '';
 // Fill these two origins when the production domains have been selected.
 const production = { ...development, issuer: '', api: '' };
 export function config() {
-  const value = __DEV__ ? development : production;
+  const value = allowLocalHttp ? development : production;
   if (
     !value.issuer ||
     !value.api ||
-    (!__DEV__ &&
+    (!allowLocalHttp &&
       (!value.issuer.startsWith('https://') ||
         !value.api.startsWith('https://')))
   )

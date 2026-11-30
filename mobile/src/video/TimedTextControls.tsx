@@ -3,6 +3,8 @@ import { Text, View } from 'react-native';
 import { Button, Field, styles } from '../components/ui';
 import type { TimedText } from './editing';
 import { StudioSlider } from './StudioSlider';
+import { textAnimations, textStyles, type TextAnimation, type TextStyleId } from './text-motion';
+import { OptionRail } from './OptionRail';
 
 export function TimedTextControls({
   layers,
@@ -16,6 +18,7 @@ export function TimedTextControls({
   total: number;
 }) {
   const [text, setText] = useState('');
+  const [animation, setAnimation] = useState<TextAnimation>('none'), [style, setStyle] = useState<TextStyleId>('classic');
   const [from, setStart] = useState(
     Math.max(0, Math.min(seconds, total - 0.1)),
   );
@@ -33,6 +36,8 @@ export function TimedTextControls({
             secondary
             onPress={() => change(layers.filter((_, i) => i !== index))}
           />
+          <OptionRail label={`Animation du texte ${index + 1}`}>{textAnimations.map(item => <Button key={item.id} title={item.label} secondary selected={(layer.animation || 'none') === item.id} onPress={() => change(layers.map((value, i) => i === index ? { ...value, animation: item.id } : value))} />)}</OptionRail>
+          <OptionRail label={`Style du texte ${index + 1}`}>{textStyles.map(item => <Button key={item.id} title={item.label} secondary selected={(layer.style || 'classic') === item.id} onPress={() => change(layers.map((value, i) => i === index ? { ...value, style: item.id } : value))} />)}</OptionRail>
         </View>
       ))}
       {layers.length < 8 && (
@@ -51,6 +56,8 @@ export function TimedTextControls({
             change={value => setStart(Math.min(to - 0.1, value))}
             format={value => value.toFixed(2) + ' s'}
           />
+          <OptionRail label="Animation du nouveau texte">{textAnimations.map(item => <Button key={item.id} title={item.label} secondary selected={animation === item.id} onPress={() => setAnimation(item.id)} />)}</OptionRail>
+          <OptionRail label="Style du nouveau texte">{textStyles.map(item => <Button key={item.id} title={item.label} secondary selected={style === item.id} onPress={() => setStyle(item.id)} />)}</OptionRail>
           <StudioSlider
             label="Fin du texte dans le montage"
             min={0}
@@ -63,7 +70,7 @@ export function TimedTextControls({
             title="Ajouter le texte minuté"
             disabled={!valid}
             onPress={() => {
-              change([...layers, { text: text.trim(), start: from, end: to }]);
+              change([...layers, { text: text.trim(), start: from, end: to, animation, style }]);
               setText('');
             }}
           />

@@ -48,7 +48,8 @@ export const styles = StyleSheet.create({
     borderRightWidth: 4,
     borderRightColor: '#de4b2c',
   },
-  topbar: { paddingHorizontal: 20, paddingTop: 12 },
+  topbar: { paddingHorizontal: 16, paddingTop: 8, flexWrap: 'wrap' },
+  challengeSection: { paddingHorizontal: spacing.xl },
   tabs: { paddingHorizontal: 20 },
   navigation: { flexGrow: 0, flexShrink: 0 },
   videoPlayer: {

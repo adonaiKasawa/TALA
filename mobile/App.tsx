@@ -1,18 +1,17 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BackHandler,
   Image,
   KeyboardAvoidingView,
   Linking,
   Platform,
-  Pressable,
   StatusBar,
   Text,
   View,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { Icon, type IconName } from './src/components/Icon';
-import { palette } from './src/components/theme';
+import { BottomNavigation } from './src/components/BottomNavigation';
+
 import { Action, Button, Screen, Section, styles } from './src/components/ui';
 import {
   clearSession,
@@ -24,8 +23,14 @@ import {
 } from './src/services/session';
 
 import { MyProfile } from './src/screens/MyProfile';
+import { CreatorScreen } from './src/creator/CreatorScreen';
 import { SearchScreen } from './src/screens/SearchScreen';
 import { MessagesScreen } from './src/screens/MessagesScreen';
+import {
+  NotificationsScreen,
+  type ActivityTarget,
+} from './src/notifications/NotificationsScreen';
+import { disablePush, listenPush } from './src/notifications/push';
 import { SecurityScreen, type Receipt } from './src/screens/SecurityScreen';
 import { MfaScreen } from './src/screens/MfaScreen';
 import { SessionsScreen } from './src/screens/SessionsScreen';
@@ -50,8 +55,59 @@ function AppContent() {
   const [view, setView] = useState<ViewState | null>(null),
     [loading, setLoading] = useState(true),
     [notice, setError] = useState(''),
-    [screen, setScreen] = useState('feed'),
+    [screen, setCurrentScreen] = useState('feed'),
     [receipt, setReceipt] = useState<Receipt | null>(null);
+  const history = useRef(['feed']);
+  const [activityRevision, setActivityRevision] = useState(0),
+    [notificationId, setNotificationId] = useState(''),
+    [targetVideo, setTargetVideo] = useState<{
+      id: string;
+      kind: string;
+    } | null>(null),
+    [targetProfile, setTargetProfile] = useState('');
+  const activityChanged = useCallback(
+    () => setActivityRevision(value => value + 1),
+    [],
+  );
+  const setScreen = useCallback((target: string) => {
+    if (target === 'feed') history.current = ['feed'];
+    else if (history.current[history.current.length - 1] !== target)
+      history.current.push(target);
+    setCurrentScreen(target);
+  }, []);
+  const openActivity = useCallback(
+    (target: ActivityTarget) => {
+      if (target.video) {
+        setTargetVideo(target.video);
+        setScreen('feed');
+      } else if (target.actor) {
+        setTargetProfile(target.actor.username);
+        setScreen('public');
+      }
+    },
+    [setScreen],
+  );
+  const pushProfileId = view?.profile?.id;
+  useEffect(() => {
+    if (!pushProfileId) return;
+    let alive = true,
+      stop: (() => void) | undefined;
+    void listenPush(id => {
+      if (alive) {
+        setNotificationId(id);
+        setScreen('notifications');
+      }
+    }, activityChanged)
+      .then(cleanup => {
+        if (alive) stop = cleanup;
+        else cleanup();
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+      stop?.();
+    };
+  }, [pushProfileId, setScreen, activityChanged]);
   const load = useCallback(async () => {
     if (!(await restore())) {
       setView(null);
@@ -79,7 +135,8 @@ function AppContent() {
   useEffect(() => {
     const event = BackHandler.addEventListener('hardwareBackPress', () => {
       if (screen !== 'feed') {
-        setScreen('feed');
+        history.current.pop();
+        setCurrentScreen(history.current[history.current.length - 1] || 'feed');
         return true;
       }
       return false;
@@ -94,7 +151,7 @@ function AppContent() {
       }
     });
     return () => event.remove();
-  }, [load]);
+  }, [load, setScreen]);
   function showReceipt(data: Receipt) {
     setReceipt(data);
     setScreen('receipt');
@@ -103,13 +160,18 @@ function AppContent() {
     await signIn(register);
     setReceipt(null);
     await load();
+    setTargetVideo(null);
     setScreen('feed');
   }
   async function logout() {
     try {
+      await disablePush().catch(() => {});
       await signOut();
     } finally {
       setView(null);
+      setTargetVideo(null);
+      setTargetProfile('');
+      setNotificationId('');
       setScreen('feed');
       setReceipt(null);
     }
@@ -123,7 +185,20 @@ function AppContent() {
         </Text>
       </Screen>
     );
-  else if (screen === 'feed') content = <FeedScreen signedIn={!!view} />;
+  else if (screen === 'feed')
+    content = (
+      <FeedScreen
+        key={targetVideo?.id || 'discovery'}
+        signedIn={!!view}
+        initialVideo={targetVideo?.id}
+        initialKind={targetVideo?.kind}
+        activityRevision={activityRevision}
+        onNotifications={() => {
+          setNotificationId('');
+          setScreen('notifications');
+        }}
+      />
+    );
   else if (screen === 'search') content = <SearchScreen signedIn={!!view} />;
   else if (!view)
     content = (
@@ -183,10 +258,20 @@ function AppContent() {
   else if (screen === 'videos')
     content = <VideosScreen onDone={() => setScreen('feed')} />;
   else if (screen === 'messages') content = <MessagesScreen />;
+  else if (screen === 'notifications')
+    content = (
+      <NotificationsScreen
+        key={notificationId || 'inbox'}
+        initialId={notificationId}
+        onOpen={openActivity}
+        changed={activityChanged}
+      />
+    );
   else if (screen === 'library')
     content = (
       <VideosScreen initialMode="library" onDone={() => setScreen('profile')} />
     );
+  else if (screen === 'creator') content = <CreatorScreen openVideo={video => openActivity({ video, actor: null })} openLibrary={() => setScreen('library')} />;
   else if (screen === 'security')
     content = (
       <SecurityScreen
@@ -214,17 +299,23 @@ function AppContent() {
         }}
       />
     );
-  else if (screen === 'public' && view.profile)
-    content = <PublicProfileScreen username={view.profile.username} />;
+  else if (screen === 'public' && (targetProfile || view.profile))
+    content = (
+      <PublicProfileScreen username={targetProfile || view.profile!.username} />
+    );
   else
     content = (
       <MyProfile
         key={view.profile?.id || 'new'}
         profile={view.profile}
         reload={load}
-        preview={() => setScreen('public')}
+        preview={() => {
+          setTargetProfile('');
+          setScreen('public');
+        }}
         account={() => setScreen('security')}
         library={() => setScreen('library')}
+        creator={() => setScreen('creator')}
       />
     );
   return (
@@ -238,6 +329,16 @@ function AppContent() {
           screen,
         ) && (
           <View style={[styles.row, styles.topbar]}>
+            <Button
+              title="Retour"
+              secondary
+              onPress={() => {
+                history.current.pop();
+                setCurrentScreen(
+                  history.current[history.current.length - 1] || 'feed',
+                );
+              }}
+            />
             <View style={styles.brandRow} accessible accessibilityLabel="TALA">
               <Image
                 source={require('./src/assets/tala-mark.png')}
@@ -246,7 +347,7 @@ function AppContent() {
               />
               <Text style={styles.brand}>TALA</Text>
             </View>
-            {view && (
+            {view && !['notifications', 'creator'].includes(screen) && (
               <>
                 <Button
                   title="Profil"
@@ -260,60 +361,17 @@ function AppContent() {
         )}
         {content}
         {screen !== 'receipt' && screen !== 'videos' && (
-          <View
-            style={styles.bottomNav}
-            accessibilityLabel="Navigation principale"
-          >
-            {(
-              [
-                ['feed', 'Accueil', 'home'],
-                ['search', 'Recherche', 'search'],
-                ['videos', 'Créer', 'plus'],
-                ['messages', 'Messages', 'messages'],
-                ['profile', 'Profil', 'user'],
-              ] as const
-            ).map(([target, label, icon]) => (
-              <Pressable
-                key={target}
-                accessibilityRole="button"
-                accessibilityLabel={label}
-                accessibilityState={{ selected: screen === target }}
-                onPress={() =>
-                  setScreen(
-                    !view && !['feed', 'search'].includes(target)
-                      ? 'profile'
-                      : target,
-                  )
-                }
-                style={[
-                  styles.navItem,
-                  target === 'videos' && styles.createNav,
-                ]}
-              >
-                <Icon
-                  name={icon as IconName}
-                  tone={
-                    target === 'videos'
-                      ? 'dark'
-                      : screen === target
-                        ? 'accent'
-                        : 'light'
-                  }
-                  size={24}
-                />
-                {target !== 'videos' && (
-                  <Text
-                    style={[
-                      styles.navLabel,
-                      screen === target && { color: palette.accent },
-                    ]}
-                  >
-                    {label}
-                  </Text>
-                )}
-              </Pressable>
-            ))}
-          </View>
+          <BottomNavigation
+            screen={screen}
+            navigate={target => {
+              if (target === 'feed') setTargetVideo(null);
+              setScreen(
+                !view && !['feed', 'search'].includes(target)
+                  ? 'profile'
+                  : target,
+              );
+            }}
+          />
         )}
       </KeyboardAvoidingView>
     </SafeAreaView>

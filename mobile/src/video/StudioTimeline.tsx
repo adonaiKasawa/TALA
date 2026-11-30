@@ -14,16 +14,25 @@ import {
   projectTimeline,
   type StudioClip,
 } from './studio-project';
-import { timeLabel, type Transition, type ClipEdit } from './editing';
+import {
+  timeLabel,
+  transitionLabel,
+  type Transition,
+  type ClipEdit,
+} from './editing';
 import { TrimControl } from './TrimControl';
+import { precisionLabel, tickInterval } from './precision';
 
 type Props = {
   clips: StudioClip[];
   selected: number;
   transition: Transition;
+  transitionDuration?: number;
   time: number;
   trimming: boolean;
+  compact?: boolean;
   seek: (time: number) => void;
+  pause?: () => void;
   select: (index: number) => void;
   move: (index: number, delta: number) => void;
   remove: (index: number) => void;
@@ -38,26 +47,37 @@ export const StudioTimeline = memo(function StudioTimeline(p: Props) {
     dragOrigin = useRef(0);
   const ruler = useRef<React.ComponentRef<typeof View>>(null);
   const [scrubbing, setScrubbing] = useState(false);
+  const [scrollOffset, setScrollOffset] = useState(0), [pinching, setPinching] = useState(false);
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const pinch = useRef({ distance: 1, zoom: 1 });
   const timeline = projectTimeline(
     p.clips.map(c => c.edit),
     p.transition,
+    p.transitionDuration,
   );
   const total = projectDuration(
     p.clips.map(c => c.edit),
     p.transition,
+    p.transitionDuration,
   );
   const viewport = useWindowDimensions().width;
   const pixels = (Math.max(200, viewport - 120) / Math.max(1, total)) * zoom;
   // Very short clips retain a 44 dp selection target without distorting time coordinates.
   const width = Math.max(44, total * pixels);
   const scale = total > 0 ? width / total : pixels;
-  const interval = Math.max(1, Math.ceil(total / Math.max(1, width / 48)));
+  const interval = tickInterval(scale);
+  const firstTick = Math.max(0, Math.floor(scrollOffset / scale / interval));
+  function resize(next: number) {
+    const value = Math.max(1, Math.min(64, Math.round(next * 8) / 8));
+    setZoom(value);
+    requestAnimationFrame(() => scroll.current?.scrollTo({ x: Math.max(0, p.time * (scale / zoom * value) - viewport / 2), animated: false }));
+  }
   const clip = p.clips[p.selected];
   function confirmRemove(index: number) {
     if (p.clips.length < 2) return;
     Alert.alert(
       `Supprimer le clip ${index + 1} ?`,
-      'Sa copie locale sera effacée du brouillon.',
+      'Le clip sera retiré du montage. Vous pourrez annuler cette action.',
       [
         { text: 'Annuler', style: 'cancel' },
         {
@@ -72,17 +92,21 @@ export const StudioTimeline = memo(function StudioTimeline(p: Props) {
     p.seek(Math.max(0, Math.min(total, (x - origin.current) / scale)));
   }
   return (
-    <View style={s.root}>
-      <View style={s.heading}>
+    <View style={s.root}
+      onMoveShouldSetResponderCapture={event => event.nativeEvent.touches.length >= 2}
+      onResponderGrant={event => { const [a, b] = event.nativeEvent.touches; if (!b) return; pinch.current = { distance: Math.max(1, Math.hypot(a.pageX - b.pageX, a.pageY - b.pageY)), zoom }; setPinching(true); p.pause?.(); }}
+      onResponderMove={event => { const [a, b] = event.nativeEvent.touches; if (b) resize(pinch.current.zoom * Math.hypot(a.pageX - b.pageX, a.pageY - b.pageY) / pinch.current.distance); }}
+      onResponderRelease={() => setPinching(false)} onResponderTerminate={() => setPinching(false)}>
+      <View style={[s.heading, p.compact && s.hidden]}>
         <Text style={s.clock}>
-          MONTAGE <Text style={s.dim}>· {total.toFixed(2)} s</Text>
+          MONTAGE <Text style={s.dim}>· {total.toFixed(3)} s</Text>
         </Text>
         <View style={s.row}>
           <Pressable
             style={s.small}
             accessibilityRole="button"
             accessibilityLabel="Réduire la timeline"
-            onPress={() => setZoom(v => Math.max(0.25, v / 2))}
+            onPress={() => { p.pause?.(); resize(zoom / 2); }}
           >
             <Text style={s.white}>−</Text>
           </Pressable>
@@ -91,15 +115,19 @@ export const StudioTimeline = memo(function StudioTimeline(p: Props) {
             style={s.small}
             accessibilityRole="button"
             accessibilityLabel="Agrandir la timeline"
-            onPress={() => setZoom(v => Math.min(8, v * 2))}
+            onPress={() => { p.pause?.(); resize(zoom * 2); }}
           >
             <Text style={s.white}>＋</Text>
           </Pressable>
         </View>
       </View>
+      <Text style={[s.dim, p.compact && s.hidden]}>Curseur {precisionLabel(p.time)} · Pincez pour zoomer</Text>
       <ScrollView
+        style={p.compact && s.hidden}
+        ref={scroll}
         horizontal
-        scrollEnabled={drag === null && !scrubbing}
+        scrollEnabled={drag === null && !scrubbing && !pinching}
+        onScroll={event => setScrollOffset(event.nativeEvent.contentOffset.x)}
         scrollEventThrottle={16}
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={s.scroll}
@@ -122,7 +150,7 @@ export const StudioTimeline = memo(function StudioTimeline(p: Props) {
                   Math.min(
                     total,
                     p.time +
-                      (e.nativeEvent.actionName === 'increment' ? 0.5 : -0.5),
+                      (e.nativeEvent.actionName === 'increment' ? 1 : -1) * Math.min(.5, interval / 5),
                   ),
                 ),
               )
@@ -143,17 +171,18 @@ export const StudioTimeline = memo(function StudioTimeline(p: Props) {
           >
             {Array.from(
               {
-                length: Math.min(40, Math.ceil(total / interval) + 1),
+                length: Math.min(40, Math.ceil(viewport / (interval * scale)) + 3),
               },
               (_, i) => {
-                const seconds = i * interval;
+                const seconds = (firstTick + i) * interval;
+                if (seconds > total) return null;
                 return (
                   <Text
                     key={i}
                     pointerEvents="none"
                     style={[s.tick, { left: seconds * scale }]}
                   >
-                    {timeLabel(seconds)}
+                    {interval < 1 ? precisionLabel(seconds) : timeLabel(seconds)}
                   </Text>
                 );
               },
@@ -193,13 +222,9 @@ export const StudioTimeline = memo(function StudioTimeline(p: Props) {
             <Pressable
               key={'junction' + part.index}
               accessibilityRole="button"
-              accessibilityLabel={`Transition ${part.index} : ${
-                p.transition === 'cut'
-                  ? 'coupe franche'
-                  : p.transition === 'fade'
-                  ? 'fondu au noir'
-                  : 'fondu enchaîné'
-              }`}
+              accessibilityLabel={`Transition ${part.index} : ${transitionLabel(
+                p.transition,
+              ).toLowerCase()}`}
               onPress={() => p.junction(part.index)}
               hitSlop={10}
               style={[s.junction, { left: part.start * scale - 12 }]}
@@ -229,15 +254,18 @@ export const StudioTimeline = memo(function StudioTimeline(p: Props) {
       {p.trimming && clip && (
         <View style={s.trim}>
           <TrimControl
+            compact={p.compact}
             duration={clip.duration}
             start={clip.edit.start}
             end={clip.edit.end}
             speed={clip.edit.speed}
             onChange={p.trim}
+            zoom={zoom}
+            thumbnails={clip.thumbnails}
           />
         </View>
       )}
-      <View style={s.caption}>
+      <View style={[s.caption, p.compact && s.hidden]}>
         <Text style={s.dim}>
           Clip {p.selected + 1} ·{' '}
           {clip
@@ -376,6 +404,7 @@ function ClipTile({
 // Exported so project persistence can retain metadata independently of display state.
 export type TimelineEdit = ClipEdit;
 const s = StyleSheet.create({
+  hidden: { display: 'none' },
   root: {
     backgroundColor: '#17191d',
     paddingTop: 4,

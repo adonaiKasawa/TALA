@@ -7,6 +7,7 @@ export function StudioSlider({
   min = 0,
   max = 1,
   change,
+  disabled = false,
   format = v => v.toFixed(2),
 }: {
   label: string;
@@ -14,11 +15,13 @@ export function StudioSlider({
   min?: number;
   max?: number;
   change: (value: number) => void;
+  disabled?: boolean;
   format?: (value: number) => string;
 }) {
   const [width, setWidth] = useState(1);
   const origin = useRef(0);
   const track = useRef<React.ComponentRef<typeof View>>(null);
+  const fraction = Math.max(0, Math.min(1, (value - min) / Math.max(.000001, max - min)));
   const update = (x: number) =>
     change(
       Math.max(
@@ -27,7 +30,7 @@ export function StudioSlider({
       ),
     );
   return (
-    <View style={s.root}>
+    <View style={[s.root, disabled && { opacity: .45 }]}>
       <View style={s.row}>
         <Text style={s.label}>{label}</Text>
         <Text style={s.value}>{format(value)}</Text>
@@ -37,8 +40,9 @@ export function StudioSlider({
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel={label}
+        accessibilityState={{ disabled }}
         accessibilityValue={{ min, max, now: value, text: format(value) }}
-        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+        accessibilityActions={disabled ? [] : [{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={e =>
           change(
             Math.max(
@@ -54,7 +58,7 @@ export function StudioSlider({
           )
         }
         onLayout={e => setWidth(Math.max(1, e.nativeEvent.layout.width))}
-        onStartShouldSetResponder={() => true}
+        onStartShouldSetResponder={() => !disabled}
         onResponderTerminationRequest={() => false}
         onResponderGrant={e => {
           const pageX = e.nativeEvent.pageX;
@@ -70,13 +74,13 @@ export function StudioSlider({
           <View
             style={[
               s.fill,
-              { width: `${((value - min) / (max - min)) * 100}%` },
+              { width: `${fraction * 100}%` },
             ]}
           />
         </View>
         <View
           pointerEvents="none"
-          style={[s.thumb, { left: `${((value - min) / (max - min)) * 100}%` }]}
+          style={[s.thumb, { left: `${fraction * 100}%` }]}
         />
       </View>
     </View>

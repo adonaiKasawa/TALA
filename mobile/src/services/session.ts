@@ -9,7 +9,7 @@ import {
 } from 'react-native-app-auth';
 import * as Keychain from 'react-native-keychain';
 import BlobUtil from 'react-native-blob-util';
-import { config } from '../config';
+import { config, allowLocalHttp } from '../config';
 type Session = {
   refresh: string;
   idToken: string;
@@ -46,7 +46,7 @@ function authConfig(): AuthConfiguration {
     ],
     usePKCE: true,
     useNonce: true,
-    dangerouslyAllowInsecureHttpRequests: __DEV__,
+    dangerouslyAllowInsecureHttpRequests: allowLocalHttp,
     connectionTimeoutSeconds: 15,
   };
 }
@@ -104,7 +104,7 @@ export function restore() {
   return serial(async () => {
     if (await stored()) return true;
     const result = await resumePendingAuthorize({
-      dangerouslyAllowInsecureHttpRequests: __DEV__,
+      dangerouslyAllowInsecureHttpRequests: allowLocalHttp,
     });
     if (result) {
       await accept(result);
@@ -203,7 +203,7 @@ export function signOut() {
         {
           issuer: config().issuer,
           clientId: config().clientId,
-          dangerouslyAllowInsecureHttpRequests: __DEV__,
+          dangerouslyAllowInsecureHttpRequests: allowLocalHttp,
         },
         { idToken: session.idToken, postLogoutRedirectUrl: config().logoutUrl },
       );
@@ -221,12 +221,15 @@ export function uploadVideoBlock(
   offset: number,
   length: number,
   signal?: AbortSignal,
+  uploadOffset = offset,
 ): Promise<unknown> {
   return serial(async () => {
     if (
       !/^[a-f0-9-]{36}$/i.test(id) ||
       !Number.isSafeInteger(offset) ||
       offset < 0 ||
+      !Number.isSafeInteger(uploadOffset) ||
+      uploadOffset < 0 ||
       length <= 0 ||
       length > 4 * 1024 * 1024
     )
@@ -246,7 +249,7 @@ export function uploadVideoBlock(
         {
           authorization: `Bearer ${bearer}`,
           'content-type': 'application/octet-stream',
-          'upload-offset': String(offset),
+          'upload-offset': String(uploadOffset),
         },
         BlobUtil.wrap(temp),
       );
@@ -273,6 +276,7 @@ export function uploadVideoOverlay(
   id: string,
   uri: string,
   signal?: AbortSignal,
+  kind: 'overlay' | 'cover' = 'overlay',
 ): Promise<unknown> {
   return serial(async () => {
     if (!/^[a-f0-9-]{36}$/i.test(id)) throw new ClientError('Vidéo invalide.');
@@ -289,7 +293,7 @@ export function uploadVideoOverlay(
     if (signal?.aborted) throw new ClientError('Envoi suspendu.');
     const task = BlobUtil.config({ timeout: 60000 }).fetch(
       'PUT',
-      `${c.api}/api/v1/videos/${id}/overlay`,
+      `${c.api}/api/v1/videos/${id}/${kind}`,
       { authorization: `Bearer ${bearer}`, 'content-type': 'image/png' },
       BlobUtil.wrap(path),
     );

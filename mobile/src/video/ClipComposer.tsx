@@ -39,6 +39,9 @@ import {
   clipDuration,
   neutralGrading,
   timeLabel,
+  transitionOverlap,
+  transitionLength,
+  transitionLimit,
   type ClipEdit,
 } from './editing';
 import { type SequenceOptions } from './SequenceControls';
@@ -46,6 +49,14 @@ import { TimedTextControls } from './TimedTextControls';
 import { StudioTimeline } from './StudioTimeline';
 import { StudioSlider } from './StudioSlider';
 import { StudioIcon } from './StudioIcon';
+import { OptionRail } from './OptionRail';
+import { TransitionPicker } from './TransitionPicker';
+import { TransitionDurationControl } from './TransitionDurationControl';
+import { VfxPicker } from './VfxPicker';
+import { VfxOverlay } from './VfxOverlay';
+import { StickerPicker } from './StickerPicker';
+import { effectCatalog, effectSources } from './effect-catalog';
+import { textMotion, textStyles } from './text-motion';
 import { useStudioHistory } from './useStudioHistory';
 import { locateTime, projectDuration } from './studio-project';
 import type { Transition } from './editing';
@@ -60,6 +71,7 @@ export type Composition = {
 type Tool =
   | 'text'
   | 'stickers'
+  | 'sticker-edit'
   | 'draw'
   | 'effects'
   | 'trim'
@@ -80,6 +92,7 @@ const colors = [
 const titles = {
   text: 'Votre texte',
   stickers: 'Stickers',
+  'sticker-edit': 'Sticker sélectionné',
   draw: 'Dessiner',
   effects: 'Effets',
   trim: 'Choisir votre extrait',
@@ -121,7 +134,9 @@ export function ClipComposer({
   const [expanded, setExpanded] = useState(false);
   const [keyboardInset, setKeyboardInset] = useState(0);
   const [transitionChoice, setTransitionChoice] = useState<Transition>('cut');
+  const [transitionChoiceDuration, setTransitionChoiceDuration] = useState<number>();
   const [junction, setJunction] = useState(1);
+  const [effectCategory, setEffectCategory] = useState('Animés'), [bypassEffects, setBypassEffects] = useState(false);
   const [color, setColor] = useState('#ffffff'),
     [brush, setBrush] = useState(0.014),
     [text, setText] = useState(''),
@@ -161,7 +176,7 @@ export function ClipComposer({
     (sequenceOptions?.offset || 0) +
     Math.max(0, (cursor - edit.start) / edit.speed);
   const grading = edit.grading ?? neutralGrading;
-  const hasGrade = Platform.OS === 'android' && !!edit.grading;
+  const hasGrade = Platform.OS === 'android' && !!edit.grading && (!bypassEffects || capturing);
   const gradeStyle = hasGrade
     ? {
         filter: [
@@ -195,20 +210,27 @@ export function ClipComposer({
     };
   }, []);
   const result = (): Composition => ({ edit, art, duration, cover });
-  const history = useStudioHistory(uri, { edit, art, cover }, value => {
+  const localHistory = useStudioHistory(uri, { edit, art, cover }, value => {
     setEdit(value.edit);
     setArt(value.art);
     setCover(value.cover);
     setPaused(true);
   });
+  const history = sequenceOptions?.history ? {
+    canUndo: sequenceOptions.history.canUndo(result()),
+    canRedo: sequenceOptions.history.canRedo(result()),
+    undo: () => { setPaused(true); sequenceOptions.history!.undo(result()); },
+    redo: () => { setPaused(true); sequenceOptions.history!.redo(result()); },
+  } : localHistory;
   const latest = useRef({ result: result(), sequenceOptions });
   latest.current = { result: result(), sequenceOptions };
-  const previousUri = useRef(uri);
+  const editorIdentity = uri + ':' + (sequenceOptions?.revision || 0);
+  const previousUri = useRef(editorIdentity);
   const pendingSeek = useRef<number | undefined>(undefined);
   const advancing = useRef(false);
   useEffect(() => {
-    if (previousUri.current === uri) return;
-    previousUri.current = uri;
+    if (previousUri.current === editorIdentity) return;
+    previousUri.current = editorIdentity;
     const value = initial;
     setEdit(value?.edit || { start: 0, end: 0, speed: 1, muted: false });
     setArt(value?.art || emptyArtwork());
@@ -220,10 +242,11 @@ export function ClipComposer({
     if (metadata?.width && metadata.height)
       setSource({ width: metadata.width, height: metadata.height });
     setPreviewError(false);
-    setBuffering(true);
-    // URI is the identity of a clip; project edits must not reset local gesture state.
+    player.current?.seek(pendingSeek.current);
+    advancing.current = false;
+    // Explicit history restoration also reloads state when the URI is unchanged.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [uri]);
+  }, [editorIdentity]);
   useEffect(() => {
     const timer = setTimeout(
       () => latest.current.sequenceOptions?.change(latest.current.result),
@@ -238,9 +261,10 @@ export function ClipComposer({
     ? projectDuration(
         timelineClips.map(clip => clip.edit),
         sequenceOptions!.transition,
+        sequenceOptions!.transitionDuration,
       )
     : clipDuration(edit);
-  function seekProject(seconds: number) {
+  function seekProject(seconds: number, composition = result()) {
     setPaused(true);
     if (!sequenceOptions || !timelineClips) {
       seek(edit.start + seconds * edit.speed);
@@ -250,9 +274,10 @@ export function ClipComposer({
       timelineClips.map(clip => clip.edit),
       sequenceOptions.transition,
       seconds,
+      sequenceOptions.transitionDuration,
     );
     if (target.index === sequenceOptions.selected) seek(target.source);
-    else sequenceOptions.select(target.index, result(), target.source);
+    else sequenceOptions.select(target.index, composition, target.source);
   }
   function advance() {
     if (advancing.current) return;
@@ -267,9 +292,7 @@ export function ClipComposer({
         nextIndex,
         result(),
         nextEdit.start +
-          (sequenceOptions.transition === 'dissolve'
-            ? 0.25 * nextEdit.speed
-            : 0),
+          transitionOverlap(sequenceOptions.transition, sequenceOptions.transitionDuration) * nextEdit.speed,
       );
     } else {
       setPaused(true);
@@ -279,18 +302,24 @@ export function ClipComposer({
   }
   function applyTransition() {
     if (!sequenceOptions) return;
-    if (
-      transitionChoice === 'dissolve' &&
-      timelineClips?.some(clip => clipDuration(clip.edit) < 0.5)
-    ) {
-      showNotice('Gardez au moins 0,5 seconde par clip pour ce fondu.');
+    const seconds = transitionLength(transitionChoice, transitionChoiceDuration);
+    if (transitionChoice !== 'cut' &&
+        !(transitionChoice === 'fade' && transitionChoiceDuration === undefined) &&
+        seconds > transitionLimit(transitionChoice, (timelineClips || []).map(clip => clipDuration(clip.edit))) + .000001) {
+      showNotice('Réduisez la durée de transition ou rallongez les clips.');
       return;
     }
-    sequenceOptions.setTransition(transitionChoice);
+    sequenceOptions.setTransition(transitionChoice, result(), transitionChoiceDuration);
     setTool(null);
   }
   function selectTool(value: Tool) {
     Keyboard.dismiss();
+    setBypassEffects(false);
+    if (value === 'clips' && tool !== 'clips' && sequenceOptions) {
+      setPaused(true);
+      setTransitionChoice(sequenceOptions.transition);
+      setTransitionChoiceDuration(sequenceOptions.transitionDuration);
+    }
     if (value === 'text') {
       setText('');
       setTextId(null);
@@ -309,6 +338,7 @@ export function ClipComposer({
       return;
     }
     const layer: TextLayer = {
+      ...(textId && art.texts.find(item => item.id === textId)?.sticker ? { sticker: art.texts.find(item => item.id === textId)!.sticker } : {}),
       id: textId || 'text-' + ++sequence.current,
       text: text.trim().slice(0, 200),
       x: 0.12,
@@ -331,7 +361,10 @@ export function ClipComposer({
     Keyboard.dismiss();
   }
   function editText(layer: TextLayer) {
+    setBypassEffects(false);
     setTextId(layer.id);
+    setPaused(true);
+    if (layer.sticker || layer.id.startsWith('sticker-')) { Keyboard.dismiss(); setTool('sticker-edit'); return; }
     setText(layer.text);
     setTextSize(layer.size);
     setColor(layer.color);
@@ -441,6 +474,7 @@ export function ClipComposer({
     cancel(result());
   }
   const closePanel = () => {
+    setBypassEffects(false);
     if (tool === 'text') {
       addText();
       return;
@@ -509,12 +543,12 @@ export function ClipComposer({
                 ref={player}
                 source={videoSource}
                 style={videoStyle}
-                viewType={
-                  edit.framing || hasGrade ? ViewType.TEXTURE : undefined
-                }
+                // Keep the same rendering surface while panels and the keyboard
+                // resize the paused preview, and while comparing color effects.
+                viewType={ViewType.TEXTURE}
                 resizeMode="contain"
                 paused={
-                  paused || capturing || !active || !!tool || previewError
+                  paused || capturing || !active || (tool === 'text' || tool === 'draw' || tool === 'trim') || previewError
                 }
                 rate={edit.speed}
                 muted={edit.muted}
@@ -572,6 +606,7 @@ export function ClipComposer({
               onPress={() => setPaused(value => !value)}
             />
             <View pointerEvents="box-none" style={[s.absolute, frame]}>
+              <VfxOverlay value={bypassEffects && !capturing ? undefined : edit.vfx} time={montageTime} width={frame.width} height={frame.height} playing={!paused && active && !capturing && !previewError && tool !== 'text' && tool !== 'draw' && tool !== 'trim'} />
               <ArtworkView
                 ref={canvas}
                 collapsable={false}
@@ -604,7 +639,7 @@ export function ClipComposer({
                               },
                             ],
                       }
-                    : art
+                    : bypassEffects && !capturing ? { ...art, effect: 'none', graphicEffect: undefined } : art
                 }
                 width={frame.width}
                 height={frame.height}
@@ -616,12 +651,17 @@ export function ClipComposer({
                     layer =>
                       montageTime >= layer.start && montageTime < layer.end,
                   )
-                  .map((layer, index) => (
+                  .map((layer, index) => {
+                    const motion = textMotion(layer, montageTime), preset = textStyles.find(item => item.id === layer.style);
+                    return (
                     <Text
                       key={index}
                       style={[
                         s.timedText,
                         {
+                          opacity: motion.opacity,
+                          transform: [{ translateX: motion.x * frame.width }, { translateY: motion.y * frame.height }, { scale: motion.scale }],
+                          ...(preset ? { color: preset.color, textShadowColor: preset.outline, textShadowRadius: preset.border, fontStyle: preset.italic ? 'italic' as const : 'normal' as const } : {}),
                           fontSize: Math.max(
                             8,
                             Math.min(frame.height * 0.052, frame.width * 0.08),
@@ -631,7 +671,7 @@ export function ClipComposer({
                     >
                       {layer.text}
                     </Text>
-                  ))}
+                  );})}
               </View>
               {tool !== 'draw' &&
                 art.texts.map(layer => (
@@ -699,7 +739,13 @@ export function ClipComposer({
             )}
           </View>
           {!!tool && !(tool === 'trim' && sequenceOptions) && (
-            <View style={[s.sheet, keyboardInset > 0 && s.sheetTyping]}>
+            <View
+              style={[
+                s.sheet,
+                tool === 'clips' && s.sheetTall,
+                keyboardInset > 0 && s.sheetTyping,
+              ]}
+            >
               <View style={s.sheetHeader}>
                 <Text style={s.sheetTitle}>{titles[tool]}</Text>
                 <View style={s.sheetActions}>
@@ -733,6 +779,14 @@ export function ClipComposer({
                   </Pressable>
                 </View>
               </View>
+              {tool === 'clips' && sequenceOptions && <TransitionDurationControl
+                transition={transitionChoice} duration={transitionChoiceDuration}
+                limit={transitionLimit(transitionChoice, (timelineClips || []).map(clip => clipDuration(clip.edit)))}
+                change={setTransitionChoiceDuration} />}
+              {tool === 'effects' && <View style={{ paddingHorizontal: 12, paddingBottom: 8 }}>
+                <OptionRail label="Catégories d’effets">{['Animés', 'Lumières', 'Ambiances', 'Cadres', 'Textures', 'Couleur'].map(category => <Choice key={category} title={category} label={'Effets ' + category} selected={effectCategory === category} press={() => setEffectCategory(category)} />)}</OptionRail>
+                <Choice title={bypassEffects ? 'Afficher les effets' : 'Comparer sans effets'} selected={bypassEffects} press={() => setBypassEffects(value => !value)} />
+              </View>}
               <ScrollView
                 keyboardShouldPersistTaps="handled"
                 contentContainerStyle={s.sheetContent}
@@ -751,6 +805,13 @@ export function ClipComposer({
                       style={s.textInput}
                     />
                     <ColorChoices value={color} change={setColor} />
+                    <Choice title="Créer un texte animé" press={() => {
+                      if (!text.trim()) { showNotice('Écrivez votre texte avant de l’animer.'); return; }
+                      if ((edit.timedTexts?.length || 0) >= 8) { showNotice('Huit textes minutés maximum.'); return; }
+                      setEdit(old => ({ ...old, timedTexts: [...(old.timedTexts || []), { text: text.trim(), start: 0, end: Math.min(3, total), animation: 'fade', style: 'classic' }] }));
+                      if (textId) setArt(old => ({ ...old, texts: old.texts.filter(layer => layer.id !== textId) }));
+                      setText(''); setTextId(null); Keyboard.dismiss(); setTool('timed'); seekProject(0); setPaused(false);
+                    }} />
                     <View style={s.row}>
                       {([0.045, 0.06, 0.09] as const).map((size, index) => (
                         <Choice
@@ -839,7 +900,20 @@ export function ClipComposer({
                     )}
                   </>
                 )}
+                {tool === 'sticker-edit' && art.texts.find(layer => layer.id === textId) && <>
+                  <Text style={s.help}>Déplacez le sticker sur la vidéo, ou ajustez sa taille.</Text>
+                  <StudioSlider label="Taille du sticker" min={.05} max={.6} value={art.texts.find(layer => layer.id === textId)!.size}
+                    change={size => setArt(old => ({ ...old, texts: old.texts.map(layer => layer.id === textId ? { ...layer, size } : layer) }))} />
+                  <Button title="Supprimer le sticker" onPress={() => { sequenceOptions?.change(result()); setArt(old => ({ ...old, texts: old.texts.filter(layer => layer.id !== textId) })); setTextId(null); setTool(null); }} />
+                </>}
                 {tool === 'stickers' && (
+                  <>
+                  <StickerPicker add={sticker => {
+                    if (art.texts.length >= 8) { showNotice('Huit textes ou stickers maximum.'); return; }
+                    const id = 'sticker-' + ++sequence.current;
+                    setArt(old => ({ ...old, texts: [...old.texts, { id, sticker, text: '✦', x: .35, y: .4, size: .16, color: '#fff', background: 'none' }] }));
+                    setTextId(id); setPaused(true); setTool('sticker-edit');
+                  }} />
                   <View style={s.row}>
                     {['❤️', '🔥', '✨', '😂', '👏', '🎉', '👀', '💛'].map(
                       emoji => (
@@ -853,12 +927,13 @@ export function ClipComposer({
                               showNotice('Huit textes ou stickers maximum.');
                               return;
                             }
+                            const id = 'sticker-' + ++sequence.current;
                             setArt(old => ({
                               ...old,
                               texts: [
                                 ...old.texts,
                                 {
-                                  id: 'sticker-' + ++sequence.current,
+                                  id,
                                   text: emoji,
                                   x: 0.35,
                                   y: 0.4,
@@ -868,7 +943,7 @@ export function ClipComposer({
                                 },
                               ],
                             }));
-                            setTool(null);
+                            setTextId(id); setPaused(true); setTool('sticker-edit');
                           }}
                         >
                           <Text style={s.emoji}>{emoji}</Text>
@@ -876,6 +951,7 @@ export function ClipComposer({
                       ),
                     )}
                   </View>
+                  </>
                 )}
                 {tool === 'draw' && (
                   <>
@@ -929,6 +1005,24 @@ export function ClipComposer({
                 )}
                 {tool === 'effects' && (
                   <>
+                    {effectCategory === 'Animés' && <VfxPicker value={edit.vfx} total={total}
+                      replay={() => { setBypassEffects(false); seekProject(edit.vfx?.start || 0); setPaused(false); }}
+                      change={vfx => { setBypassEffects(false); const next = { ...result(), edit: { ...edit, vfx } }; setEdit(next.edit); if (vfx && (!edit.vfx || edit.vfx.id !== vfx.id)) { seekProject(vfx.start, next); setPaused(false); } }} />}
+                    {!['Animés', 'Couleur'].includes(effectCategory) && <>
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                        {effectCatalog.filter(item => item.category === effectCategory).map(item => <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={item.label} accessibilityState={{ selected: art.graphicEffect === item.id }}
+                          onPress={() => { setBypassEffects(false); setArt(old => ({ ...old, graphicEffect: item.id, graphicOpacity: .45 })); }}
+                          style={[s.filterCard, { width: '30%', height: 110, overflow: 'hidden' }, art.graphicEffect === item.id && s.filterSelected]}>
+                          {!!sequenceOptions?.clips[sequenceOptions.selected]?.thumbnails[2] && <Image source={{ uri: sequenceOptions.clips[sequenceOptions.selected].thumbnails[2] }} style={StyleSheet.absoluteFill} resizeMode="cover" />}
+                          <Image source={effectSources[item.id]} style={[StyleSheet.absoluteFill, { opacity: .45 }]} resizeMode="stretch" />
+                          <Text style={[s.filterName, { position: 'absolute', bottom: 4, left: 4, right: 4, backgroundColor: '#000a' }]}>{item.label}</Text>
+                        </Pressable>)}
+                      </View>
+                      {!!art.graphicEffect && <><Text style={s.help}>Actif : {effectCatalog.find(item => item.id === art.graphicEffect)?.label}</Text>
+                        <StudioSlider label="Intensité du décor" min={0} max={1} value={art.graphicOpacity ?? 1} change={graphicOpacity => setArt(old => ({ ...old, graphicOpacity }))} format={value => Math.round(value * 100) + ' %'} />
+                        <Choice title="Retirer le décor" press={() => setArt(old => ({ ...old, graphicEffect: undefined }))} /></>}
+                    </>}
+                    {effectCategory === 'Couleur' && <>
                     <ScrollView
                       horizontal
                       showsHorizontalScrollIndicator={false}
@@ -1029,6 +1123,7 @@ export function ClipComposer({
                         Le réglage couleur est appliqué à l’export.
                       </Text>
                     )}
+                    </>}
                   </>
                 )}
                 {tool === 'clips' && sequenceOptions && (
@@ -1037,26 +1132,7 @@ export function ClipComposer({
                       Jonction {junction} · Ce choix s’applique à toutes les
                       jonctions.
                     </Text>
-                    <View style={s.row}>
-                      {(
-                        [
-                          ['cut', 'Coupe franche', '0 s'],
-                          ['fade', 'Fondu au noir', '0,2 s par côté maximum'],
-                          [
-                            'dissolve',
-                            'Fondu enchaîné',
-                            '0,25 s de chevauchement',
-                          ],
-                        ] as const
-                      ).map(([value, label, detail]) => (
-                        <Choice
-                          key={value}
-                          title={label + ' · ' + detail}
-                          selected={transitionChoice === value}
-                          press={() => setTransitionChoice(value)}
-                        />
-                      ))}
-                    </View>
+                    <TransitionPicker before={timelineClips?.[Math.max(0, junction - 1)]?.thumbnails.at(-1)} after={timelineClips?.[junction]?.thumbnails[0]} value={transitionChoice} duration={transitionChoiceDuration} change={value => { setPaused(true); setTransitionChoice(value); if (value !== 'cut') setTransitionChoiceDuration(Math.max(.1, Math.min(transitionLength(value, transitionChoiceDuration), Math.floor((transitionLimit(value, (timelineClips || []).map(clip => clipDuration(clip.edit))) + .000001) * 20) / 20))); }} />
                     <Text style={s.help}>
                       La jonction exacte est vérifiable dans l’aperçu encodé
                       avant publication. L’aperçu de travail utilise un seul
@@ -1304,16 +1380,20 @@ export function ClipComposer({
             )}
           </View>
           {!expanded &&
-            !keyboardInset &&
+            (!tool || tool === 'trim') &&
+            (!keyboardInset || tool === 'trim') &&
             timelineClips &&
             sequenceOptions && (
               <StudioTimeline
+                compact={keyboardInset > 0}
                 clips={timelineClips}
                 selected={sequenceOptions.selected}
                 transition={sequenceOptions.transition}
+                transitionDuration={sequenceOptions.transitionDuration}
                 time={montageTime}
                 trimming={tool === 'trim'}
                 seek={seekProject}
+                pause={() => setPaused(true)}
                 select={index => {
                   setPaused(true);
                   sequenceOptions.select(index, result());
@@ -1332,12 +1412,7 @@ export function ClipComposer({
               />
             )}
           {!tool && !expanded && (
-            <ScrollView
-              horizontal
-              style={s.toolbar}
-              contentContainerStyle={s.railContent}
-              showsHorizontalScrollIndicator={false}
-            >
+            <OptionRail label="Outils de montage">
               {(
                 [
                   ['text', 'Aa', 'Texte'],
@@ -1381,7 +1456,7 @@ export function ClipComposer({
                 </View>
                 <Text style={s.toolLabel}>Son</Text>
               </Pressable>
-            </ScrollView>
+            </OptionRail>
           )}
 
           <Toast message={notice} dismiss={dismiss} />
@@ -1435,17 +1510,19 @@ function CropGesture({
 }
 function Choice({
   title,
+  label = title,
   press,
   selected = false,
 }: {
   title: string;
+  label?: string;
   press: () => void;
   selected?: boolean;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={title}
+      accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={press}
       style={[s.choice, selected && s.choiceSelected]}
@@ -1548,8 +1625,9 @@ function MoveText({
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={'Modifier le texte ' + layer.text}
+        accessibilityLabel={layer.sticker || layer.id.startsWith('sticker-') ? 'Sélectionner le sticker ' + (layer.sticker || layer.text) : 'Modifier le texte ' + layer.text}
         onPress={edit}
+        style={layer.sticker ? { width: Math.max(44, layer.size * width * 1.5), height: Math.max(44, layer.size * width * 1.5) } : undefined}
       >
         <Text
           style={[
@@ -1712,7 +1790,7 @@ const s = StyleSheet.create({
   },
   paused: { position: 'absolute', top: '44%', left: '44%' },
   sheet: {
-    maxHeight: '33%',
+    maxHeight: '49%',
     flexShrink: 1,
     backgroundColor: '#1b1d20f8',
     borderTopLeftRadius: 24,
@@ -1721,6 +1799,7 @@ const s = StyleSheet.create({
     borderColor: '#414145',
   },
   sheetTyping: { maxHeight: '46%' },
+  sheetTall: { maxHeight: '48%' },
   sheetHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
