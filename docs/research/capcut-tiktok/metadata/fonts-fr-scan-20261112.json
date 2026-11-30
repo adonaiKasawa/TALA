@@ -1,0 +1,77 @@
+{
+  "category": "Français",
+  "application": "CapCut",
+  "version": "19.7.0",
+  "start": {
+    "date": "2026-11-12T10:45:53.123Z",
+    "totalPssKb": 943694
+  },
+  "pages": [
+    {
+      "actionId": "CAPCUT-0066",
+      "contentHash": "907609516ba2b0411e0281c3f0132e4ff0108f5cad58e24c660c710b40f113b8"
+    },
+    {
+      "actionId": "CAPCUT-0067",
+      "contentHash": "47d1dbf4b108b9f6b9041b227179d6d82bc7ce3b264456af16f3db09da59be95"
+    },
+    {
+      "actionId": "CAPCUT-0068",
+      "contentHash": "2cc3d3cc5ac00359e5336a52d2f3fb12ccf98a296cca731ffe03f712002acfec"
+    },
+    {
+      "actionId": "CAPCUT-0069",
+      "contentHash": "d3167d0ce98fcf6b1dbd2e288cac5f225b298324454875896652f95c4c0939ff"
+    },
+    {
+      "actionId": "CAPCUT-0070",
+      "contentHash": "c3ae8dd68b0ea64d6097c6fc951e7f1ce4081da6f0b519cd21f14b1eb59c6a46"
+    },
+    {
+      "actionId": "CAPCUT-0071",
+      "contentHash": "e95ff089f37520b4576f33913d6d9dd7f30ecd01e2b1b0b0417a514186eeda81"
+    },
+    {
+      "actionId": "CAPCUT-0072",
+      "contentHash": "e13f4ee4378cb3cb221049b3fc95494b2d304c945d98f9dba336b63b414ac8a3"
+    },
+    {
+      "actionId": "CAPCUT-0073",
+      "contentHash": "b5b0ae4d0604a1820f64bdd20785567be23612a7dfc7ac85b1624fbbd4b4352a"
+    },
+    {
+      "actionId": "CAPCUT-0074",
+      "contentHash": "f3bf54752b148e804b3b3ffc30699234e7afe12e32433119b45854eb22ca11b4"
+    },
+    {
+      "actionId": "CAPCUT-0075",
+      "contentHash": "6f8186973489b0676e525ef72f7a4cf2c1e9868c00c7ec1a7b7e91975936ce65"
+    },
+    {
+      "actionId": "CAPCUT-0076",
+      "contentHash": "7706747959fa19bd45481a8afcadf648cfafab3890a6d6d8ec770fde495897f3"
+    },
+    {
+      "actionId": "CAPCUT-0077",
+      "contentHash": "7f2bea432f0b6e2f360097f9437e8c077b2b77d7d756b6902b5610f9ebf503ef"
+    },
+    {
+      "actionId": "CAPCUT-0078",
+      "contentHash": "a15015c565a7fd92f9953341df4a01ad0944ad3d38d1be5dfed4056a1299c939"
+    },
+    {
+      "actionId": "CAPCUT-0079",
+      "contentHash": "a15015c565a7fd92f9953341df4a01ad0944ad3d38d1be5dfed4056a1299c939"
+    },
+    {
+      "actionId": "CAPCUT-0080",
+      "contentHash": "a15015c565a7fd92f9953341df4a01ad0944ad3d38d1be5dfed4056a1299c939"
+    }
+  ],
+  "exhaustive": false,
+  "stopReason": "Deux gestes supplémentaires ne changent plus la grille : fin candidate à examiner visuellement",
+  "end": {
+    "date": "2026-11-12T10:48:24.962Z",
+    "totalPssKb": 899274
+  }
+}

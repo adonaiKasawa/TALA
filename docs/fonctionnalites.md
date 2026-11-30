@@ -1,6 +1,6 @@
 # TALA — Catalogue des fonctionnalités
 
-Mise à jour : 5 novembre 2026. Statut : identité, API/profils, pipeline vidéo et visionnage/interactions disponibles en développement. Le [lot backend comptes, découverte et social](backend-comptes-decouverte-social.md) ajoute les fonctions ci-dessous sans leurs nouveaux écrans. La recommandation personnalisée est désormais implémentée côté backend ; sa validation sur un corpus réel reste distincte.
+Mise à jour : 30 novembre 2026. Statut : identité, API/profils, pipeline vidéo et visionnage/interactions disponibles en développement. Le [lot backend comptes, découverte et social](backend-comptes-decouverte-social.md) ajoute les fonctions ci-dessous sans leurs nouveaux écrans. La recommandation personnalisée est désormais implémentée côté backend ; sa validation sur un corpus réel reste distincte.
 
 TALA est une plateforme vidéo destinée aux communautés africaines, avec un lancement envisagé en RDC, des créateurs rémunérés et des paiements Mobile Money. Le web et les applications Android/iOS utilisent les mêmes services métier. Les shorts/reels constituent l'expérience centrale ; les vidéos longues et horizontales sont également prises en compte.
 
@@ -129,19 +129,21 @@ Les interfaces web et React Native partagent les contrats du [lot visionnage](vi
 ### P1
 
 - [x] Enregistrement avec la caméra et sélection caméra avant/arrière sur Android et web ; accès galerie depuis la caméra — voir [caméra et navigation](camera-navigation-profils.md). iOS reste à valider.
-- [ ] Minuteur, compte à rebours et enregistrement en plusieurs séquences.
-- [x] Découpe d’un clip : début/fin, aperçu mobile et application réelle par FFmpeg avant publication — voir [le premier montage mobile](montage-mobile-implementation.md).
-- [ ] Assemblage et réorganisation de plusieurs séquences.
+- [x] Minuteur de 3 ou 10 secondes, compte à rebours et enregistrement de plusieurs prises sur Android et web. La dernière prise peut être retirée avant le montage.
+- [x] Découpe d’un clip : début/fin, aperçu et application FFmpeg ; zoom de timeline/ruban jusqu’à 64× sur Android et web, temps source à trois décimales et ajustement ±1 ms, dans la limite des images du fichier — voir [la validation du studio](qa/studio-tools/README.md).
+- [x] Assemblage, découpe par séquence et réorganisation de jusqu’à 10 clips sur Android et web. Import reprenable et assemblage FFmpeg contrôlé côté serveur.
 - [x] Vitesse d’un clip : 0,5×, 1×, 1,5× et 2× dans l’aperçu et le fichier final.
-- [ ] Recadrage vertical, carré ou horizontal.
-- [ ] Texte affiché à des moments précis.
-- [x] Textes libres et stickers emoji statiques déplaçables ; dessins libres, couleurs, épaisseurs et annulation ; incrustation dans le fichier final — voir [le montage plein écran](montage-plein-ecran.md).
-- [x] Effets simples : teinte chaude, teinte froide et vignette, dans l’aperçu et le fichier exporté.
-- [ ] Transitions entre séquences et filtres avancés.
+- [x] Recadrage 9:16, 1:1 ou 16:9, zoom et position du cadre avec aperçu et rendu FFmpeg.
+- [x] Texte affiché à des moments précis : début et fin sur la durée du montage, aperçu et incrustation par FFmpeg/libass.
+- [x] Textes libres et stickers statiques déplaçables ; sélection et suppression individuelle réversible des stickers sur Android et web, taille réglable sur Android ; dessins libres, couleurs, épaisseurs et annulation ; incrustation dans le fichier final — voir [le montage plein écran](montage-plein-ecran.md) et [les commandes du studio](qa/studio-tools/README.md).
+- [x] Effets simples et VFX intégrés : catégories, décors avec intensité réglable, comparaison temporaire sans effets et rejeu ; teinte chaude, teinte froide et vignette dans l’aperçu et le fichier exporté. [Vérification et limites](qa/studio-tools/README.md).
+- [x] Transitions entre séquences et filtres avancés : durée réglable de 0,1 à 3 s selon la longueur des clips, aperçu animé et export cohérents ; coupe franche, fondu au noir et fondu enchaîné à l’export, contraste, saturation et intensité. [Validation des durées](qa/transition-duration/README.md).
 - [x] Retrait/rétablissement du son original avant publication.
 - [ ] Voix off, mixage et réglage fin des volumes.
 - [ ] Sous-titrage automatique avec correction manuelle.
 - [ ] Miniature personnalisée, brouillons de montage et modèles.
+  - [x] Couverture importée et deux modèles de cadrage/couleur sur Android et web ; couverture vérifiée, rendue et servie par le backend.
+  - [ ] Enregistrement et reprise d’un brouillon de montage avec ses sources après fermeture de l’éditeur.
 
 ### P2
 
@@ -151,7 +153,7 @@ Les interfaces web et React Native partagent les contrats du [lot visionnage](vi
 
 ### P1
 
-- [ ] Audio original attribué à son auteur.
+- [x] Audio original attribué à son auteur : fiche du son et accès à la vidéo source sur Android et web, avec contrôle des droits de lecture côté serveur.
 - [ ] Catalogue de musiques dont l'utilisation est autorisée sur TALA.
 - [ ] Page regroupant les vidéos utilisant un son et réutilisation autorisée de ce son.
 - [ ] Duo côte à côte.
@@ -159,7 +161,7 @@ Les interfaces web et React Native partagent les contrats du [lot visionnage](vi
 - [ ] Fond vert.
 - [ ] Publication avec plusieurs collaborateurs.
 - [ ] Autorisation/refus du remix par le créateur et attribution de la source.
-- [ ] Défis communautaires.
+- [x] Défis communautaires : consultation des défis actifs depuis Recherche, liste des vidéos visibles et association d’une publication depuis Android et web.
 
 ### P2
 
@@ -197,16 +199,16 @@ Les interfaces web et React Native partagent les contrats du [lot visionnage](vi
 
 - [x] Import et lecture de vidéos longues avec le même pipeline que les shorts.
 - [x] Lecteur adapté au format 16:9 et aux autres proportions, sans étirement ni recadrage imposé.
-- [ ] Plein écran paysage, avance, retour et sélection de qualité.
-- [ ] Vitesses de lecture et sous-titres disponibles.
-- [ ] Reprise à la dernière position.
+- [x] Plein écran paysage, avance, retour et sélection de qualité — code web/mobile livré ; nouvelle APK Android et validation iOS encore à vérifier (voir le [lot P0](notifications-et-videos-longues.md)).
+- [x] Vitesses de lecture et sous-titres disponibles, selon les pistes du média.
+- [x] Reprise à la dernière position pour le compte connecté, avec contrôle des droits et effacement avec l'historique.
 
 ### P1
 
 - [ ] Chapitres, playlists et liste « À regarder plus tard ».
 - [ ] Création d'un short à partir d'une vidéo longue.
 - [ ] Lien « Voir la vidéo complète » et attribution de la vidéo source.
-- [ ] Statistiques distinctes pour shorts et vidéos longues.
+- [x] Statistiques distinctes pour shorts et vidéos longues — [espace créateur](espace-createur.md).
 
 Une vidéo courte peut être horizontale et une vidéo longue verticale. Le lot local limite les shorts à trois minutes et les vidéos longues à une heure ; ces valeurs restent configurables et à valider pour le lancement.
 
@@ -214,16 +216,16 @@ Une vidéo courte peut être horizontale et une vidéo longue verticale. Le lot 
 
 ### P0
 
-- [ ] Notifications internes de commentaires, mentions, abonnements et événements de paiement.
-- [ ] Notifications push des événements retenus pour la première version.
-- [ ] Réglages des notifications et désactivation par catégorie.
+- [x] Notifications internes de commentaires, mentions et abonnements ; point d'entrée transactionnel des événements de paiement prêt pour le futur module financier, sans paiement simulé en production — [implémentation P0](notifications-et-videos-longues.md).
+- [ ] Notifications push des événements retenus pour la première version — transport FCM Android/iOS et Web Push, outbox, préférences et interfaces implémentés ; activation et livraison réelles à valider avec les configurations des fournisseurs.
+- [x] Réglages des notifications et désactivation par catégorie, canal, appareil ou sur tous les appareils.
 
 ### P1
 
 - [ ] Stories temporaires et réponses aux stories.
 - [x] Conversations privées individuelles, messages texte, boîte de réception et non lus, pagination, contrôle des participants et blocages — [premier lot messagerie](camera-navigation-profils.md).
-- [ ] Demandes de messages avec acceptation explicite.
-- [ ] Partage d'une vidéo dans une conversation.
+- [x] Demandes de messages avec acceptation explicite — web/mobile : un premier message maximum, acceptation ou refus par le destinataire ; conversations existantes préservées et échanges directs avec les personnes qui suivent déjà l’émetteur. [Lot des points 9 et 10](points-9-10-messagerie-commentaires.md).
+- [x] Partage d'une vidéo dans une conversation — sélection depuis le fil ou la recherche, texte facultatif et carte de lecture ; droits revalidés pour chaque participant, sans exposer les métadonnées d’une vidéo devenue inaccessible.
 - [ ] Conversations de groupe.
 - [ ] Notifications de publications des créateurs suivis.
 - [ ] Contrôles de blocage, signalement et restrictions adaptés aux mineurs.
@@ -232,18 +234,22 @@ Une vidéo courte peut être horizontale et une vidéo longue verticale. Le lot 
 
 ### P0
 
-- [ ] Gestion des vidéos et brouillons.
-- [ ] Vues, durée de visionnage et abonnés gagnés.
+- [x] Gestion des vidéos et brouillons serveur : recherche, filtres, pagination, titre, description, visibilité et suppression confirmée ; studio et brouillons locaux conservés sans refonte — [espace créateur](espace-createur.md).
+- [x] Vues, durée de visionnage et abonnés gagnés : agrégats privés sur 7/28/90 jours, date de début des mesures, distinction shorts/vidéos longues.
 - [ ] Statut de traitement, de publication et de modération.
+  - [x] Suivi réel du traitement, des fichiers refusés et de la publication dans l'espace créateur.
+  - [ ] Décisions de modération à raccorder au module du point 13.
 - [ ] Revenus estimés, validés, disponibles et versés présentés séparément.
 - [ ] Historique des versements et assistance.
+
+L'espace affiche explicitement que la monétisation n'est pas activée. Les montants et l'historique des versements attendent le point 11 ; aucune donnée financière fictive n'est affichée.
 
 ### P1
 
 - [ ] Spectateurs uniques selon une méthode documentée.
 - [ ] Taux de complétion et courbes de rétention.
 - [ ] Abonnés gagnés par vidéo, sources de découverte et audience par pays/langue.
-- [ ] Outils de modération des commentaires.
+- [x] Outils de modération des commentaires — espace créateur web/mobile : liste privée paginée, recherche, filtres épinglés/auteurs restreints, épingle unique par vidéo, suppression confirmée et restriction réversible. Ne remplace pas le module de modération éditoriale du point 13.
 - [ ] Programmation et comparaison des performances.
 
 ## 11. Monétisation TALA et Mobile Money

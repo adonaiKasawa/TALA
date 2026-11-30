@@ -1,0 +1,28 @@
+{
+  "at": "2026-11-16T09:12:53.862Z",
+  "scope": "MediaProcess analyze + prepare, sans DB et sans Mux",
+  "renders": [
+    {
+      "id": "single",
+      "optimization": "edit-h264-crf14-ssim-v1",
+      "qualityScore": 0.993932,
+      "preparedBytes": 688837,
+      "duration": 3
+    },
+    {
+      "id": "decorated",
+      "optimization": "edit-h264-crf14-ssim-v1",
+      "qualityScore": 0.994534,
+      "preparedBytes": 653264,
+      "duration": 3
+    },
+    {
+      "id": "timeline",
+      "optimization": "timeline-h264-crf14-ssim-v1",
+      "qualityScore": 0.993679,
+      "preparedBytes": 767998,
+      "duration": 2.75
+    }
+  ],
+  "previewBytes": 50382
+}

@@ -1,0 +1,363 @@
+{
+  "at": "2026-11-16T08:05:11.430Z",
+  "sourceSha256": "edad8f1eb05105518d5323e921ca3dbdae8df617ac057f8ebe94fd710c1cbd74",
+  "scope": "FFmpeg graphes et ASS sur une vraie vidéo, pas le pipeline Mux complet",
+  "transitions": [
+    {
+      "id": "cut",
+      "file": "docs/qa/studio-catalogs/exports/transition-cut.mp4",
+      "sha256": "49981aef55492592dd3c8952f5ba9f3e68e079493ba80c8cfc842a671ef351e5",
+      "duration": 2,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "fade",
+      "file": "docs/qa/studio-catalogs/exports/transition-fade.mp4",
+      "sha256": "7dd589c958f5422c22cf7e593f900dd17d250854cc955bcc8f48b2195b4ce491",
+      "duration": 2,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "dissolve",
+      "file": "docs/qa/studio-catalogs/exports/transition-dissolve.mp4",
+      "sha256": "ea31a6102fa77d301cb54a3addd7a33caddcbea10c990d3dca230549c912a231",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "slide",
+      "file": "docs/qa/studio-catalogs/exports/transition-slide.mp4",
+      "sha256": "59c626ede7c0489969e8b58cfafea7e6001af8538950f2a7abe7b2eb82bca14d",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "wipe",
+      "file": "docs/qa/studio-catalogs/exports/transition-wipe.mp4",
+      "sha256": "645126a1aae5416c009cfee8983a2741f1856b82382d9e5220ddb76b8a29d8a6",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "circle",
+      "file": "docs/qa/studio-catalogs/exports/transition-circle.mp4",
+      "sha256": "fe1db42405a74e636081ba5e23d3bfe38dd8eb197945d331455e308b560aafea",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "zoom",
+      "file": "docs/qa/studio-catalogs/exports/transition-zoom.mp4",
+      "sha256": "e1cf45c328bfa4e16b9979767b28b5a1c3250ef2ee8fd70dcdf85080bd5d8896",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "pixel",
+      "file": "docs/qa/studio-catalogs/exports/transition-pixel.mp4",
+      "sha256": "96e9d03fe1d57d9711da56131f44fbecfa1f4b2865201614384cd37156127579",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "slideRight",
+      "file": "docs/qa/studio-catalogs/exports/transition-slideRight.mp4",
+      "sha256": "5462c4284bc24dd7bad8eda6b8596dc302926fa5bc4c831f7e2b43edc0fc22b1",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "slideUp",
+      "file": "docs/qa/studio-catalogs/exports/transition-slideUp.mp4",
+      "sha256": "5e10e8bcab74e826444f6d030a899b05c2cd24b67ad640cdc23566cddf2a379f",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "slideDown",
+      "file": "docs/qa/studio-catalogs/exports/transition-slideDown.mp4",
+      "sha256": "aca445fb6598e374ad0f1db2f36846836d82170d950feb71b71d111e9b6f3f3e",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "wipeRight",
+      "file": "docs/qa/studio-catalogs/exports/transition-wipeRight.mp4",
+      "sha256": "e81c6ff0cde9172530d7569e0f88da689a7af1b2126b9715fe054479be37ddee",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "wipeUp",
+      "file": "docs/qa/studio-catalogs/exports/transition-wipeUp.mp4",
+      "sha256": "3f903c9841ab9a9b49cbf1ad97f6760f1f293e60c45f02dd1c3b315e08323691",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "wipeDown",
+      "file": "docs/qa/studio-catalogs/exports/transition-wipeDown.mp4",
+      "sha256": "d927c07b3ff8da7f33a546496f21133bc99d42b5cf76acdc0fdea6432b7bdc43",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "circleClose",
+      "file": "docs/qa/studio-catalogs/exports/transition-circleClose.mp4",
+      "sha256": "8e3957f01e48fc4ef8eb3956d9d0496b831c75ba688c9a03c57a1dcb10441bb8",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "radial",
+      "file": "docs/qa/studio-catalogs/exports/transition-radial.mp4",
+      "sha256": "17dc2205d44517967165d00a1ea8ac913004de2b1e716c2ce83115c47ec5e881",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "smoothLeft",
+      "file": "docs/qa/studio-catalogs/exports/transition-smoothLeft.mp4",
+      "sha256": "3ff9873faab68cce33633277a048cde057dcf1b796372ec1468788d4894b6f11",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "smoothRight",
+      "file": "docs/qa/studio-catalogs/exports/transition-smoothRight.mp4",
+      "sha256": "9ff6648eb308ef4d7ca2b273e57bdcbe6e96d5111a89ad4cadb75804cfec6f44",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "smoothUp",
+      "file": "docs/qa/studio-catalogs/exports/transition-smoothUp.mp4",
+      "sha256": "b71daa44a7e57ee6d4b81a0ac72b8de05692301624bcc4725a3cf2b900d3296c",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "smoothDown",
+      "file": "docs/qa/studio-catalogs/exports/transition-smoothDown.mp4",
+      "sha256": "c91c0ab4e2ed0e8af807ca453ef80548cd06d5005171ebc111444d33ce41ec61",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "rectCrop",
+      "file": "docs/qa/studio-catalogs/exports/transition-rectCrop.mp4",
+      "sha256": "2a190ea867e16ceec79ff1fbecfa6f4951552218f36155520c9e1e61cdbc8132",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "distance",
+      "file": "docs/qa/studio-catalogs/exports/transition-distance.mp4",
+      "sha256": "ae514058bf795749569a4368d4c213dcae27d30506611c3c9a4448165356890d",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "fadeWhite",
+      "file": "docs/qa/studio-catalogs/exports/transition-fadeWhite.mp4",
+      "sha256": "1213e23ec21899b6f078eae7a1ecd0e05246e7ac7ba6c5e2edd0734352cb1c84",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "fadeGray",
+      "file": "docs/qa/studio-catalogs/exports/transition-fadeGray.mp4",
+      "sha256": "3b541a89177298f7f6f728e7498ad86ffc8a87ae3652db2b3c65e7743ae1225f",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "hBlur",
+      "file": "docs/qa/studio-catalogs/exports/transition-hBlur.mp4",
+      "sha256": "abdc04587523a7e4ed93b6f98a455a2ba8fb95ad0596934e8701118821c30d5b",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "diagonalTL",
+      "file": "docs/qa/studio-catalogs/exports/transition-diagonalTL.mp4",
+      "sha256": "fa7e59bec640b17dd7ec0525d0f11ac1127650cbaf6634cec3178c2c3256e1ea",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "diagonalBR",
+      "file": "docs/qa/studio-catalogs/exports/transition-diagonalBR.mp4",
+      "sha256": "61853ffe1a0faf052f37b995d0f2f12f666ae91b8453cf4cb4af831baa8b83b8",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "squeezeH",
+      "file": "docs/qa/studio-catalogs/exports/transition-squeezeH.mp4",
+      "sha256": "0150c6712d9cc3cb837206b15b5dedb033ac4fd4f90cc2a14fe0dbfda7a4a03a",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "squeezeV",
+      "file": "docs/qa/studio-catalogs/exports/transition-squeezeV.mp4",
+      "sha256": "ad115e2b2b3d3b3e92319d277331abc31fb7838391335c8f7d32c4d61c6eefef",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    },
+    {
+      "id": "fadeFast",
+      "file": "docs/qa/studio-catalogs/exports/transition-fadeFast.mp4",
+      "sha256": "033804f44b928ce3814cd5ce0f16f40119a393fd31a09b45e703021b99d776c4",
+      "duration": 1.766667,
+      "width": 128,
+      "height": 224
+    }
+  ],
+  "animations": [
+    {
+      "id": "none",
+      "file": "docs/qa/studio-catalogs/exports/animations-none.mp4",
+      "sha256": "837959d2542b6f149a2737beab4121fb49108ee499d5fdc2bca443903a7aa06a",
+      "duration": 1,
+      "width": 360,
+      "height": 640
+    },
+    {
+      "id": "fade",
+      "file": "docs/qa/studio-catalogs/exports/animations-fade.mp4",
+      "sha256": "5687ca4cea681e91e5d4340cf2cf4fef88572605ed3972f76180243c9bbc6477",
+      "duration": 1,
+      "width": 360,
+      "height": 640
+    },
+    {
+      "id": "pop",
+      "file": "docs/qa/studio-catalogs/exports/animations-pop.mp4",
+      "sha256": "6a1125b37c9a167ab7e42aa33d8ed7ff08c307d66d3f13e0473bc2fe6c8a5543",
+      "duration": 1,
+      "width": 360,
+      "height": 640
+    },
+    {
+      "id": "grow",
+      "file": "docs/qa/studio-catalogs/exports/animations-grow.mp4",
+      "sha256": "1c2a98e19ce07a23b2696d97650395244f5f6b08ad2bb8a7e4874aa686718b0d",
+      "duration": 1,
+      "width": 360,
+      "height": 640
+    },
+    {
+      "id": "rise",
+      "file": "docs/qa/studio-catalogs/exports/animations-rise.mp4",
+      "sha256": "5444e42d99b849b8217205606d640934cceaf81ae6567b3264615825595b5350",
+      "duration": 1,
+      "width": 360,
+      "height": 640
+    },
+    {
+      "id": "slide",
+      "file": "docs/qa/studio-catalogs/exports/animations-slide.mp4",
+      "sha256": "bd35a82e8f25fd3f6e43a7fa9f122417510509909a921d26ff65eaef3ffa68b8",
+      "duration": 1,
+      "width": 360,
+      "height": 640
+    }
+  ],
+  "styles": [
+    {
+      "id": "classic",
+      "file": "docs/qa/studio-catalogs/exports/styles-classic.mp4",
+      "sha256": "8a5abe92e90cc1a800b6ba5086e285bf02f1cd52e8e9996a3bf91422835304ee",
+      "duration": 1,
+      "width": 360,
+      "height": 640
+    },
+    {
+      "id": "gold",
+      "file": "docs/qa/studio-catalogs/exports/styles-gold.mp4",
+      "sha256": "5687ca4cea681e91e5d4340cf2cf4fef88572605ed3972f76180243c9bbc6477",
+      "duration": 1,
+      "width": 360,
+      "height": 640
+    },
+    {
+      "id": "neon",
+      "file": "docs/qa/studio-catalogs/exports/styles-neon.mp4",
+      "sha256": "3603cd238135dbe542142b37f5b1584bb9e488a188fa8f040bd35762c4b4aa03",
+      "duration": 1,
+      "width": 360,
+      "height": 640
+    },
+    {
+      "id": "electric",
+      "file": "docs/qa/studio-catalogs/exports/styles-electric.mp4",
+      "sha256": "7b6b5613f26be6343814fded45aa90778b2c4bf2520b538c4acc3760a8a2f314",
+      "duration": 1,
+      "width": 360,
+      "height": 640
+    },
+    {
+      "id": "ink",
+      "file": "docs/qa/studio-catalogs/exports/styles-ink.mp4",
+      "sha256": "406906b28f932e233aa9a76ef203ab0165934d29cb9ba5876c57a1e6a612156c",
+      "duration": 1,
+      "width": 360,
+      "height": 640
+    },
+    {
+      "id": "mint",
+      "file": "docs/qa/studio-catalogs/exports/styles-mint.mp4",
+      "sha256": "fea318a63bc3de111a6a1445270b647b5b9a714254c3dc9af72a453334d426d3",
+      "duration": 1,
+      "width": 360,
+      "height": 640
+    },
+    {
+      "id": "editorial",
+      "file": "docs/qa/studio-catalogs/exports/styles-editorial.mp4",
+      "sha256": "af5633357c08216e5bbd06f05e9b13bdefd5e9751315c1baa59fd0a5c6a897fe",
+      "duration": 1,
+      "width": 360,
+      "height": 640
+    },
+    {
+      "id": "purple",
+      "file": "docs/qa/studio-catalogs/exports/styles-purple.mp4",
+      "sha256": "c348ba9032f554d4bfdad39d4476e42e7a5417f4f165cec7c5b010c898347fec",
+      "duration": 1,
+      "width": 360,
+      "height": 640
+    }
+  ]
+}

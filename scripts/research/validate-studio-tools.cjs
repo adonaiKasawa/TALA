@@ -1,0 +1,21 @@
+const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const { MediaProcess } = require('../../api/dist/videos/media-process.service.js');
+process.chdir(path.resolve(__dirname, '../..'));
+(async () => {
+  const folder = path.resolve('.local/studio-tools/trim'), evidence = path.resolve('docs/qa/studio-tools');
+  fs.mkdirSync(folder, { recursive: true }); fs.mkdirSync(evidence + '/exports', { recursive: true });
+  const source = fs.readFileSync('.local/reference-discovery/real-media/TALA-REF-REAL-PORTRAIT.mp4');
+  fs.writeFileSync(folder + '/source.bin', source);
+  const bin = path.resolve('.local/ffmpeg/ffmpeg-9.0.2-essentials_build/bin');
+  const config = { value: { FFMPEG_PATH: bin + '/ffmpeg.exe', FFPROBE_PATH: bin + '/ffprobe.exe', MEDIA_PROCESS_TIMEOUT_MS: 60000, MEDIA_MAX_DURATION: 3600 } };
+  const media = new MediaProcess(config, { path: async (_id, name) => path.join(folder, name) });
+  const video = { id: 'trim-proof', expectedBytes: source.length, kind: 'short', driver: 'local', thumbnailTime: 0, editRecipe: { start: 1.234, end: 3.345 } };
+  const info = await media.analyze(video), result = await media.prepare(video, info);
+  const probe = JSON.parse(execFileSync(config.value.FFPROBE_PATH, ['-v', 'error', '-show_entries', 'format=duration:stream=codec_type,avg_frame_rate,nb_frames', '-of', 'json', folder + '/prepared.mp4'], { windowsHide: true }).toString());
+  const measured = Number(probe.format.duration);
+  assert.ok(Math.abs(measured - 2.111) < .1, 'Découpe incohérente avec les temps source demandés.');
+  fs.copyFileSync(folder + '/prepared.mp4', evidence + '/exports/trim-1.234-3.345.mp4');
+  const report = { at: new Date().toISOString(), sourceStart: 1.234, sourceEnd: 3.345, requestedDuration: 2.111, measuredDuration: measured, video: probe.streams.find(stream => stream.codec_type === 'video'), ...result, scope: 'vrai média du téléphone, MediaProcess analyze + prepare, sans DB ni Mux' };
+  fs.writeFileSync(evidence + '/trim-validation.json', JSON.stringify(report, null, 2)); console.log(JSON.stringify(report));
+})().catch(error => { console.error(error); process.exitCode = 1; });

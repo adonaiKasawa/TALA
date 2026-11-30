@@ -1,0 +1,16 @@
+{
+  "at": "2026-11-18T15:30:11.557Z",
+  "fixture": "Contrats HTTP simulés, vidéo réelle existante, aucun envoi push",
+  "checks": [
+    "Activité et préférences indépendantes ; fournisseur absent ; responsive 320/360/411/1440",
+    "Cible résolue et marquée lue ; vidéo réelle ; reprise à 4 s ; sans boucle ; vitesse 1,5 ; sous-titres ; sauts ±10 ; plein écran"
+  ],
+  "screenshots": [
+    "notifications-preferences-320.png",
+    "notifications-preferences-360.png",
+    "notifications-preferences-411.png",
+    "notifications-preferences-1440.png",
+    "long-fullscreen.png"
+  ],
+  "passed": true
+}

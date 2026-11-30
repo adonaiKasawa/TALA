@@ -1,0 +1,16 @@
+{
+  "at": "2026-11-20T16:13:27.501Z",
+  "scope": "Navigateur réel, réponses API de contrat simulées, aucune donnée métier modifiée",
+  "checks": [
+    "Statistiques, formats, période et états financiers inactifs ; largeurs 320/360/411/768/1440",
+    "Filtre des brouillons, modification des informations, recherche, suppression annulée puis confirmée ; aucun appel de publication"
+  ],
+  "screenshots": [
+    "dashboard-320.png",
+    "dashboard-360.png",
+    "dashboard-411.png",
+    "dashboard-768.png",
+    "dashboard-1440.png"
+  ],
+  "passed": true
+}

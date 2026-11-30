@@ -1,0 +1,25 @@
+{
+  "recordedAt": "2026-11-12T13:45:23.608Z",
+  "observations": 265,
+  "featureIdentities": 183,
+  "journalErrors": [],
+  "nativePngChecked": 321,
+  "localMarkdownLinksChecked": 1724,
+  "brokenLocalMarkdownLinks": [],
+  "researchCliTests": {
+    "command": "node --test scripts/research/promote-reviewed.test.mjs scripts/research/catalog.test.mjs",
+    "passed": 13,
+    "failed": 0,
+    "scope": "Tests du catalogue et import de preuves ; aucun test de performance Android ni validation TALA impliqué"
+  },
+  "capcutRealExport": {
+    "bytes": 29486657,
+    "sha256": "e7abae42c3b27187854cd6c33ced74d86fc81a6a87fa6aa9302b59db1070cda9",
+    "decode": "passed"
+  },
+  "sourceHashes": {
+    "scripts/research/catalog-lib.mjs": "dd560e52b75337a34e6a8fc335a69d58b69ae2a620bacb607baf4da9553c6509",
+    "scripts/research/catalog.mjs": "d706e66888d624455d2b0a63d645282b28ba18b47e819e70e1db23323f85236b",
+    "scripts/research/promote-reviewed.mjs": "00d0a7b6b5a1d5dd56a33198a997901fa23f41df988c85e510a17924dc62ae55"
+  }
+}

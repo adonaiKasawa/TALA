@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-18",
+  "apiIntegration": {
+    "passed": 31,
+    "failed": 0
+  },
+  "apiUnit": {
+    "passed": 4,
+    "failed": 0
+  },
+  "mobile": {
+    "passed": 69,
+    "suites": 19,
+    "failed": 0,
+    "latestPlayerAndNavigationRerun": 13
+  },
+  "webPortrait": true,
+  "webHorizontal": true,
+  "androidResponsive": true,
+  "androidRuntime": "APK existante du 17 novembre + nouveau JS Metro",
+  "newAndroidApk": "Bloquée : dépendance Google absente, proxy système 407",
+  "iosRuntime": "Non vérifié sur Windows",
+  "realPushDelivery": "Non vérifiée, fournisseurs non configurés",
+  "temporaryScenarioCleaned": true,
+  "testServicesStopped": true
+}

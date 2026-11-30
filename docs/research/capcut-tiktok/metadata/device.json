@@ -1,0 +1,48 @@
+{
+  "date": "2026-11-11T15:52:05.881Z",
+  "device": "TECNO TECNO CK7n",
+  "android": "14",
+  "sdk": "34",
+  "resolution": "Physical size: 1080x2400",
+  "density": "Physical density: 480",
+  "locale": "fr-FR",
+  "top": "topResumedActivity=ActivityRecord{f1eb5e8 u0 com.talamobile/.MainActivity t272}\r",
+  "packages": [
+    "package:com.lemon.lvoverseas",
+    "package:com.zhiliaoapp.musically"
+  ],
+  "apps": {
+    "CapCut": {
+      "package": "com.lemon.lvoverseas",
+      "version": "19.7.0",
+      "versionCode": "19701600",
+      "activity": "com.lemon.lvoverseas/com.vega.main.MainActivity",
+      "permissions": [
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]",
+        "android.permission.READ_EXTERNAL_STORAGE: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]",
+        "android.permission.READ_MEDIA_IMAGES: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]",
+        "android.permission.CAMERA: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]",
+        "android.permission.READ_MEDIA_VIDEO: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]",
+        "android.permission.RECORD_AUDIO: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]"
+      ]
+    },
+    "TikTok": {
+      "package": "com.zhiliaoapp.musically",
+      "version": "47.1.4",
+      "versionCode": "2024701040",
+      "activity": "com.zhiliaoapp.musically/com.ss.android.ugc.aweme.splash.SplashActivity",
+      "permissions": [
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]",
+        "android.permission.READ_EXTERNAL_STORAGE: granted=false, flags=[ REVOKE_WHEN_REQUESTED|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]",
+        "android.permission.READ_MEDIA_IMAGES: granted=false, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]",
+        "android.permission.CAMERA: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]",
+        "android.permission.READ_MEDIA_VIDEO: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]",
+        "android.permission.RECORD_AUDIO: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]"
+      ]
+    }
+  },
+  "fontScale": "1.0",
+  "airplaneMode": "0",
+  "catalogRegion": null,
+  "subscription": null
+}

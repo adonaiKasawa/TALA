@@ -1,0 +1,69 @@
+{
+  "category": "Classique",
+  "application": "CapCut",
+  "version": "19.7.0",
+  "start": {
+    "date": "2026-11-12T10:53:18.546Z",
+    "totalPssKb": 904202
+  },
+  "pages": [
+    {
+      "actionId": "CAPCUT-0082",
+      "contentHash": "f34d31feaf01cbe307bb355c22c786e83d5b8fe46780f4e93ca3ed35f777a9cb"
+    },
+    {
+      "actionId": "CAPCUT-0083",
+      "contentHash": "4cfdeab1b670216bb29c404177cc6619c1a058022288bf681f8904ce10d5c5f5"
+    },
+    {
+      "actionId": "CAPCUT-0084",
+      "contentHash": "d45198d8f3d89b9770e2428dad76b857931afeb7892fc1bc30621adc14cc174d"
+    },
+    {
+      "actionId": "CAPCUT-0085",
+      "contentHash": "6d439c1d48275fac5e00924d6f49a5fa58657abf4250dd10703bf1cd83bc3f94"
+    },
+    {
+      "actionId": "CAPCUT-0086",
+      "contentHash": "91a33ab356623b8cf97710f841464bd0e9d2108a4e548d0acc16967576c08a8a"
+    },
+    {
+      "actionId": "CAPCUT-0087",
+      "contentHash": "1d833ae2ca327fb8fd5884ae4bb2849fe73ebd0aa739617f8cac1c12af45ca46"
+    },
+    {
+      "actionId": "CAPCUT-0088",
+      "contentHash": "b74ad59ba6e938de7562f81acbe777ac4a4efda5f7f61ac5830937dee73ce0bf"
+    },
+    {
+      "actionId": "CAPCUT-0089",
+      "contentHash": "dee3f1241bbf0449e57f668a680e74223345e633774f187731a8fca1d45d0cea"
+    },
+    {
+      "actionId": "CAPCUT-0090",
+      "contentHash": "0ca50d8345b33461d1c25c0082b67f68e800a801845f8fb99afcd0196ac6a366"
+    },
+    {
+      "actionId": "CAPCUT-0091",
+      "contentHash": "2d4c48095450430e37b81c3d9f5c591b274320466717735b42703da04492e35c"
+    },
+    {
+      "actionId": "CAPCUT-0092",
+      "contentHash": "a0c3d6cd970fb2f534969110f1383efeb5c97f1fcc3d93afeeb59b9dc43a5878"
+    },
+    {
+      "actionId": "CAPCUT-0093",
+      "contentHash": "a0c3d6cd970fb2f534969110f1383efeb5c97f1fcc3d93afeeb59b9dc43a5878"
+    },
+    {
+      "actionId": "CAPCUT-0094",
+      "contentHash": "a0c3d6cd970fb2f534969110f1383efeb5c97f1fcc3d93afeeb59b9dc43a5878"
+    }
+  ],
+  "exhaustive": false,
+  "stopReason": "Deux gestes supplémentaires ne changent plus la grille : fin candidate à examiner visuellement",
+  "end": {
+    "date": "2026-11-12T10:55:31.796Z",
+    "totalPssKb": 867968
+  }
+}

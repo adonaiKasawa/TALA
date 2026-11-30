@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-20T16:05:07.730Z",
+  "device": "Medium_Phone_API_35, emulator-5554",
+  "runtime": "APK existante + JS Metro",
+  "state": "Espace créateur, 28 jours, données API locales",
+  "screens": [
+    {
+      "dp": 411,
+      "width": 1080,
+      "height": 2400,
+      "capture": "dashboard-411dp.png"
+    },
+    {
+      "dp": 360,
+      "width": 945,
+      "height": 2100,
+      "capture": "dashboard-360dp.png"
+    },
+    {
+      "dp": 320,
+      "width": 840,
+      "height": 1867,
+      "capture": "dashboard-320dp.png"
+    }
+  ],
+  "passed": true
+}

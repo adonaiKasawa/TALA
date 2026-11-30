@@ -1,0 +1,60 @@
+{
+  "at": "2026-11-17T09:32:47.811Z",
+  "scope": "vrai MediaProcess et FFmpeg, média réel existant, sans DB ni Mux",
+  "exports": [
+    {
+      "transition": "slide",
+      "transitionDuration": 0.1,
+      "expectedDuration": 11.9,
+      "measuredDuration": 11.9,
+      "optimization": "timeline-h264-crf14-ssim-v1",
+      "qualityScore": 0.994841,
+      "preparedBytes": 2327345
+    },
+    {
+      "transition": "slide",
+      "transitionDuration": 1.5,
+      "expectedDuration": 10.5,
+      "measuredDuration": 10.5,
+      "optimization": "timeline-h264-crf14-ssim-v1",
+      "qualityScore": 0.994695,
+      "preparedBytes": 2176986
+    },
+    {
+      "transition": "slide",
+      "transitionDuration": 3,
+      "expectedDuration": 9,
+      "measuredDuration": 9,
+      "optimization": "timeline-h264-crf14-ssim-v1",
+      "qualityScore": 0.994596,
+      "preparedBytes": 1972427
+    },
+    {
+      "transition": "fade",
+      "transitionDuration": 2,
+      "expectedDuration": 12,
+      "measuredDuration": 12,
+      "optimization": "timeline-h264-crf14-ssim-v1",
+      "qualityScore": 0.994778,
+      "preparedBytes": 2355009
+    }
+  ],
+  "previews": [
+    {
+      "transitionDuration": 0.25,
+      "expectedDuration": 1.75,
+      "measuredDuration": 1.8
+    },
+    {
+      "transitionDuration": 1.5,
+      "expectedDuration": 4.5,
+      "measuredDuration": 4.533333
+    },
+    {
+      "transitionDuration": 3,
+      "expectedDuration": 9,
+      "measuredDuration": 9
+    }
+  ],
+  "shortClipsRejected": true
+}

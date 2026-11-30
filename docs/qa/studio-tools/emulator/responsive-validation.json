@@ -1,0 +1,33 @@
+{
+  "at": "2026-11-18T07:39:26.250Z",
+  "device": "Medium Phone API 35, emulator-5554",
+  "density": 420,
+  "build": "debug",
+  "screens": [
+    {
+      "dp": 411,
+      "width": 1080,
+      "height": 2400,
+      "paused": true,
+      "effects": "Halo Ambre, 45 %",
+      "capture": "effects-411dp.png"
+    },
+    {
+      "dp": 360,
+      "width": 945,
+      "height": 2100,
+      "paused": true,
+      "effects": "Halo Ambre, 45 %",
+      "capture": "effects-360dp.png"
+    },
+    {
+      "dp": 320,
+      "width": 840,
+      "height": 1867,
+      "paused": true,
+      "effects": "Halo Ambre, 45 %",
+      "capture": "effects-320dp.png"
+    }
+  ],
+  "passed": true
+}

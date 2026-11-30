@@ -1,0 +1,1954 @@
+{
+  "application": "TikTok",
+  "version": "47.1.4",
+  "environmentId": "TECNO-CK7n-20261112-real",
+  "topology": "Un carrousel horizontal continu ; le défilement synchronise automatiquement l’onglet actif.",
+  "classificationCaution": "La catégorie active d’un viewport ne prouve pas l’appartenance individuelle de toutes les vignettes de ce viewport, qui peut couvrir une frontière entre catégories. Les premiers libellés automatisés Portrait exprimaient le point de départ et sont corrigés dans le journal documentaire.",
+  "pages": [
+    {
+      "actionId": "TIKTOK-0148",
+      "timestamp": "2026-11-12T12:48:59.522Z",
+      "automationLabel": "Ouvrir la catégorie de filtres Portrait",
+      "selectedCategoryAtViewport": "Portrait",
+      "visibleCategories": [
+        {
+          "label": "Portrait",
+          "selected": true,
+          "box": [
+            168,
+            1791,
+            348,
+            1923
+          ]
+        },
+        {
+          "label": "Paysage",
+          "selected": false,
+          "box": [
+            372,
+            1791,
+            573,
+            1923
+          ]
+        },
+        {
+          "label": "Gastronomie",
+          "selected": false,
+          "box": [
+            597,
+            1791,
+            890,
+            1923
+          ]
+        },
+        {
+          "label": "Life",
+          "selected": false,
+          "box": [
+            914,
+            1791,
+            1015,
+            1923
+          ]
+        },
+        {
+          "label": "Rétro",
+          "selected": false,
+          "box": [
+            1039,
+            1791,
+            1080,
+            1923
+          ]
+        }
+      ],
+      "items": [
+        {
+          "label": "Pur",
+          "selected": true,
+          "box": [
+            92,
+            2199,
+            148,
+            2247
+          ]
+        },
+        {
+          "label": "Lumineux",
+          "selected": false,
+          "box": [
+            243,
+            2199,
+            404,
+            2247
+          ]
+        },
+        {
+          "label": "Qualité",
+          "selected": false,
+          "box": [
+            467,
+            2199,
+            589,
+            2247
+          ]
+        },
+        {
+          "label": "Coucher de soleil",
+          "selected": false,
+          "box": [
+            648,
+            2199,
+            939,
+            2247
+          ]
+        },
+        {
+          "label": "Épuré",
+          "selected": false,
+          "box": [
+            1011,
+            2199,
+            1080,
+            2247
+          ]
+        }
+      ],
+      "interrupted": false
+    },
+    {
+      "actionId": "TIKTOK-0149",
+      "timestamp": "2026-11-12T12:49:14.864Z",
+      "automationLabel": "Filtres Portrait — défilement avec recouvrement 2",
+      "selectedCategoryAtViewport": "Portrait",
+      "visibleCategories": [
+        {
+          "label": "Portrait",
+          "selected": true,
+          "box": [
+            168,
+            1791,
+            348,
+            1923
+          ]
+        },
+        {
+          "label": "Paysage",
+          "selected": false,
+          "box": [
+            372,
+            1791,
+            573,
+            1923
+          ]
+        },
+        {
+          "label": "Gastronomie",
+          "selected": false,
+          "box": [
+            597,
+            1791,
+            890,
+            1923
+          ]
+        },
+        {
+          "label": "Life",
+          "selected": false,
+          "box": [
+            914,
+            1791,
+            1015,
+            1923
+          ]
+        },
+        {
+          "label": "Rétro",
+          "selected": false,
+          "box": [
+            1039,
+            1791,
+            1080,
+            1923
+          ]
+        }
+      ],
+      "items": [
+        {
+          "label": "Coucher de soleil",
+          "selected": false,
+          "box": [
+            0,
+            2199,
+            115,
+            2247
+          ]
+        },
+        {
+          "label": "Épuré",
+          "selected": false,
+          "box": [
+            187,
+            2199,
+            282,
+            2247
+          ]
+        },
+        {
+          "label": "Crush",
+          "selected": false,
+          "box": [
+            390,
+            2199,
+            488,
+            2247
+          ]
+        },
+        {
+          "label": "Éclatant",
+          "selected": false,
+          "box": [
+            575,
+            2199,
+            711,
+            2247
+          ]
+        },
+        {
+          "label": "HD",
+          "selected": false,
+          "box": [
+            821,
+            2199,
+            873,
+            2247
+          ]
+        },
+        {
+          "label": "Crépuscule",
+          "selected": false,
+          "box": [
+            967,
+            2199,
+            1080,
+            2247
+          ]
+        }
+      ],
+      "interrupted": false
+    },
+    {
+      "actionId": "TIKTOK-0150",
+      "timestamp": "2026-11-12T12:49:29.656Z",
+      "automationLabel": "Filtres Portrait — défilement avec recouvrement 3",
+      "selectedCategoryAtViewport": "Portrait",
+      "visibleCategories": [
+        {
+          "label": "Portrait",
+          "selected": true,
+          "box": [
+            168,
+            1791,
+            348,
+            1923
+          ]
+        },
+        {
+          "label": "Paysage",
+          "selected": false,
+          "box": [
+            372,
+            1791,
+            573,
+            1923
+          ]
+        },
+        {
+          "label": "Gastronomie",
+          "selected": false,
+          "box": [
+            597,
+            1791,
+            890,
+            1923
+          ]
+        },
+        {
+          "label": "Life",
+          "selected": false,
+          "box": [
+            914,
+            1791,
+            1015,
+            1923
+          ]
+        },
+        {
+          "label": "Rétro",
+          "selected": false,
+          "box": [
+            1039,
+            1791,
+            1080,
+            1923
+          ]
+        }
+      ],
+      "items": [
+        {
+          "label": "HD",
+          "selected": false,
+          "box": [
+            0,
+            2199,
+            49,
+            2247
+          ]
+        },
+        {
+          "label": "Crépuscule",
+          "selected": false,
+          "box": [
+            143,
+            2199,
+            332,
+            2247
+          ]
+        },
+        {
+          "label": "Portrait",
+          "selected": false,
+          "box": [
+            388,
+            2199,
+            515,
+            2247
+          ]
+        },
+        {
+          "label": "Lever de soleil",
+          "selected": false,
+          "box": [
+            706,
+            2199,
+            949,
+            2247
+          ]
+        },
+        {
+          "label": "Énergique",
+          "selected": false,
+          "box": [
+            985,
+            2199,
+            1080,
+            2247
+          ]
+        }
+      ],
+      "interrupted": false
+    },
+    {
+      "actionId": "TIKTOK-0151",
+      "timestamp": "2026-11-12T12:49:44.569Z",
+      "automationLabel": "Filtres Portrait — défilement avec recouvrement 4",
+      "selectedCategoryAtViewport": "Paysage",
+      "visibleCategories": [
+        {
+          "label": "Portrait",
+          "selected": false,
+          "box": [
+            168,
+            1791,
+            348,
+            1923
+          ]
+        },
+        {
+          "label": "Paysage",
+          "selected": true,
+          "box": [
+            372,
+            1791,
+            573,
+            1923
+          ]
+        },
+        {
+          "label": "Gastronomie",
+          "selected": false,
+          "box": [
+            597,
+            1791,
+            890,
+            1923
+          ]
+        },
+        {
+          "label": "Life",
+          "selected": false,
+          "box": [
+            914,
+            1791,
+            1015,
+            1923
+          ]
+        },
+        {
+          "label": "Rétro",
+          "selected": false,
+          "box": [
+            1039,
+            1791,
+            1080,
+            1923
+          ]
+        }
+      ],
+      "items": [
+        {
+          "label": "Lever de soleil",
+          "selected": false,
+          "box": [
+            0,
+            2199,
+            114,
+            2247
+          ]
+        },
+        {
+          "label": "Énergique",
+          "selected": false,
+          "box": [
+            150,
+            2199,
+            319,
+            2247
+          ]
+        },
+        {
+          "label": "Nuageux",
+          "selected": false,
+          "box": [
+            364,
+            2199,
+            513,
+            2247
+          ]
+        },
+        {
+          "label": "Crépuscule",
+          "selected": false,
+          "box": [
+            559,
+            2199,
+            748,
+            2247
+          ]
+        },
+        {
+          "label": "Minuit",
+          "selected": false,
+          "box": [
+            815,
+            2199,
+            920,
+            2247
+          ]
+        },
+        {
+          "label": "Brouillard",
+          "selected": false,
+          "box": [
+            992,
+            2199,
+            1080,
+            2247
+          ]
+        }
+      ],
+      "interrupted": false
+    },
+    {
+      "actionId": "TIKTOK-0152",
+      "timestamp": "2026-11-12T12:49:58.900Z",
+      "automationLabel": "Filtres Portrait — défilement avec recouvrement 5",
+      "selectedCategoryAtViewport": "Paysage",
+      "visibleCategories": [
+        {
+          "label": "Portrait",
+          "selected": false,
+          "box": [
+            168,
+            1791,
+            348,
+            1923
+          ]
+        },
+        {
+          "label": "Paysage",
+          "selected": true,
+          "box": [
+            372,
+            1791,
+            573,
+            1923
+          ]
+        },
+        {
+          "label": "Gastronomie",
+          "selected": false,
+          "box": [
+            597,
+            1791,
+            890,
+            1923
+          ]
+        },
+        {
+          "label": "Life",
+          "selected": false,
+          "box": [
+            914,
+            1791,
+            1015,
+            1923
+          ]
+        },
+        {
+          "label": "Rétro",
+          "selected": false,
+          "box": [
+            1039,
+            1791,
+            1080,
+            1923
+          ]
+        }
+      ],
+      "items": [
+        {
+          "label": "Minuit",
+          "selected": false,
+          "box": [
+            0,
+            2199,
+            90,
+            2247
+          ]
+        },
+        {
+          "label": "Brouillard",
+          "selected": false,
+          "box": [
+            162,
+            2199,
+            321,
+            2247
+          ]
+        },
+        {
+          "label": "Fraîcheur",
+          "selected": false,
+          "box": [
+            503,
+            2199,
+            657,
+            2247
+          ]
+        },
+        {
+          "label": "Fromage",
+          "selected": false,
+          "box": [
+            711,
+            2199,
+            857,
+            2247
+          ]
+        },
+        {
+          "label": "Sel marin",
+          "selected": false,
+          "box": [
+            910,
+            2199,
+            1066,
+            2247
+          ]
+        }
+      ],
+      "interrupted": false
+    },
+    {
+      "actionId": "TIKTOK-0153",
+      "timestamp": "2026-11-12T12:50:12.759Z",
+      "automationLabel": "Filtres Portrait — défilement avec recouvrement 6",
+      "selectedCategoryAtViewport": "Gastronomie",
+      "visibleCategories": [
+        {
+          "label": "Portrait",
+          "selected": false,
+          "box": [
+            156,
+            1791,
+            223,
+            1923
+          ]
+        },
+        {
+          "label": "Paysage",
+          "selected": false,
+          "box": [
+            247,
+            1791,
+            448,
+            1923
+          ]
+        },
+        {
+          "label": "Gastronomie",
+          "selected": true,
+          "box": [
+            472,
+            1791,
+            765,
+            1923
+          ]
+        },
+        {
+          "label": "Life",
+          "selected": false,
+          "box": [
+            789,
+            1791,
+            890,
+            1923
+          ]
+        },
+        {
+          "label": "Rétro",
+          "selected": false,
+          "box": [
+            914,
+            1791,
+            1052,
+            1923
+          ]
+        },
+        {
+          "label": "Limit",
+          "selected": false,
+          "box": [
+            1076,
+            1791,
+            1080,
+            1923
+          ]
+        }
+      ],
+      "items": [
+        {
+          "label": "Fromage",
+          "selected": false,
+          "box": [
+            0,
+            2199,
+            40,
+            2247
+          ]
+        },
+        {
+          "label": "Sel marin",
+          "selected": false,
+          "box": [
+            93,
+            2199,
+            249,
+            2247
+          ]
+        },
+        {
+          "label": "Baie",
+          "selected": false,
+          "box": [
+            338,
+            2199,
+            411,
+            2247
+          ]
+        },
+        {
+          "label": "Librairie",
+          "selected": false,
+          "box": [
+            645,
+            2199,
+            780,
+            2247
+          ]
+        },
+        {
+          "label": "Cafés",
+          "selected": false,
+          "box": [
+            868,
+            2199,
+            966,
+            2247
+          ]
+        },
+        {
+          "label": "Mocha",
+          "selected": false,
+          "box": [
+            1063,
+            2199,
+            1080,
+            2247
+          ]
+        }
+      ],
+      "interrupted": false
+    },
+    {
+      "actionId": "TIKTOK-0154",
+      "timestamp": "2026-11-12T12:50:27.375Z",
+      "automationLabel": "Filtres Portrait — défilement avec recouvrement 7",
+      "selectedCategoryAtViewport": "Life",
+      "visibleCategories": [
+        {
+          "label": "Paysage",
+          "selected": false,
+          "box": [
+            156,
+            1791,
+            227,
+            1923
+          ]
+        },
+        {
+          "label": "Gastronomie",
+          "selected": false,
+          "box": [
+            251,
+            1791,
+            544,
+            1923
+          ]
+        },
+        {
+          "label": "Life",
+          "selected": true,
+          "box": [
+            568,
+            1791,
+            669,
+            1923
+          ]
+        },
+        {
+          "label": "Rétro",
+          "selected": false,
+          "box": [
+            693,
+            1791,
+            831,
+            1923
+          ]
+        },
+        {
+          "label": "Limit",
+          "selected": false,
+          "box": [
+            855,
+            1791,
+            981,
+            1923
+          ]
+        },
+        {
+          "label": "N&B",
+          "selected": false,
+          "box": [
+            1005,
+            1791,
+            1080,
+            1923
+          ]
+        }
+      ],
+      "items": [
+        {
+          "label": "Cafés",
+          "selected": false,
+          "box": [
+            52,
+            2199,
+            150,
+            2247
+          ]
+        },
+        {
+          "label": "Mocha",
+          "selected": false,
+          "box": [
+            247,
+            2199,
+            362,
+            2247
+          ]
+        },
+        {
+          "label": "Après-midi",
+          "selected": false,
+          "box": [
+            425,
+            2199,
+            607,
+            2247
+          ]
+        },
+        {
+          "label": "Vintage",
+          "selected": false,
+          "box": [
+            661,
+            2199,
+            792,
+            2247
+          ]
+        },
+        {
+          "label": "Sakura",
+          "selected": false,
+          "box": [
+            873,
+            2199,
+            989,
+            2247
+          ]
+        }
+      ],
+      "interrupted": false
+    },
+    {
+      "actionId": "TIKTOK-0155",
+      "timestamp": "2026-11-12T12:50:43.271Z",
+      "automationLabel": "Filtres Portrait — défilement avec recouvrement 8",
+      "selectedCategoryAtViewport": "Life",
+      "visibleCategories": [
+        {
+          "label": "Paysage",
+          "selected": false,
+          "box": [
+            156,
+            1791,
+            227,
+            1923
+          ]
+        },
+        {
+          "label": "Gastronomie",
+          "selected": false,
+          "box": [
+            251,
+            1791,
+            544,
+            1923
+          ]
+        },
+        {
+          "label": "Life",
+          "selected": true,
+          "box": [
+            568,
+            1791,
+            669,
+            1923
+          ]
+        },
+        {
+          "label": "Rétro",
+          "selected": false,
+          "box": [
+            693,
+            1791,
+            831,
+            1923
+          ]
+        },
+        {
+          "label": "Limit",
+          "selected": false,
+          "box": [
+            855,
+            1791,
+            981,
+            1923
+          ]
+        },
+        {
+          "label": "N&B",
+          "selected": false,
+          "box": [
+            1005,
+            1791,
+            1080,
+            1923
+          ]
+        }
+      ],
+      "items": [
+        {
+          "label": "Sakura",
+          "selected": false,
+          "box": [
+            57,
+            2199,
+            173,
+            2247
+          ]
+        },
+        {
+          "label": "Frais",
+          "selected": false,
+          "box": [
+            280,
+            2199,
+            358,
+            2247
+          ]
+        },
+        {
+          "label": "Fondu",
+          "selected": false,
+          "box": [
+            471,
+            2199,
+            574,
+            2247
+          ]
+        },
+        {
+          "label": "Améliorer",
+          "selected": false,
+          "box": [
+            645,
+            2199,
+            809,
+            2247
+          ]
+        },
+        {
+          "label": "Vacances",
+          "selected": false,
+          "box": [
+            984,
+            2199,
+            1080,
+            2247
+          ]
+        }
+      ],
+      "interrupted": false
+    },
+    {
+      "actionId": "TIKTOK-0156",
+      "timestamp": "2026-11-12T12:50:57.926Z",
+      "automationLabel": "Filtres Portrait — défilement avec recouvrement 9",
+      "selectedCategoryAtViewport": "Life",
+      "visibleCategories": [
+        {
+          "label": "Paysage",
+          "selected": false,
+          "box": [
+            156,
+            1791,
+            227,
+            1923
+          ]
+        },
+        {
+          "label": "Gastronomie",
+          "selected": false,
+          "box": [
+            251,
+            1791,
+            544,
+            1923
+          ]
+        },
+        {
+          "label": "Life",
+          "selected": true,
+          "box": [
+            568,
+            1791,
+            669,
+            1923
+          ]
+        },
+        {
+          "label": "Rétro",
+          "selected": false,
+          "box": [
+            693,
+            1791,
+            831,
+            1923
+          ]
+        },
+        {
+          "label": "Limit",
+          "selected": false,
+          "box": [
+            855,
+            1791,
+            981,
+            1923
+          ]
+        },
+        {
+          "label": "N&B",
+          "selected": false,
+          "box": [
+            1005,
+            1791,
+            1080,
+            1923
+          ]
+        }
+      ],
+      "items": [
+        {
+          "label": "Vacances",
+          "selected": false,
+          "box": [
+            150,
+            2199,
+            311,
+            2247
+          ]
+        },
+        {
+          "label": "Hawaï",
+          "selected": false,
+          "box": [
+            383,
+            2199,
+            486,
+            2247
+          ]
+        },
+        {
+          "label": "Californie",
+          "selected": false,
+          "box": [
+            557,
+            2199,
+            720,
+            2247
+          ]
+        },
+        {
+          "label": "Kodak",
+          "selected": false,
+          "box": [
+            789,
+            2199,
+            896,
+            2247
+          ]
+        },
+        {
+          "label": " Cinefilm",
+          "selected": false,
+          "box": [
+            972,
+            2199,
+            1080,
+            2247
+          ]
+        }
+      ],
+      "interrupted": false
+    },
+    {
+      "actionId": "TIKTOK-0157",
+      "timestamp": "2026-11-12T12:51:12.847Z",
+      "automationLabel": "Filtres Portrait — défilement avec recouvrement 10",
+      "selectedCategoryAtViewport": "Rétro",
+      "visibleCategories": [
+        {
+          "label": "Gastronomie",
+          "selected": false,
+          "box": [
+            156,
+            1791,
+            400,
+            1923
+          ]
+        },
+        {
+          "label": "Life",
+          "selected": false,
+          "box": [
+            424,
+            1791,
+            525,
+            1923
+          ]
+        },
+        {
+          "label": "Rétro",
+          "selected": true,
+          "box": [
+            549,
+            1791,
+            687,
+            1923
+          ]
+        },
+        {
+          "label": "Limit",
+          "selected": false,
+          "box": [
+            711,
+            1791,
+            837,
+            1923
+          ]
+        },
+        {
+          "label": "N&B",
+          "selected": false,
+          "box": [
+            861,
+            1791,
+            981,
+            1923
+          ]
+        }
+      ],
+      "items": [
+        {
+          "label": "Kodak",
+          "selected": false,
+          "box": [
+            0,
+            2199,
+            67,
+            2247
+          ]
+        },
+        {
+          "label": " Cinefilm",
+          "selected": false,
+          "box": [
+            143,
+            2199,
+            292,
+            2247
+          ]
+        },
+        {
+          "label": "Fuji",
+          "selected": false,
+          "box": [
+            394,
+            2199,
+            450,
+            2247
+          ]
+        },
+        {
+          "label": "Années 40",
+          "selected": false,
+          "box": [
+            542,
+            2199,
+            725,
+            2247
+          ]
+        },
+        {
+          "label": "Orageux",
+          "selected": false,
+          "box": [
+            772,
+            2199,
+            917,
+            2247
+          ]
+        },
+        {
+          "label": "Bleu-vert",
+          "selected": false,
+          "box": [
+            972,
+            2199,
+            1080,
+            2247
+          ]
+        }
+      ],
+      "interrupted": false
+    },
+    {
+      "actionId": "TIKTOK-0158",
+      "timestamp": "2026-11-12T12:51:27.564Z",
+      "automationLabel": "Filtres Portrait — défilement avec recouvrement 11",
+      "selectedCategoryAtViewport": "Rétro",
+      "visibleCategories": [
+        {
+          "label": "Gastronomie",
+          "selected": false,
+          "box": [
+            156,
+            1791,
+            400,
+            1923
+          ]
+        },
+        {
+          "label": "Life",
+          "selected": false,
+          "box": [
+            424,
+            1791,
+            525,
+            1923
+          ]
+        },
+        {
+          "label": "Rétro",
+          "selected": true,
+          "box": [
+            549,
+            1791,
+            687,
+            1923
+          ]
+        },
+        {
+          "label": "Limit",
+          "selected": false,
+          "box": [
+            711,
+            1791,
+            837,
+            1923
+          ]
+        },
+        {
+          "label": "N&B",
+          "selected": false,
+          "box": [
+            861,
+            1791,
+            981,
+            1923
+          ]
+        }
+      ],
+      "items": [
+        {
+          "label": "Orageux",
+          "selected": false,
+          "box": [
+            0,
+            2199,
+            90,
+            2247
+          ]
+        },
+        {
+          "label": "Bleu-vert",
+          "selected": false,
+          "box": [
+            145,
+            2199,
+            298,
+            2247
+          ]
+        },
+        {
+          "label": "Gothique",
+          "selected": false,
+          "box": [
+            482,
+            2199,
+            638,
+            2247
+          ]
+        },
+        {
+          "label": "Nokia",
+          "selected": false,
+          "box": [
+            715,
+            2199,
+            813,
+            2247
+          ]
+        },
+        {
+          "label": "Acier",
+          "selected": false,
+          "box": [
+            924,
+            2199,
+            1011,
+            2247
+          ]
+        }
+      ],
+      "interrupted": false
+    },
+    {
+      "actionId": "TIKTOK-0159",
+      "timestamp": "2026-11-12T12:51:42.516Z",
+      "automationLabel": "Filtres Portrait — défilement avec recouvrement 12",
+      "selectedCategoryAtViewport": "Limit",
+      "visibleCategories": [
+        {
+          "label": "Gastronomie",
+          "selected": false,
+          "box": [
+            156,
+            1791,
+            253,
+            1923
+          ]
+        },
+        {
+          "label": "Life",
+          "selected": false,
+          "box": [
+            277,
+            1791,
+            378,
+            1923
+          ]
+        },
+        {
+          "label": "Rétro",
+          "selected": false,
+          "box": [
+            402,
+            1791,
+            540,
+            1923
+          ]
+        },
+        {
+          "label": "Limit",
+          "selected": true,
+          "box": [
+            564,
+            1791,
+            690,
+            1923
+          ]
+        },
+        {
+          "label": "N&B",
+          "selected": false,
+          "box": [
+            714,
+            1791,
+            834,
+            1923
+          ]
+        }
+      ],
+      "items": [
+        {
+          "label": "Acier",
+          "selected": false,
+          "box": [
+            109,
+            2199,
+            196,
+            2247
+          ]
+        },
+        {
+          "label": "Gotham",
+          "selected": false,
+          "box": [
+            289,
+            2199,
+            424,
+            2247
+          ]
+        },
+        {
+          "label": "Exposition",
+          "selected": false,
+          "box": [
+            477,
+            2199,
+            655,
+            2247
+          ]
+        },
+        {
+          "label": "Fisheye",
+          "selected": false,
+          "box": [
+            710,
+            2199,
+            839,
+            2247
+          ]
+        },
+        {
+          "label": "Chambre noire",
+          "selected": false,
+          "box": [
+            1029,
+            2199,
+            1080,
+            2247
+          ]
+        }
+      ],
+      "interrupted": false
+    },
+    {
+      "actionId": "TIKTOK-0160",
+      "timestamp": "2026-11-12T12:51:57.349Z",
+      "automationLabel": "Filtres Portrait — défilement avec recouvrement 13",
+      "selectedCategoryAtViewport": "Limit",
+      "visibleCategories": [
+        {
+          "label": "Gastronomie",
+          "selected": false,
+          "box": [
+            156,
+            1791,
+            253,
+            1923
+          ]
+        },
+        {
+          "label": "Life",
+          "selected": false,
+          "box": [
+            277,
+            1791,
+            378,
+            1923
+          ]
+        },
+        {
+          "label": "Rétro",
+          "selected": false,
+          "box": [
+            402,
+            1791,
+            540,
+            1923
+          ]
+        },
+        {
+          "label": "Limit",
+          "selected": true,
+          "box": [
+            564,
+            1791,
+            690,
+            1923
+          ]
+        },
+        {
+          "label": "N&B",
+          "selected": false,
+          "box": [
+            714,
+            1791,
+            834,
+            1923
+          ]
+        }
+      ],
+      "items": [
+        {
+          "label": "Fisheye",
+          "selected": false,
+          "box": [
+            0,
+            2199,
+            17,
+            2247
+          ]
+        },
+        {
+          "label": "Chambre noire",
+          "selected": false,
+          "box": [
+            207,
+            2199,
+            455,
+            2247
+          ]
+        },
+        {
+          "label": "Vieux film",
+          "selected": false,
+          "box": [
+            492,
+            2199,
+            658,
+            2247
+          ]
+        },
+        {
+          "label": "Mirage",
+          "selected": false,
+          "box": [
+            720,
+            2199,
+            837,
+            2247
+          ]
+        },
+        {
+          "label": "Monochrome",
+          "selected": false,
+          "box": [
+            899,
+            2199,
+            1080,
+            2247
+          ]
+        }
+      ],
+      "interrupted": false
+    },
+    {
+      "actionId": "TIKTOK-0161",
+      "timestamp": "2026-11-12T12:52:11.451Z",
+      "automationLabel": "Filtres Portrait — défilement avec recouvrement 14",
+      "selectedCategoryAtViewport": "N&B",
+      "visibleCategories": [
+        {
+          "label": "Gastronomie",
+          "selected": false,
+          "box": [
+            156,
+            1791,
+            253,
+            1923
+          ]
+        },
+        {
+          "label": "Life",
+          "selected": false,
+          "box": [
+            277,
+            1791,
+            378,
+            1923
+          ]
+        },
+        {
+          "label": "Rétro",
+          "selected": false,
+          "box": [
+            402,
+            1791,
+            540,
+            1923
+          ]
+        },
+        {
+          "label": "Limit",
+          "selected": false,
+          "box": [
+            564,
+            1791,
+            690,
+            1923
+          ]
+        },
+        {
+          "label": "N&B",
+          "selected": true,
+          "box": [
+            714,
+            1791,
+            834,
+            1923
+          ]
+        }
+      ],
+      "items": [
+        {
+          "label": "Chambre noire",
+          "selected": false,
+          "box": [
+            128,
+            2199,
+            376,
+            2247
+          ]
+        },
+        {
+          "label": "Vieux film",
+          "selected": false,
+          "box": [
+            413,
+            2199,
+            579,
+            2247
+          ]
+        },
+        {
+          "label": "Mirage",
+          "selected": false,
+          "box": [
+            641,
+            2199,
+            758,
+            2247
+          ]
+        },
+        {
+          "label": "Monochrome",
+          "selected": false,
+          "box": [
+            820,
+            2199,
+            1044,
+            2247
+          ]
+        }
+      ],
+      "interrupted": false
+    },
+    {
+      "actionId": "TIKTOK-0162",
+      "timestamp": "2026-11-12T12:53:58.560Z",
+      "automationLabel": "Interruption du premier pilote de catalogue",
+      "selectedCategoryAtViewport": "N&B",
+      "visibleCategories": [
+        {
+          "label": "Gastronomie",
+          "selected": false,
+          "box": [
+            156,
+            1791,
+            253,
+            1923
+          ]
+        },
+        {
+          "label": "Life",
+          "selected": false,
+          "box": [
+            277,
+            1791,
+            378,
+            1923
+          ]
+        },
+        {
+          "label": "Rétro",
+          "selected": false,
+          "box": [
+            402,
+            1791,
+            540,
+            1923
+          ]
+        },
+        {
+          "label": "Limit",
+          "selected": false,
+          "box": [
+            564,
+            1791,
+            690,
+            1923
+          ]
+        },
+        {
+          "label": "N&B",
+          "selected": true,
+          "box": [
+            714,
+            1791,
+            834,
+            1923
+          ]
+        }
+      ],
+      "items": [
+        {
+          "label": "Chambre noire",
+          "selected": false,
+          "box": [
+            128,
+            2199,
+            376,
+            2247
+          ]
+        },
+        {
+          "label": "Vieux film",
+          "selected": false,
+          "box": [
+            413,
+            2199,
+            579,
+            2247
+          ]
+        },
+        {
+          "label": "Mirage",
+          "selected": false,
+          "box": [
+            641,
+            2199,
+            758,
+            2247
+          ]
+        },
+        {
+          "label": "Monochrome",
+          "selected": false,
+          "box": [
+            820,
+            2199,
+            1044,
+            2247
+          ]
+        }
+      ],
+      "interrupted": true
+    },
+    {
+      "actionId": "TIKTOK-0163",
+      "timestamp": "2026-11-12T12:54:13.017Z",
+      "automationLabel": "Vérifier la stabilité de la fin de liste 1",
+      "selectedCategoryAtViewport": "N&B",
+      "visibleCategories": [
+        {
+          "label": "Gastronomie",
+          "selected": false,
+          "box": [
+            156,
+            1791,
+            253,
+            1923
+          ]
+        },
+        {
+          "label": "Life",
+          "selected": false,
+          "box": [
+            277,
+            1791,
+            378,
+            1923
+          ]
+        },
+        {
+          "label": "Rétro",
+          "selected": false,
+          "box": [
+            402,
+            1791,
+            540,
+            1923
+          ]
+        },
+        {
+          "label": "Limit",
+          "selected": false,
+          "box": [
+            564,
+            1791,
+            690,
+            1923
+          ]
+        },
+        {
+          "label": "N&B",
+          "selected": true,
+          "box": [
+            714,
+            1791,
+            834,
+            1923
+          ]
+        }
+      ],
+      "items": [
+        {
+          "label": "Chambre noire",
+          "selected": false,
+          "box": [
+            128,
+            2199,
+            376,
+            2247
+          ]
+        },
+        {
+          "label": "Vieux film",
+          "selected": false,
+          "box": [
+            413,
+            2199,
+            579,
+            2247
+          ]
+        },
+        {
+          "label": "Mirage",
+          "selected": false,
+          "box": [
+            641,
+            2199,
+            758,
+            2247
+          ]
+        },
+        {
+          "label": "Monochrome",
+          "selected": false,
+          "box": [
+            820,
+            2199,
+            1044,
+            2247
+          ]
+        }
+      ],
+      "interrupted": false
+    },
+    {
+      "actionId": "TIKTOK-0164",
+      "timestamp": "2026-11-12T12:54:27.195Z",
+      "automationLabel": "Vérifier la stabilité de la fin de liste 2",
+      "selectedCategoryAtViewport": "N&B",
+      "visibleCategories": [
+        {
+          "label": "Gastronomie",
+          "selected": false,
+          "box": [
+            156,
+            1791,
+            253,
+            1923
+          ]
+        },
+        {
+          "label": "Life",
+          "selected": false,
+          "box": [
+            277,
+            1791,
+            378,
+            1923
+          ]
+        },
+        {
+          "label": "Rétro",
+          "selected": false,
+          "box": [
+            402,
+            1791,
+            540,
+            1923
+          ]
+        },
+        {
+          "label": "Limit",
+          "selected": false,
+          "box": [
+            564,
+            1791,
+            690,
+            1923
+          ]
+        },
+        {
+          "label": "N&B",
+          "selected": true,
+          "box": [
+            714,
+            1791,
+            834,
+            1923
+          ]
+        }
+      ],
+      "items": [
+        {
+          "label": "Chambre noire",
+          "selected": false,
+          "box": [
+            128,
+            2199,
+            376,
+            2247
+          ]
+        },
+        {
+          "label": "Vieux film",
+          "selected": false,
+          "box": [
+            413,
+            2199,
+            579,
+            2247
+          ]
+        },
+        {
+          "label": "Mirage",
+          "selected": false,
+          "box": [
+            641,
+            2199,
+            758,
+            2247
+          ]
+        },
+        {
+          "label": "Monochrome",
+          "selected": false,
+          "box": [
+            820,
+            2199,
+            1044,
+            2247
+          ]
+        }
+      ],
+      "interrupted": false
+    }
+  ],
+  "categoriesObserved": [
+    "Portrait",
+    "Paysage",
+    "Gastronomie",
+    "Life",
+    "Rétro",
+    "Limit",
+    "N&B"
+  ],
+  "endCandidate": true,
+  "endProofActions": [
+    "TIKTOK-0161",
+    "TIKTOK-0163",
+    "TIKTOK-0164"
+  ],
+  "exhaustive": false,
+  "stopReason": "Deux gestes supplémentaires conservent les mêmes libellés et positions en fin de liste chargée",
+  "updatedAt": "2026-11-12T12:54:45.596Z"
+}

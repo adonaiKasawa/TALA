@@ -1,0 +1,48 @@
+{
+  "author": "Unity Labs Paris / Thomas Iche / Unity Technologies",
+  "source": "https://unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks",
+  "license": "CC0-1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "processing": "TGA decoded, resized to integer cell grid, PNG alpha. TALA playback 24 fps.",
+  "packs": [
+    {
+      "id": "smoke",
+      "label": "Fumée",
+      "columns": 20,
+      "rows": 4,
+      "frameWidth": 64,
+      "frameHeight": 160,
+      "frames": 80,
+      "fps": 24,
+      "download": "https://unity3d.com/files/labs/downloads/vfx/assets01/CandleSmoke01/CandleSmoke01-flipbooks.zip",
+      "archiveSha256": "c93ac8f83e24c91d23e748fc09ab80373596a555c79b5511d9c7646db3cb3aec",
+      "pngSha256": "72681022c14c21fba489f6243e290b62995adf030a92fbc2ada31344fa6f0928"
+    },
+    {
+      "id": "explosion",
+      "label": "Explosion",
+      "columns": 5,
+      "rows": 5,
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "frames": 25,
+      "fps": 24,
+      "download": "https://unity3d.com/files/labs/downloads/vfx/assets01/Explosion01/Explosion01-flipbooks.zip",
+      "archiveSha256": "496a212733eb4e93c230f654f1fc1460e8a6389d2f1b13f2b945ec124a375742",
+      "pngSha256": "5e0f8a2871fca869e29f5000d61b25f43a8b733c54deb0ba1c70460e1fe2ba38"
+    },
+    {
+      "id": "flame",
+      "label": "Flammes",
+      "columns": 16,
+      "rows": 4,
+      "frameWidth": 96,
+      "frameHeight": 192,
+      "frames": 64,
+      "fps": 24,
+      "download": "https://unity3d.com/files/labs/downloads/vfx/assets01/Flame02/Flame02-flipbooks.zip",
+      "archiveSha256": "f37b12cdae090591d537ed3bb50396f03833a49864362bf665d6817b7282c954",
+      "pngSha256": "df2d4cde81945d0614fc8e8ba1ebe6efa71483e4a6d2adc0443b1ed0d7e35031"
+    }
+  ]
+}

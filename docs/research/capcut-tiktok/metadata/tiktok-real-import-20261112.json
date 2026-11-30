@@ -1,0 +1,40 @@
+{
+  "application": "TikTok",
+  "version": "47.1.4",
+  "sourceMediaStoreId": "1000274974",
+  "selectionProof": "screenshots/TIKTOK-0184-AFTER.png",
+  "editorProof": "screenshots/TIKTOK-0185-AFTER.png",
+  "sourceDescription": "Clip réel déjà accessible dans la galerie limitée, durée affichée 00:13 ; correspondance du contenu vérifiée par vêtement jaune à motifs, lunettes et décor du clip.",
+  "sha256": "2b98189aea00e7573546df40bd46f24e6aa235144211929d33cfe40981fe3430",
+  "unchangedOriginalCopy": true,
+  "sourcePath": "/storage/emulated/0/DCIM/Camera/d399a6d0a446184865c34724610ef2ff.mp4",
+  "ffprobe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 576,
+        "height": 1024,
+        "avg_frame_rate": "368631/12631",
+        "duration": "12.643644"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "avg_frame_rate": "0/0",
+        "duration": "12.887143"
+      }
+    ],
+    "format": {
+      "duration": "12.887143",
+      "size": "1694461"
+    }
+  },
+  "publication": false,
+  "permissionNote": "La demande d’ajout de médias 0183 a disparu avant l’action suivante ; aucune nouvelle autorisation déclarée accordée. Le clip choisi était déjà accessible.",
+  "sourceEndCard": "Une frame décodée à 12 s dans le fichier original contient déjà la carte Utilise cet effet sur TikTok / light makeup. Elle ne prouve pas l’application de cet effet pendant l’audit.",
+  "sourceSha256AfterEditing": "2b98189aea00e7573546df40bd46f24e6aa235144211929d33cfe40981fe3430",
+  "originalUnchangedAfterEditing": true
+}

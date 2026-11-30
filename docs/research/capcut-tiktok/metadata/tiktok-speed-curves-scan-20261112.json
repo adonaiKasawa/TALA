@@ -1,0 +1,240 @@
+{
+  "application": "TikTok",
+  "version": "47.1.4",
+  "screen": "Vitesse / Courbe",
+  "exhaustive": false,
+  "pages": [
+    {
+      "actionId": "TIKTOK-0189",
+      "items": [
+        {
+          "label": "Aucun",
+          "box": [
+            60,
+            2274,
+            246,
+            2364
+          ],
+          "selected": true
+        },
+        {
+          "label": "Personnalisé",
+          "box": [
+            278,
+            2274,
+            464,
+            2364
+          ],
+          "selected": false
+        },
+        {
+          "label": "Montage",
+          "box": [
+            496,
+            2274,
+            682,
+            2364
+          ],
+          "selected": false
+        },
+        {
+          "label": "Temps forts",
+          "box": [
+            714,
+            2274,
+            900,
+            2364
+          ],
+          "selected": false
+        },
+        {
+          "label": "Défilement",
+          "box": [
+            932,
+            2274,
+            1080,
+            2364
+          ],
+          "selected": false
+        }
+      ]
+    },
+    {
+      "actionId": "TIKTOK-0190",
+      "items": [
+        {
+          "label": "Temps forts",
+          "box": [
+            27,
+            2274,
+            175,
+            2364
+          ],
+          "selected": false
+        },
+        {
+          "label": "Défilement",
+          "box": [
+            207,
+            2274,
+            393,
+            2364
+          ],
+          "selected": false
+        },
+        {
+          "label": "Plan sur plan",
+          "box": [
+            425,
+            2274,
+            611,
+            2364
+          ],
+          "selected": false
+        },
+        {
+          "label": "Flash In",
+          "box": [
+            643,
+            2274,
+            829,
+            2364
+          ],
+          "selected": false
+        },
+        {
+          "label": "Flash Out",
+          "box": [
+            861,
+            2274,
+            1047,
+            2364
+          ],
+          "selected": false
+        }
+      ]
+    },
+    {
+      "actionId": "TIKTOK-0191",
+      "items": [
+        {
+          "label": "Temps forts",
+          "box": [
+            27,
+            2274,
+            175,
+            2364
+          ],
+          "selected": false
+        },
+        {
+          "label": "Défilement",
+          "box": [
+            207,
+            2274,
+            393,
+            2364
+          ],
+          "selected": false
+        },
+        {
+          "label": "Plan sur plan",
+          "box": [
+            425,
+            2274,
+            611,
+            2364
+          ],
+          "selected": false
+        },
+        {
+          "label": "Flash In",
+          "box": [
+            643,
+            2274,
+            829,
+            2364
+          ],
+          "selected": false
+        },
+        {
+          "label": "Flash Out",
+          "box": [
+            861,
+            2274,
+            1047,
+            2364
+          ],
+          "selected": false
+        }
+      ]
+    },
+    {
+      "actionId": "TIKTOK-0192",
+      "items": [
+        {
+          "label": "Temps forts",
+          "box": [
+            27,
+            2274,
+            175,
+            2364
+          ],
+          "selected": false
+        },
+        {
+          "label": "Défilement",
+          "box": [
+            207,
+            2274,
+            393,
+            2364
+          ],
+          "selected": false
+        },
+        {
+          "label": "Plan sur plan",
+          "box": [
+            425,
+            2274,
+            611,
+            2364
+          ],
+          "selected": false
+        },
+        {
+          "label": "Flash In",
+          "box": [
+            643,
+            2274,
+            829,
+            2364
+          ],
+          "selected": false
+        },
+        {
+          "label": "Flash Out",
+          "box": [
+            861,
+            2274,
+            1047,
+            2364
+          ],
+          "selected": false
+        }
+      ]
+    }
+  ],
+  "endCandidate": true,
+  "observedLabels": [
+    "Aucun",
+    "Personnalisé",
+    "Montage",
+    "Temps forts",
+    "Défilement",
+    "Plan sur plan",
+    "Flash In",
+    "Flash Out"
+  ],
+  "stopReason": "Même fin de liste après deux gestes supplémentaires ; portée limitée à la liste chargée."
+}

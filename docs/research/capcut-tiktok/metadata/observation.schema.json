@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tala-research-observation",
+  "title": "Observation réelle CapCut / TikTok",
+  "type": "object",
+  "required": ["id", "timestamp", "application", "version", "screen", "category", "featureId", "featureName", "action", "initialState", "finalState", "result", "screenshots", "verification"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "application": { "enum": ["CapCut", "TikTok"] },
+    "version": { "type": "string", "minLength": 1 },
+    "environmentId": { "type": "string", "minLength": 1 },
+    "screen": { "type": "string", "minLength": 1 },
+    "category": { "type": "string", "minLength": 1 },
+    "subcategory": { "type": ["string", "null"] },
+    "family": { "enum": ["project", "timeline", "transform", "transitions", "video-effects", "filters", "text", "fonts", "text-animations", "stickers", "audio", "templates", "export", "camera", "beauty", "ar", "publication"] },
+    "featureId": { "type": "string", "minLength": 1 },
+    "featureName": { "type": "string", "minLength": 1 },
+    "action": { "type": "string", "minLength": 1 },
+    "control": { "type": ["string", "null"] },
+    "value": {},
+    "initialState": { "type": "string", "minLength": 1 },
+    "finalState": { "type": "string", "minLength": 1 },
+    "result": { "type": "string", "minLength": 1 },
+    "screenshots": {
+      "type": "object",
+      "required": ["before", "after", "variants"],
+      "properties": {
+        "before": { "type": ["string", "null"] },
+        "after": { "type": ["string", "null"] },
+        "variants": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "video": { "type": ["string", "null"] },
+    "durationMs": { "type": ["number", "null"], "minimum": 0 },
+    "measurementMethod": { "type": "string" },
+    "availability": { "enum": ["unknown", "free", "paid", "login-required", "region-unavailable", "offline", "unavailable"] },
+    "error": { "type": ["string", "null"] },
+    "verification": { "enum": ["identified", "opened", "tested", "export-verified", "blocked", "failed"] },
+    "exportProof": { "type": "string" },
+    "evidenceFiles": { "type": "array", "items": { "type": "string" } },
+    "catalog": {
+      "type": "object",
+      "required": ["id", "dynamic", "exhausted"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "dynamic": { "type": "boolean" },
+        "exhausted": { "type": "boolean" },
+        "scope": { "type": "string" }
+      }
+    }
+  },
+  "$comment": "La CLI applique aussi les règles de preuve, la présence des fichiers, les IDs uniques, l’avant/après pour tested et exportProof pour export-verified. Une donnée conforme au schéma n’est pas une attestation d’exécution."
+}

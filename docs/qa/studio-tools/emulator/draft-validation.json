@@ -1,0 +1,39 @@
+{
+  "at": "2026-11-18T07:41:43.330Z",
+  "sourceEdit": {
+    "start": 1.235,
+    "end": 11.123,
+    "speed": 1,
+    "muted": false,
+    "vfx": {
+      "id": "flame",
+      "start": 0,
+      "duration": 4,
+      "x": 0.5,
+      "y": 0.75,
+      "scale": 0.85,
+      "opacity": 1
+    }
+  },
+  "clipEdit": {
+    "start": 1.235,
+    "end": 11.123,
+    "speed": 1,
+    "muted": false,
+    "vfx": {
+      "id": "flame",
+      "start": 0,
+      "duration": 4,
+      "x": 0.5,
+      "y": 0.75,
+      "scale": 0.85,
+      "opacity": 1
+    }
+  },
+  "stickers": 0,
+  "graphicEffect": "glow-amber",
+  "graphicOpacity": 0.45,
+  "thumbnails": 5,
+  "reopened": true,
+  "reopenedAt": "2026-11-18T07:44:08.104Z"
+}

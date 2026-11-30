@@ -1,5 +1,11 @@
 # Caméra, navigation et profils — 6 novembre 2026
 
+## Référence visuelle de la caméra
+
+L’écran de capture reprend la composition de l’image fournie le 6 novembre : aperçu presque bord à bord avec coins arrondis, commandes blanches superposées, contrôle du son centré en haut, outils à droite, grand déclencheur blanc, effets circulaires et galerie à gauche dans la barre noire du bas. La sélection 3 min / 60 s / 15 s règle la limite native et celle de l’enregistreur web. Le micro peut être désactivé avant la prise. La caméra web suit la même composition responsive.
+
+La pastille du haut contrôle le son original ; l’ajout d’un morceau musical attend le catalogue de sons. Les modes Photo et Texte de la référence ne sont pas affichés comme des fonctions disponibles. La galerie reste accessible avec le sélecteur système, sans demander l’accès à toute la photothèque simplement pour afficher une miniature.
+
 ## Parcours de création
 
 Le bouton central « + » ouvre la caméra dans l’application Android. La première ouverture demande l’autorisation caméra et micro ; refuser le micro autorise une prise sans son. La galerie reste accessible avec le bouton situé à gauche du déclencheur, même si la caméra est refusée ou indisponible. Le bouton de droite bascule entre caméra avant et arrière. Un appui commence la prise ; un second la termine. La durée est limitée à trois minutes et la taille à 500 Mio. Passer l’application en arrière-plan annule la prise en cours.

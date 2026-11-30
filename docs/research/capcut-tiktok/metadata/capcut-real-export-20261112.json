@@ -1,0 +1,210 @@
+{
+  "application": "CapCut",
+  "version": "19.7.0",
+  "environmentId": "TECNO-CK7n-20261112-real",
+  "action": "CAPCUT-0127",
+  "recipe": {
+    "clips": [
+      "TALA-REF-REAL-PORTRAIT.mp4",
+      "TALA-REF-REAL-PAYSAGE.mp4"
+    ],
+    "text": "TALA regards reels",
+    "font": "Montserrat",
+    "curve": false,
+    "intro": "Fondu en ouverture",
+    "outro": "Fondu",
+    "loop": "Battement",
+    "loopSpeed": "curseur déplacé vers Lent, valeur numérique non exposée",
+    "export": {
+      "resolution": "720p",
+      "fps": 30,
+      "bitrateSettingMbps": 10,
+      "aiUltraHd": false,
+      "opticalFlow": false
+    }
+  },
+  "file": {
+    "sha256": "e7abae42c3b27187854cd6c33ced74d86fc81a6a87fa6aa9302b59db1070cda9",
+    "sizeBytes": 29486657,
+    "devicePath": "/storage/emulated/0/DCIM/Camera/lv_0_20261112133242.mp4",
+    "localWorkspacePath": ".local/reference-discovery/exports/CAPCUT-REAL-20261112.mp4",
+    "documentArtifact": "exports/CAPCUT-REAL-20261112.mp4",
+    "artifactCopySha256": "e7abae42c3b27187854cd6c33ced74d86fc81a6a87fa6aa9302b59db1070cda9"
+  },
+  "publication": false,
+  "exportDurationWallClockMs": null,
+  "ffprobe": {
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "h264",
+        "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+        "profile": "High",
+        "codec_type": "video",
+        "codec_tag_string": "avc1",
+        "codec_tag": "0x31637661",
+        "mime_codec_string": "avc1.64001f",
+        "width": 720,
+        "height": 1280,
+        "coded_width": 720,
+        "coded_height": 1280,
+        "has_b_frames": 0,
+        "pix_fmt": "yuv420p",
+        "level": 31,
+        "color_range": "tv",
+        "color_space": "bt709",
+        "color_transfer": "bt709",
+        "color_primaries": "bt709",
+        "chroma_location": "left",
+        "field_order": "progressive",
+        "is_avc": "true",
+        "nal_length_size": "4",
+        "id": "0x1",
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "time_base": "1/1000000",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 30800000,
+        "duration": "30.800000",
+        "bit_rate": "7520987",
+        "bits_per_raw_sample": "8",
+        "nb_frames": "924",
+        "extradata_size": 34,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "VideoHandler"
+        }
+      },
+      {
+        "index": 1,
+        "codec_name": "aac",
+        "codec_long_name": "AAC (Advanced Audio Coding)",
+        "profile": "LC",
+        "codec_type": "audio",
+        "codec_tag_string": "mp4a",
+        "codec_tag": "0x6134706d",
+        "mime_codec_string": "mp4a.40.2",
+        "sample_fmt": "fltp",
+        "sample_rate": "44100",
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bits_per_sample": 0,
+        "initial_padding": 2048,
+        "id": "0x2",
+        "r_frame_rate": "0/0",
+        "avg_frame_rate": "0/0",
+        "time_base": "1/44100",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 1357839,
+        "duration": "30.790000",
+        "bit_rate": "131014",
+        "nb_frames": "1328",
+        "extradata_size": 2,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "SoundHandler"
+        }
+      }
+    ],
+    "format": {
+      "filename": ".local/reference-discovery/exports/CAPCUT-REAL-20261112.mp4",
+      "nb_streams": 2,
+      "nb_programs": 0,
+      "nb_stream_groups": 0,
+      "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+      "format_long_name": "QuickTime / MOV",
+      "start_time": "0.000000",
+      "duration": "30.800000",
+      "size": "29486657",
+      "bit_rate": "7658871",
+      "probe_score": 100,
+      "tags": {
+        "major_brand": "isom",
+        "minor_version": "512",
+        "compatible_brands": "isomiso2avc1mp41",
+        "Hw": "1",
+        "LvMetaInfo": "{\"data\":{\"adsTemplateId\":\"\",\"appVersion\":\"19.7.0\",\"businessComponentId\":\"\",\"businessTemplateId\":\"\",\"capabilityName\":\"text_animation_7646371627357195540,text_animation_6724916044072227332,text_animation_7646373872404778260,text,text_font\",\"capability_effect_id\":\"{\\\"text_font\\\":\\\"7545361719669886225\\\"}\",\"commercial_params\":{},\"draftInfo\":{\"textAnimationId\":\"6724916044072227332, 7646373872404778260, 7646371627357195540\",\"videoMaterialId\":\"1000285998, 1000285999\"},\"editSource\":\"\",\"editType\":\"edit\",\"enterFrom\":\"draft\",\"exportType\":\"export\",\"extendTemplateId\":\"\",\"extendTemplateType\":0,\"filterId\":\"\",\"greenscreenLayoutType\":\"\",\"infoStickerId\":\"\",\"is_use_audio_separation\":1,\"launchMode\":\"launch\",\"launch_enter_from\":\"enter_launch\",\"lock_cnt_list\":\"\",\"movie3dTextTemplateId\":\"\",\"original_volume\":100,\"os\":\"android\",\"product\":\"vicut\",\"region\":\"CD\",\"slowMotion\":\"none\",\"source_platform\":\"mobile_2\",\"stickerId\":\"\",\"templateId\":\"\",\"textSpecialEffect\":\"\",\"theme_params\":\"[]\",\"transferMethod\":\"\",\"transitions\":\"\",\"used_ugc_timbre_info\":\"{\\\"text_to_speech\\\":[],\\\"voice_conversion\\\":[]}\",\"videoAnimation\":\"\",\"videoEffectId\":\"\",\"videoId\":\"f406665e-694b-43da-9ab4-754c8725f01c\"},\"source_type\":\"vicut\"}",
+        "aigc_info": "{\"aigc_label_type\":0,\"source_info\":\"\"}",
+        "bitrate": "10000000",
+        "maxrate": "30000000",
+        "te_is_reencode": "1",
+        "encoder": "bytevehwavc"
+      }
+    }
+  },
+  "decodeCheck": {
+    "result": "passed",
+    "command": "ffmpeg -v error -i EXPORT -f null -",
+    "scope": "Décodage complet sans erreur signalée ; ne prouve pas la fidélité visuelle des réglages."
+  },
+  "visualFidelity": "Deux clips et texte constatés aux instants échantillonnés ; pas de validation complète de toutes les animations ni de conservation de qualité.",
+  "automationNote": "Le contrôle de premier plan a échoué pendant la transition après la touche Exporter. Le PNG final et le fichier MediaStore prouvent que cet export a néanmoins abouti. Aucun deuxième export lancé.",
+  "visualInspection": {
+    "method": "Frames décodées localement du fichier exporté, sans retoucher les captures de navigation",
+    "samples": [
+      {
+        "seconds": 0.1,
+        "observation": "Phrase TALA peu opaque sur le premier clip"
+      },
+      {
+        "seconds": 1.5,
+        "observation": "Phrase TALA blanche et lisible sur le premier clip"
+      },
+      {
+        "seconds": 2.8,
+        "observation": "Phrase TALA peu opaque sur le premier clip"
+      },
+      {
+        "seconds": 12,
+        "observation": "Deuxième clip présent sans le texte TALA"
+      }
+    ],
+    "exactFontMetricsCompared": false,
+    "completeAnimationTimingCompared": false,
+    "qualityPreservationMeasured": false
+  }
+}

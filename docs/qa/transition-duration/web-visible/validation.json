@@ -1,0 +1,17 @@
+{
+  "at": "2026-11-17T16:41:05.408Z",
+  "scope": "UI web avec API interceptée, aucune publication, vrais aperçus FFmpeg",
+  "checks": [
+    "Durée visible dès la coupe franche et fixée pendant le défilement du catalogue",
+    "Cartes de transition sur les images des clips, un seul aperçu vidéo actif",
+    "Métadonnées et changement de sélection hors historique",
+    "Retrait, annulation et rétablissement des clips",
+    "Vitesse et historique reflétés dans le lecteur",
+    "Durée de transition 1,5 s, aperçu cohérent, annuler/rétablir, retour à la coupe franche",
+    "VFX animé Unity sélectionné et visible sur la vidéo",
+    "105 stickers : recherche, ajout, halo graphique chargé, texte Pop et style Or TALA",
+    "Commandes visibles à 320/360/411 px"
+  ],
+  "errors": [],
+  "passed": true
+}

@@ -1,0 +1,35 @@
+{"at":"2026-11-17T17:43:31.963Z","label":"Créer","name":"002-create"}
+{"at":"2026-11-17T17:44:33.677Z","label":"Se connecter","name":"003-signin"}
+{"at":"2026-11-17T17:49:45.709Z","label":"Créer","name":"008-create"}
+{"at":"2026-11-17T17:51:25.035Z","label":"Reload","name":"009-reload"}
+{"at":"2026-11-17T17:52:03.236Z","label":"Créer","name":"011-camera"}
+{"at":"2026-11-17T17:53:47.563Z","label":"Ouvrir la galerie","name":"013-gallery"}
+{"at":"2026-11-17T17:55:14.326Z","label":"Découper","name":"018-trim"}
+{"at":"2026-11-17T17:56:19.940Z","label":"Créer","name":"020-reopen-draft"}
+{"at":"2026-11-17T17:56:58.763Z","label":"Reprendre mon montage","name":"022-resume"}
+{"at":"2026-11-17T17:57:38.149Z","label":"Découper","name":"024-trim"}
+{"at":"2026-11-17T17:58:35.812Z","label":"Reprendre mon montage","name":"027-resume"}
+{"at":"2026-11-17T17:58:57.471Z","label":"Découper","name":"028-trim"}
+{"at":"2026-11-18T07:29:05.989Z","label":"Agrandir la timeline","name":"zoom-1"}
+{"at":"2026-11-18T07:29:13.118Z","label":"Agrandir la timeline","name":"zoom-2"}
+{"at":"2026-11-18T07:29:18.825Z","label":"Agrandir la timeline","name":"zoom-3"}
+{"at":"2026-11-18T07:29:24.539Z","label":"Agrandir la timeline","name":"zoom-4"}
+{"at":"2026-11-18T07:29:31.199Z","label":"Agrandir la timeline","name":"zoom-5"}
+{"at":"2026-11-18T07:29:37.807Z","label":"Agrandir la timeline","name":"zoom-6"}
+{"at":"2026-11-18T07:29:43.663Z","label":"Fermer les outils","name":"039-close-trim"}
+{"at":"2026-11-18T07:29:51.069Z","label":"Stickers","name":"040-stickers"}
+{"at":"2026-11-18T07:31:50.455Z","label":"Ajouter le sticker Black heart","name":"043-add-sticker"}
+{"at":"2026-11-18T07:32:51.337Z","label":"Supprimer le sticker","name":"046-delete-sticker"}
+{"at":"2026-11-18T07:33:01.677Z","label":"Annuler la modification","name":"048-undo-sticker"}
+{"at":"2026-11-18T07:33:11.836Z","label":"Refaire la modification","name":"050-redo-sticker"}
+{"at":"2026-11-18T07:33:20.299Z","label":"Fermer le montage","name":"051-close-editor"}
+{"at":"2026-11-18T07:33:52.496Z","label":"Reprendre mon montage","name":"052-resume-texture"}
+{"at":"2026-11-18T07:35:20.770Z","label":"Découper","name":"054-trim-texture"}
+{"at":"2026-11-18T07:35:38.852Z","label":"Fermer les outils","name":"057-close-trim"}
+{"at":"2026-11-18T07:35:45.426Z","label":"Effets","name":"058-effects"}
+{"at":"2026-11-18T07:37:51.743Z","label":"Halo Ambre","name":"062-halo"}
+{"at":"2026-11-18T07:38:33.014Z","label":"Comparer sans effets","name":"064-compare"}
+{"at":"2026-11-18T07:38:45.489Z","label":"Afficher les effets","name":"066-restore-effects"}
+{"at":"2026-11-18T07:40:53.925Z","label":"Effets Animés","name":"067-animated"}
+{"at":"2026-11-18T07:43:13.711Z","label":"Fermer le montage","name":"073-save-studio"}
+{"at":"2026-11-18T07:43:20.424Z","label":"Reprendre mon montage","name":"074-reopen-studio"}

@@ -1,0 +1,748 @@
+{
+  "repository": "https://github.com/microsoft/fluentui-emoji",
+  "revision": "1ffb34c752ecf5d402f04cfb4b392c77f57c54bc",
+  "transformation": "Color SVG rasterized to 192px transparent PNG with sharp; unchanged design",
+  "license": "MIT",
+  "entries": [
+    {
+      "id": "black_heart",
+      "label": "Black heart",
+      "category": "Amour",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Black%20heart/Color/black_heart_color.svg",
+      "sha256": "ad3da81f9942b645222d0d15f6c1760c2cf57072ac3cdb59bbebc039fbadd3b0"
+    },
+    {
+      "id": "blue_heart",
+      "label": "Blue heart",
+      "category": "Amour",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Blue%20heart/Color/blue_heart_color.svg",
+      "sha256": "d320a3d35ef1f0333f198f2d5a29e9d1d70e3b6963fe877c751b9688b4733226"
+    },
+    {
+      "id": "broken_heart",
+      "label": "Broken heart",
+      "category": "Amour",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Broken%20heart/Color/broken_heart_color.svg",
+      "sha256": "a3f3e803dbae1aeaf157b0c34ed2ff3f05bd469963ab5aad2be4905068d7b636"
+    },
+    {
+      "id": "green_heart",
+      "label": "Green heart",
+      "category": "Amour",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Green%20heart/Color/green_heart_color.svg",
+      "sha256": "b0a0315cd3c55261184487904f85355d30c350eb7fcdea5ec6ad0f4f503e9506"
+    },
+    {
+      "id": "heart_on_fire",
+      "label": "Heart on fire",
+      "category": "Amour",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Heart%20on%20fire/Color/heart_on_fire_color.svg",
+      "sha256": "4a8e74aa990189e8c4a74bab81a8cd5fbb0932225ad03e13c8111e7c5582b2b9"
+    },
+    {
+      "id": "hibiscus",
+      "label": "Hibiscus",
+      "category": "Amour",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Hibiscus/Color/hibiscus_color.svg",
+      "sha256": "1f219869514b1f5d5ed7574b48b41b0af96f96d21f8b1bfd2b48cae2b49c57d6"
+    },
+    {
+      "id": "kiss_mark",
+      "label": "Kiss mark",
+      "category": "Amour",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Kiss%20mark/Color/kiss_mark_color.svg",
+      "sha256": "676f1e03e00e72f7c184c50d4c2dca472e3edfbe9788b17e1a225bb45d81d721"
+    },
+    {
+      "id": "love_letter",
+      "label": "Love letter",
+      "category": "Amour",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Love%20letter/Color/love_letter_color.svg",
+      "sha256": "8596ccdfc787c7a3140240bb21286b93eb51535e399e9301fd457eac4c4d1397"
+    },
+    {
+      "id": "orange_heart",
+      "label": "Orange heart",
+      "category": "Amour",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Orange%20heart/Color/orange_heart_color.svg",
+      "sha256": "85665ca377cdc53d3345caf58cb31e830f57631bb652d2b14e703a64e2614ffc"
+    },
+    {
+      "id": "purple_heart",
+      "label": "Purple heart",
+      "category": "Amour",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Purple%20heart/Color/purple_heart_color.svg",
+      "sha256": "92c02826d129dbefb14e49859ff42ef45adef2d20674c833f5876cc60f506a4a"
+    },
+    {
+      "id": "red_heart",
+      "label": "Red heart",
+      "category": "Amour",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Red%20heart/Color/red_heart_color.svg",
+      "sha256": "c476729451fb4dd32f978570f6e564d9a37fe5ef0c2aa936cb1c76b3c3185d60"
+    },
+    {
+      "id": "rose",
+      "label": "Rose",
+      "category": "Amour",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Rose/Color/rose_color.svg",
+      "sha256": "6c762199070bea662123edd309e0968445ffbceef098323bc69a215bfb781484"
+    },
+    {
+      "id": "sparkling_heart",
+      "label": "Sparkling heart",
+      "category": "Amour",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Sparkling%20heart/Color/sparkling_heart_color.svg",
+      "sha256": "b0de4227599365a112d2ec9150f0cc18df946da6d49dc8faebb1da3507f62327"
+    },
+    {
+      "id": "two_hearts",
+      "label": "Two hearts",
+      "category": "Amour",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Two%20hearts/Color/two_hearts_color.svg",
+      "sha256": "52d7f8ac6ee91a47080c972fe9fd8cb36919dc32f1a05dc5aa6ec236315f768d"
+    },
+    {
+      "id": "white_heart",
+      "label": "White heart",
+      "category": "Amour",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/White%20heart/Color/white_heart_color.svg",
+      "sha256": "66f3b3616e9af7b88bbce2c42dba6385d7632bc129782075d2403f0bd9cae4d8"
+    },
+    {
+      "id": "yellow_heart",
+      "label": "Yellow heart",
+      "category": "Amour",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Yellow%20heart/Color/yellow_heart_color.svg",
+      "sha256": "62872f2f19eb282330a99cd974e2dcdb6434aa680c420b937c8816978a14fa9e"
+    },
+    {
+      "id": "balloon",
+      "label": "Balloon",
+      "category": "Fête",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Balloon/Color/balloon_color.svg",
+      "sha256": "552987c843c34cd0567ecac44bd181d8cec038af8721843898e5cf62a6150b7f"
+    },
+    {
+      "id": "birthday_cake",
+      "label": "Birthday cake",
+      "category": "Fête",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Birthday%20cake/Color/birthday_cake_color.svg",
+      "sha256": "58e8bcb588b787d6c41d8f5bb633012c6e5c7b6834aca4182b21195405f0c273"
+    },
+    {
+      "id": "confetti_ball",
+      "label": "Confetti ball",
+      "category": "Fête",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Confetti%20ball/Color/confetti_ball_color.svg",
+      "sha256": "3d101d40c74cee4f208cc489170269d460e2e69b658f55c6ddfbb4ff38a671c4"
+    },
+    {
+      "id": "crown",
+      "label": "Crown",
+      "category": "Fête",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Crown/Color/crown_color.svg",
+      "sha256": "b69998b71235ebfa867eac53b63f44af1552c7daf8289c00e329650b56bcb2a8"
+    },
+    {
+      "id": "crystal_ball",
+      "label": "Crystal ball",
+      "category": "Fête",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Crystal%20ball/Color/crystal_ball_color.svg",
+      "sha256": "1efbcda3435aae15abbfafdce692cd434d53ccb3818d1af47df1dbd03a0a4e6b"
+    },
+    {
+      "id": "fire",
+      "label": "Fire",
+      "category": "Fête",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Fire/Color/fire_color.svg",
+      "sha256": "701923dba1c231bea5cf134d7847a2172c70847c9ce8c9fcd7c0f18fa98a0d58"
+    },
+    {
+      "id": "fireworks",
+      "label": "Fireworks",
+      "category": "Fête",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Fireworks/Color/fireworks_color.svg",
+      "sha256": "ec13ea769b0d9e234789bef07e2af2e871f88a1e6c8623f5d833f7abbca41692"
+    },
+    {
+      "id": "gem_stone",
+      "label": "Gem stone",
+      "category": "Fête",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Gem%20stone/Color/gem_stone_color.svg",
+      "sha256": "c833a32933864979e4664d62f852c321d08a49a51a519ac8455ac724103fee5f"
+    },
+    {
+      "id": "magic_wand",
+      "label": "Magic wand",
+      "category": "Fête",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Magic%20wand/Color/magic_wand_color.svg",
+      "sha256": "733d46804061b6c373fbcc2c8e8c08577bbe1f339d1d99e68a47ec9c6428bcac"
+    },
+    {
+      "id": "party_popper",
+      "label": "Party popper",
+      "category": "Fête",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Party%20popper/Color/party_popper_color.svg",
+      "sha256": "069f39378c1cf31c30297cc26b7e80c9bd1a669fee1234043a4397709e473c67"
+    },
+    {
+      "id": "sparkler",
+      "label": "Sparkler",
+      "category": "Fête",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Sparkler/Color/sparkler_color.svg",
+      "sha256": "19455fc47cb5160bfb095f0d12d17e65a24d2adc19975ce25a106e6a203e71b0"
+    },
+    {
+      "id": "sparkles",
+      "label": "Sparkles",
+      "category": "Fête",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Sparkles/Color/sparkles_color.svg",
+      "sha256": "afc2ca95a38fdd80f2e4d46c68b29cc30b242caf9dbef8c4b98cfa4cd39d3f4f"
+    },
+    {
+      "id": "sports_medal",
+      "label": "Sports medal",
+      "category": "Fête",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Sports%20medal/Color/sports_medal_color.svg",
+      "sha256": "b97da67580553510ca7707cfb45c668ea9f190322850b39a78a8ea4e645496b8"
+    },
+    {
+      "id": "trophy",
+      "label": "Trophy",
+      "category": "Fête",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Trophy/Color/trophy_color.svg",
+      "sha256": "2cd7f7555cb066afce51084c5510b21591a364148fb84b90eefdf194db7927b1"
+    },
+    {
+      "id": "wrapped_gift",
+      "label": "Wrapped gift",
+      "category": "Fête",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Wrapped%20gift/Color/wrapped_gift_color.svg",
+      "sha256": "38f904975ab85046a63c76e61b20188c5b39dff0741d4438c89bbd65ba3aca5d"
+    },
+    {
+      "id": "artist_palette",
+      "label": "Artist palette",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Artist%20palette/Color/artist_palette_color.svg",
+      "sha256": "2d92990a286ec1d4507761a62604302b2ec55f0120c39145e41daa2dc3b435fb"
+    },
+    {
+      "id": "avocado",
+      "label": "Avocado",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Avocado/Color/avocado_color.svg",
+      "sha256": "fd8fbe75edb996e4f16da6b83c6c8104f9cb6274a5d779d2d9b9250046179130"
+    },
+    {
+      "id": "basketball",
+      "label": "Basketball",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Basketball/Color/basketball_color.svg",
+      "sha256": "a194b07f04a7bebe083c32eaffea224b272b1efeb07e5fb3fb5315b64fde4bd6"
+    },
+    {
+      "id": "camera",
+      "label": "Camera",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Camera/Color/camera_color.svg",
+      "sha256": "696d953450e26c5cbd734cddb6d966345bc6719f3f3c5be1d9b7a4454d370d2f"
+    },
+    {
+      "id": "check_mark_button",
+      "label": "Check mark button",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Check%20mark%20button/Color/check_mark_button_color.svg",
+      "sha256": "4de45f35f41fd958668729297deb09f06d5f1d13e96dee5826372fbe98c25f5b"
+    },
+    {
+      "id": "cherries",
+      "label": "Cherries",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Cherries/Color/cherries_color.svg",
+      "sha256": "1862cbd9cb9598476a6a6eae2ccd826530edc8d182e1d9740a113e2c698aed28"
+    },
+    {
+      "id": "clapper_board",
+      "label": "Clapper board",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Clapper%20board/Color/clapper_board_color.svg",
+      "sha256": "8f053c72b4a890d519f786a196c83fdefa991c10f88912aa09c781b49b06b2e3"
+    },
+    {
+      "id": "collision",
+      "label": "Collision",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Collision/Color/collision_color.svg",
+      "sha256": "7fea4b14c284e82a1ff04108d5d212a5ea85bf315e2413b6aa00d822eb0e9e8b"
+    },
+    {
+      "id": "eyes",
+      "label": "Eyes",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Eyes/Color/eyes_color.svg",
+      "sha256": "6a0992f3a9108d75c5a85dbdd13c50c329c3140c086edc6e6662675fe2e09bcf"
+    },
+    {
+      "id": "french_fries",
+      "label": "French fries",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/French%20fries/Color/french_fries_color.svg",
+      "sha256": "1c260a6e9525bc3ffab94b8875088264a8aa23fc7726fb9cc3d7d150a08de86e"
+    },
+    {
+      "id": "hamburger",
+      "label": "Hamburger",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Hamburger/Color/hamburger_color.svg",
+      "sha256": "ac7b7e3c2319300f8f28f2eb8890b9ab31423ca1c5a7cdd9351b22be8dccba60"
+    },
+    {
+      "id": "headphone",
+      "label": "Headphone",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Headphone/Color/headphone_color.svg",
+      "sha256": "7f792c3e21d288621523016be98711d8cd2ead7232b3e3bfef2eeb51d3453538"
+    },
+    {
+      "id": "hot_beverage",
+      "label": "Hot beverage",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Hot%20beverage/Color/hot_beverage_color.svg",
+      "sha256": "2cdf3d1793fe031fb470f557de055fd3b35a5103c3712bc7c9ee62f61c6cc814"
+    },
+    {
+      "id": "hourglass_done",
+      "label": "Hourglass done",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Hourglass%20done/Color/hourglass_done_color.svg",
+      "sha256": "916385609e07724db7051ca298fff0d3f0046c91a586a0e3c1c68f6412edaa99"
+    },
+    {
+      "id": "hundred_points",
+      "label": "Hundred points",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Hundred%20points/Color/hundred_points_color.svg",
+      "sha256": "d44ab44122ec9eb0f8dc067a6bda152bb8b5fc88525d99ada5f0bd0c6642abde"
+    },
+    {
+      "id": "light_bulb",
+      "label": "Light bulb",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Light%20bulb/Color/light_bulb_color.svg",
+      "sha256": "d550893043418da60ecb48a9594b4a1207663c084005483556ffd42be7b4d5d3"
+    },
+    {
+      "id": "microphone",
+      "label": "Microphone",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Microphone/Color/microphone_color.svg",
+      "sha256": "6b45c404ac0118da41b063e6ecd5514b81056652318fbe2e2b62ee7fbb499ee3"
+    },
+    {
+      "id": "money_bag",
+      "label": "Money bag",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Money%20bag/Color/money_bag_color.svg",
+      "sha256": "912ea9ecf393068f5e70c63978c3d8359acce5a43a2aed3e70785cd621a85787"
+    },
+    {
+      "id": "musical_note",
+      "label": "Musical note",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Musical%20note/Color/musical_note_color.svg",
+      "sha256": "00ac4ecb6a3e1348398bfe63891a6e515f7aa7c3e84a29e7bfb3627b1cfbef40"
+    },
+    {
+      "id": "peach",
+      "label": "Peach",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Peach/Color/peach_color.svg",
+      "sha256": "c172ab543d70de4a7adc495587b5a073e3e04e1a3bcac76ad0fbfba522ce0716"
+    },
+    {
+      "id": "pizza",
+      "label": "Pizza",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Pizza/Color/pizza_color.svg",
+      "sha256": "85f3121d3aff357b2a914d60cb850cbb4c480f8b3cb4560b86e505c7914945b0"
+    },
+    {
+      "id": "soccer_ball",
+      "label": "Soccer ball",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Soccer%20ball/Color/soccer_ball_color.svg",
+      "sha256": "5bd97d4de40b098e7f8a93fcb0aef4b821ce25214dbea414673c9ac1d8e97868"
+    },
+    {
+      "id": "speech_balloon",
+      "label": "Speech balloon",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Speech%20balloon/Color/speech_balloon_color.svg",
+      "sha256": "68e6007050d9bc393d880519ddb0f243f61571a170c971c1437abfdefaf0f057"
+    },
+    {
+      "id": "strawberry",
+      "label": "Strawberry",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Strawberry/Color/strawberry_color.svg",
+      "sha256": "b2bafb14cf3079a2826cf4a0a38b4c0ba47fa882a0bff041f93da5fa59a0bc98"
+    },
+    {
+      "id": "thought_balloon",
+      "label": "Thought balloon",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Thought%20balloon/Color/thought_balloon_color.svg",
+      "sha256": "7c44bc522a1a528bee4d480276ae38130d798dd18c8d7dc6f45cda7cbd18d859"
+    },
+    {
+      "id": "tropical_drink",
+      "label": "Tropical drink",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Tropical%20drink/Color/tropical_drink_color.svg",
+      "sha256": "e1153bceaf837009c7b38224ddfaecc128beba0792030f5dc9017336953ace1c"
+    },
+    {
+      "id": "video_camera",
+      "label": "Video camera",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Video%20camera/Color/video_camera_color.svg",
+      "sha256": "6a44cff1a65d49cda6f2ad86240e0baf48f88663f51d0d9fe3f9f728b32d6789"
+    },
+    {
+      "id": "video_game",
+      "label": "Video game",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Video%20game/Color/video_game_color.svg",
+      "sha256": "1cc144e01c859e1140e060ed754a56690d7de41e319d2ae5ad22f0003ebb588b"
+    },
+    {
+      "id": "watermelon",
+      "label": "Watermelon",
+      "category": "Lifestyle",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Watermelon/Color/watermelon_color.svg",
+      "sha256": "4740c7de3357d715f72d70dbc9ed9a869dfdb90d2de29aa56fb4610d87b75fb1"
+    },
+    {
+      "id": "butterfly",
+      "label": "Butterfly",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Butterfly/Color/butterfly_color.svg",
+      "sha256": "51d4c38c1552461b2b4cc4ca173ef510544a637bf8fe24c5d5b07f860e066ddb"
+    },
+    {
+      "id": "cactus",
+      "label": "Cactus",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Cactus/Color/cactus_color.svg",
+      "sha256": "71fd3b9af78271cba23447cf1c3b289bc96b0a9e956d66d02e6d422ed2653efa"
+    },
+    {
+      "id": "cat_face",
+      "label": "Cat face",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Cat%20face/Color/cat_face_color.svg",
+      "sha256": "7d0213d48239fcd1c9a55aadbc09f3de5e46b537ed92c911a5950416db11f545"
+    },
+    {
+      "id": "cherry_blossom",
+      "label": "Cherry blossom",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Cherry%20blossom/Color/cherry_blossom_color.svg",
+      "sha256": "407c28889f59e0f6413c48e373913c4c64c8f76b7baf9faddf8ca545a0b4c4e2"
+    },
+    {
+      "id": "cloud",
+      "label": "Cloud",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Cloud/Color/cloud_color.svg",
+      "sha256": "0cd2660880f40616f1c79b8937bbefd2a52ec5d2f48e48127166f1a3b43f1a61"
+    },
+    {
+      "id": "crescent_moon",
+      "label": "Crescent moon",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Crescent%20moon/Color/crescent_moon_color.svg",
+      "sha256": "ff99e538119858516d2544473b159cd0f28ee0d83f3c190a2457cc5071bcd848"
+    },
+    {
+      "id": "dog_face",
+      "label": "Dog face",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Dog%20face/Color/dog_face_color.svg",
+      "sha256": "ec1c249012985375b3d85728362b74da44bae00b1159772363abc9f410d2bf00"
+    },
+    {
+      "id": "droplet",
+      "label": "Droplet",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Droplet/Color/droplet_color.svg",
+      "sha256": "908715e5c386c6f2bb24a1dff13a4574130afd30d54196674c96b32264baa342"
+    },
+    {
+      "id": "four_leaf_clover",
+      "label": "Four leaf clover",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Four%20leaf%20clover/Color/four_leaf_clover_color.svg",
+      "sha256": "a4205a398bad4624ac8861e037384a6045404e91547f3a7ddad7002a0deb1f03"
+    },
+    {
+      "id": "fox",
+      "label": "Fox",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Fox/Color/fox_color.svg",
+      "sha256": "c5854a407de4855fc4116aa981e18469168c973786fa8acb1cc82108abe5548a"
+    },
+    {
+      "id": "glowing_star",
+      "label": "Glowing star",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Glowing%20star/Color/glowing_star_color.svg",
+      "sha256": "3f0762b80805f40775f5d56a0ed1dff99fcf6e3d7bd6d329f113fdcd07d3343f"
+    },
+    {
+      "id": "high_voltage",
+      "label": "High voltage",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/High%20voltage/Color/high_voltage_color.svg",
+      "sha256": "1eabb29dc51351d9062c461b64d8b12475f56e0059ea240446180d0d68803ba6"
+    },
+    {
+      "id": "lion",
+      "label": "Lion",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Lion/Color/lion_color.svg",
+      "sha256": "f5ce50f27ccd014857db707588726f8a1b7d369e75ab43ae3c2d76935633579c"
+    },
+    {
+      "id": "mushroom",
+      "label": "Mushroom",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Mushroom/Color/mushroom_color.svg",
+      "sha256": "c13421ce4a72403b865ac8635de92ba394af43de7ca110fdb5fba82ca8aa39ba"
+    },
+    {
+      "id": "palm_tree",
+      "label": "Palm tree",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Palm%20tree/Color/palm_tree_color.svg",
+      "sha256": "6cb583703da60ffd59c7a4a6cf4e8f4178cbb1b31c15e69fc70f1cb779bb1508"
+    },
+    {
+      "id": "panda",
+      "label": "Panda",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Panda/Color/panda_color.svg",
+      "sha256": "bfb72084bd97949788846a87ecfb2ad876e66242d9489ca700a0d18728ce639d"
+    },
+    {
+      "id": "rainbow",
+      "label": "Rainbow",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Rainbow/Color/rainbow_color.svg",
+      "sha256": "4d106e6431fcb8a4d5091798afc275a60342fc0e2df10134d29b670f3391bd28"
+    },
+    {
+      "id": "rocket",
+      "label": "Rocket",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Rocket/Color/rocket_color.svg",
+      "sha256": "fee0bec193193dec02872dd6adff9d00c5690d736a2a8a7f48eb7ff676a99720"
+    },
+    {
+      "id": "seedling",
+      "label": "Seedling",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Seedling/Color/seedling_color.svg",
+      "sha256": "ad891f0a29c9fb991954f60a5000b50f6ae32d29fab8c9a72a658f26b6d467b7"
+    },
+    {
+      "id": "snowflake",
+      "label": "Snowflake",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Snowflake/Color/snowflake_color.svg",
+      "sha256": "36f2d10de7cc310cf6e31cafcfd1dcbe03945e2f26299e6a298ccf30b6856bd7"
+    },
+    {
+      "id": "snowman",
+      "label": "Snowman",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Snowman/Color/snowman_color.svg",
+      "sha256": "2b704f4a81553bd3aa835e2dba039b2972bcd597b53771ef2540f8a1f7edc935"
+    },
+    {
+      "id": "sun",
+      "label": "Sun",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Sun/Color/sun_color.svg",
+      "sha256": "d1fb53f7e7afed0199e288f6396dd1f26205e4f79f990159c27b49f4217d7093"
+    },
+    {
+      "id": "sunflower",
+      "label": "Sunflower",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Sunflower/Color/sunflower_color.svg",
+      "sha256": "a12d19797f951a497dcf994ab44d29533c51e78880d61f509ab1101c2ab6574f"
+    },
+    {
+      "id": "tiger_face",
+      "label": "Tiger face",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Tiger%20face/Color/tiger_face_color.svg",
+      "sha256": "51941f7bd03cb81b59a293bb1c3f92bfff0ef856ecfc818ec26cd484ce2034f4"
+    },
+    {
+      "id": "unicorn",
+      "label": "Unicorn",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Unicorn/Color/unicorn_color.svg",
+      "sha256": "d2435c9a7d57e4346dd8ba48857e9d43d3731001b9642306d2a7044e48431103"
+    },
+    {
+      "id": "water_wave",
+      "label": "Water wave",
+      "category": "Nature",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Water%20wave/Color/water_wave_color.svg",
+      "sha256": "296e299bf34f50abe679aa2be8960df3a10f1d5aaae3e2c1bbcae9b487a55303"
+    },
+    {
+      "id": "exploding_head",
+      "label": "Exploding head",
+      "category": "Réactions",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Exploding%20head/Color/exploding_head_color.svg",
+      "sha256": "d44362adf6a9bf53f30c7e93fe099798b32a0839684145e9a084a9eb7e8242ff"
+    },
+    {
+      "id": "face_blowing_a_kiss",
+      "label": "Face blowing a kiss",
+      "category": "Réactions",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Face%20blowing%20a%20kiss/Color/face_blowing_a_kiss_color.svg",
+      "sha256": "6374b122b14770e737284120fa9499a18ef7a3327f443605817237b67cbe4cda"
+    },
+    {
+      "id": "face_screaming_in_fear",
+      "label": "Face screaming in fear",
+      "category": "Réactions",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Face%20screaming%20in%20fear/Color/face_screaming_in_fear_color.svg",
+      "sha256": "b22010597105e28614530b9d9f8dab58988782fc51dc88226b14dc4e11ec673a"
+    },
+    {
+      "id": "face_with_rolling_eyes",
+      "label": "Face with rolling eyes",
+      "category": "Réactions",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Face%20with%20rolling%20eyes/Color/face_with_rolling_eyes_color.svg",
+      "sha256": "130e6afc0f415fb6908c837474f107befb822c2192fdb8a3e9b781ef6ae26113"
+    },
+    {
+      "id": "face_with_tears_of_joy",
+      "label": "Face with tears of joy",
+      "category": "Réactions",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Face%20with%20tears%20of%20joy/Color/face_with_tears_of_joy_color.svg",
+      "sha256": "60dffa9b0266233bef8340a2345bfd250407baffa946a1c7f3c66d4773fbf7fc"
+    },
+    {
+      "id": "grinning_face",
+      "label": "Grinning face",
+      "category": "Réactions",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Grinning%20face/Color/grinning_face_color.svg",
+      "sha256": "606f2010e08356b174362d6fa950580a858f0d2952ddad4c7fb7d9e519d341da"
+    },
+    {
+      "id": "loudly_crying_face",
+      "label": "Loudly crying face",
+      "category": "Réactions",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Loudly%20crying%20face/Color/loudly_crying_face_color.svg",
+      "sha256": "3452d79a7efeaaeb714e6c05e6ede0f0dfbabb0895663916bd5cd9c3524fbec3"
+    },
+    {
+      "id": "money-mouth_face",
+      "label": "Money-mouth face",
+      "category": "Réactions",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Money-mouth%20face/Color/money-mouth_face_color.svg",
+      "sha256": "2b061640a4615df8ce83ea67ba9c35ea0f45d73c6503496b8537fa47d08118af"
+    },
+    {
+      "id": "nerd_face",
+      "label": "Nerd face",
+      "category": "Réactions",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Nerd%20face/Color/nerd_face_color.svg",
+      "sha256": "8b1baba36cb2699d28c04ec8e50e413948d084166b3a61278732ce696fc40c48"
+    },
+    {
+      "id": "relieved_face",
+      "label": "Relieved face",
+      "category": "Réactions",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Relieved%20face/Color/relieved_face_color.svg",
+      "sha256": "629b510c9e802c61cb6140d37b808d33c1e3870a6a7f01991845d46868fb1295"
+    },
+    {
+      "id": "rolling_on_the_floor_laughing",
+      "label": "Rolling on the floor laughing",
+      "category": "Réactions",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Rolling%20on%20the%20floor%20laughing/Color/rolling_on_the_floor_laughing_color.svg",
+      "sha256": "39db1f9ade982581090e91e7aa452ed612697075e3c2ec0aa7ffb44abcc7ea43"
+    },
+    {
+      "id": "sleeping_face",
+      "label": "Sleeping face",
+      "category": "Réactions",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Sleeping%20face/Color/sleeping_face_color.svg",
+      "sha256": "8dbe750daef84995829269ea6f2d14197c4ec73632eb51cd5ad3ad269706d58f"
+    },
+    {
+      "id": "smiling_face_with_halo",
+      "label": "Smiling face with halo",
+      "category": "Réactions",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Smiling%20face%20with%20halo/Color/smiling_face_with_halo_color.svg",
+      "sha256": "ab5b95dd92d3f838abb32329875f304e981cc60b3b568d9800822c787226ee1b"
+    },
+    {
+      "id": "smiling_face_with_heart-eyes",
+      "label": "Smiling face with heart-eyes",
+      "category": "Réactions",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Smiling%20face%20with%20heart-eyes/Color/smiling_face_with_heart-eyes_color.svg",
+      "sha256": "ad44947633104f3701131b5af6aaaf61b42c1374e6ffbeaa982f11215e34f7c4"
+    },
+    {
+      "id": "smiling_face_with_sunglasses",
+      "label": "Smiling face with sunglasses",
+      "category": "Réactions",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Smiling%20face%20with%20sunglasses/Color/smiling_face_with_sunglasses_color.svg",
+      "sha256": "3ee71036cda6cadc88913c74709e3f309f51d5cef754cb1017d2cd708bbbe85e"
+    },
+    {
+      "id": "star-struck",
+      "label": "Star-struck",
+      "category": "Réactions",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Star-struck/Color/star-struck_color.svg",
+      "sha256": "d8651aeda3ba09c2c14f418fa73743379d7c15bc38ec9907726cad87d386f03e"
+    },
+    {
+      "id": "thinking_face",
+      "label": "Thinking face",
+      "category": "Réactions",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Thinking%20face/Color/thinking_face_color.svg",
+      "sha256": "756bc7657cecf1fdaeb40405ba47ced5ed0afbb442a0bbfe36180349c84c574d"
+    },
+    {
+      "id": "winking_face",
+      "label": "Winking face",
+      "category": "Réactions",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Winking%20face/Color/winking_face_color.svg",
+      "sha256": "9831a546219d27420691aaf85a9efaab2b7f640fe30dbd53d79a9ab6f84a78b3"
+    },
+    {
+      "id": "zipper-mouth_face",
+      "label": "Zipper-mouth face",
+      "category": "Réactions",
+      "source": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Zipper-mouth%20face/Color/zipper-mouth_face_color.svg",
+      "sha256": "a26788c14463c30b1ed3ed12d4137523b0038bb22462e6e36b684a164b90e8ec"
+    }
+  ],
+  "missing": [
+    "Party face",
+    "Disco ball",
+    "Multiple musical notes"
+  ]
+}

@@ -57,13 +57,13 @@ npm run setup:clients
 node scripts/setup-mailpit.mjs
 ```
 
-Node.js 24 LTS est recommandé. Le lanceur choisit la copie portable déjà installée sur ce poste si le Node global n'est pas LTS. Après modification, exécuter `npm run build` dans `authserver`, `api` et `web`, puis revenir à la racine :
+Node.js 24 LTS est recommandé. Le lanceur choisit la copie portable déjà installée sur ce poste si le Node global n'est pas LTS. Après une modification du backend, exécuter `npm run build` dans `authserver` et `api`, puis revenir à la racine. Le web est recompilé automatiquement à chaque lancement :
 
 ```powershell
 npm run dev
 ```
 
-Le lanceur exécute les builds existants et démarre cinq services lorsque le média est activé :
+Le lanceur vérifie les ports et les fichiers requis, compile le web dans `web/.next`, puis démarre cinq services lorsque le média est activé. Si la compilation échoue, aucun service n’est démarré. Une modification du web est prise en compte en arrêtant le lanceur avec `Ctrl+C`, puis en le relançant.
 
 - [Espace client](http://localhost:3000).
 - [AuthServer](http://localhost:4000), Swagger `/docs`.

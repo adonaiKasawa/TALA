@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-18T15:58:17.278Z",
+  "device": "Medium_Phone_API_35, emulator-5554",
+  "build": "APK existante du 17 novembre + nouveau JS Metro ; nouvelle APK bloquée par proxy",
+  "screens": [
+    {
+      "dp": 411,
+      "width": 1080,
+      "height": 2400,
+      "capture": "preferences-411dp.png"
+    },
+    {
+      "dp": 360,
+      "width": 945,
+      "height": 2100,
+      "capture": "preferences-360dp.png"
+    },
+    {
+      "dp": 320,
+      "width": 840,
+      "height": 1867,
+      "capture": "preferences-320dp.png"
+    }
+  ],
+  "passed": true
+}

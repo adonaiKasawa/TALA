@@ -1,0 +1,2574 @@
+{
+  "instructions": "PNG ADB natifs sans masque, annotation, recadrage, redimensionnement ou recompression ; égalité octet par octet avec les originaux locaux vérifiée.",
+  "verifiedAt": "2026-11-12T13:37:22.352Z",
+  "files": [
+    {
+      "file": "screenshots/CAPCUT-0040-AFTER.png",
+      "sha256": "59707d033d9bbaa87d2582eeecb1152d360a10e4a214fa1384e638d025799750",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0040-BEFORE.png",
+      "sha256": "080b0fe38e3ca41b12a0e75269448183016eb3335af43be404a1693e4af2cd85",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0041-AFTER.png",
+      "sha256": "e56ad302724cacded3f6aa17234d300a5b5a99eafdc5f5f838591b5a32584c61",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0041-BEFORE.png",
+      "sha256": "eebd04112c4e67817d04405df1cd00ba7f06f6ff679eaa2e4a72deaaab8e1532",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0042-AFTER.png",
+      "sha256": "f5901a50c8b56c0d50a1dc56fe2a311c507fa79f193d85bacc2c60d1dc47f0c9",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0042-BEFORE.png",
+      "sha256": "fbd3ae08eaa10d8ee8a431c3442817ddaabd0507ddc42808422d0547f24a23b6",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0043-AFTER.png",
+      "sha256": "ac378cdc288446d00123af293d3978de2ba7a4c3b6b3777b3b8aa42e69862c3a",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0043-BEFORE.png",
+      "sha256": "bee6126cbdecce65d4b8a1e4450f12dc7f71a704f35ad7d39e74a0f58ee08099",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0044-AFTER.png",
+      "sha256": "2c6bc4888d337ed44e59f156e882b0257fe812136a2ec9a8dd9b19b59c068fe3",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0044-BEFORE.png",
+      "sha256": "d8e09963aae94f3f7457c9508cdad9eb7b3b663fa98120ff434aa68eb8906998",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0045-AFTER.png",
+      "sha256": "58d11de4ad9f2b8e167eb66c809108c3fbe26bc2496526ab1059fa5f46e3d364",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0045-BEFORE.png",
+      "sha256": "f1d2781e46450d8d173c505ba06c3f35a0b5cd0be048f466468d03b8a84ae82b",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0046-AFTER.png",
+      "sha256": "5cf21fd752c45ac6ee0f59c9ccb05ba6cc72dbaf8c040fd7f5ca7f6897eb9086",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0046-BEFORE.png",
+      "sha256": "d9f63a6726fc06c840639eb19bf00aefdbf9b32bb5ff8bc6b5cd93eae581f6d9",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0047-AFTER.png",
+      "sha256": "589635da626678ca6968170fbd9b10640d186bc317974edc30d1cbb28108e47a",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0047-BEFORE.png",
+      "sha256": "feb6b663ca51886e9bc2ab238781bf0f73aa6242f433e52c213b7fb7612d22c8",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0048-AFTER.png",
+      "sha256": "4c50efd70042b30e81a0f82ad48b9fb76783a364a165c6a71669a42404bfcd13",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0048-BEFORE.png",
+      "sha256": "3b1231fb19796a2ebcefe668037c0e1f050e6a30db9625b5607f62f1202a17cd",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0049-AFTER.png",
+      "sha256": "8b2c048ec7e887da5099ac8ea6d7a909909cb5540d84a215f94861e99f91cfdc",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0049-BEFORE.png",
+      "sha256": "35c8d5562b2c88a28b05be6fd84f608c818c1ed8757bf7a952fb0d39a547980d",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0050-AFTER.png",
+      "sha256": "d13f3ec552d5015e3b82d610c88f66e3f553c9a1596cb79e8f0cfcfd94c12bcb",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0050-BEFORE.png",
+      "sha256": "feed879cbb9c2560fa1166a6396eba023f44862b94372f5f9a1ccca916fe8d49",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0051-AFTER.png",
+      "sha256": "6d12607bcc916a7738cec14dc0d181bd68d38928c4c6fb0a456ceed2eaab52a0",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0051-BEFORE.png",
+      "sha256": "facf9a70d01eeb898b5d87827b04a177065150ab4cec5ad2ab2a7f203cf6c1e0",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0052-AFTER.png",
+      "sha256": "7f511fb6d71b55a3592ee699bdf7a8eadbc844b6d7cc7af09aebb75c186c603e",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0052-BEFORE.png",
+      "sha256": "5e66a7373af16707a47f5db616a5a4a27fc69b2f6457b0659aa502b4b836f434",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0053-AFTER.png",
+      "sha256": "edf6ae613239302a9e9017d3157520c6b95576e8cc909dd72e59ce6659392f00",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0053-BEFORE.png",
+      "sha256": "814f4d1961881124e9df5d46199099488010f5ea471fac9a1a5d22b5bffbcab7",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0054-AFTER.png",
+      "sha256": "df1654abeaf379b1bf3a66ec0e5598670704bd39233e83471ea0b93dd4b86c32",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0054-BEFORE.png",
+      "sha256": "2b7506e509db6ad03808a018d8c75205b9257e53d05d8dd081a177fad78fca5b",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0055-AFTER.png",
+      "sha256": "8b5d9f7d514494bf8e3fdf8c60126ddc1d74410260f7dc862b2f0fa923e0ccad",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0055-BEFORE.png",
+      "sha256": "6a4162e9bbe53803057cec085103e1c16270b701946b22ed14c07c17058b9fc7",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0056-AFTER.png",
+      "sha256": "0135d91e026832d9c147060e6d7dad0cf65541fd69c3d6920c78e65c89bb0099",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0056-BEFORE.png",
+      "sha256": "8a57a47e8d0600e3e7e47b5d71986baf5734b152a44f545bdd5be7a6ed12137b",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0057-AFTER.png",
+      "sha256": "c1eaa9e136f94e8203a6eda7baa4e42e3a735f5d37a35b87fcc767736fa51aa7",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0057-BEFORE.png",
+      "sha256": "6edf1bd739940f11654fb96ae47d1a302c96d53ae9c6da9e9de8ca5e89a0ac67",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0058-AFTER.png",
+      "sha256": "f210552c6944db6ce3d3a427a80544f4055c4984186bf0becd4a8053fbf5943f",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0058-BEFORE.png",
+      "sha256": "b3b3fdcfc800982ca314f467aa15fdbd002daa9e6f1bc31f5454bf8a5757a06a",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0059-AFTER.png",
+      "sha256": "ccac50331de49217f2f7b8b14b5342d457b6b35b3e3c9ba406d0b1156f7d4495",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0059-BEFORE.png",
+      "sha256": "e012d88f4eaae6ce90bfd8f0226c7bedb8faa972b70358bdeaee843742995802",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0060-AFTER.png",
+      "sha256": "fab4635df05358f3cbfd121633e94cce8c2ef05de0cd7111d0d2bbb97e992f98",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0060-BEFORE.png",
+      "sha256": "126106ec1d94e03c0fd869bdbaa4b60abe08af4d153e8574f1bc13ea0f5fb7a3",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0061-AFTER.png",
+      "sha256": "bb7d75a9b52d8202428610dc80413bebd6e5faf54a86a332fe4eafb18e8ac372",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0061-BEFORE.png",
+      "sha256": "aae858c14886945094585836caac8abf06720d019058180c744c94cdd5a65ef0",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0062-AFTER.png",
+      "sha256": "5934dac68704cd318cc90cd7e6694746a5814a5cb5469fad119873f91f251827",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0062-BEFORE.png",
+      "sha256": "0f7e258695588ce4bd57f0997285de0b742408ecdbfbacc4a8792fa409c09204",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0063-AFTER.png",
+      "sha256": "b4a3519c82190d4b7c10967ee4bf339694692adb13b99f0de991dee3f6d6da50",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0063-BEFORE.png",
+      "sha256": "d8487be118aea07e117a263ffc4c5e306bf3ddfafd056c6755b8b66de7b52223",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0064-AFTER.png",
+      "sha256": "3dd71616bea145e2a7ca8b4e62d99736eea83ae79ede058c0d8cf8494591bb8b",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0064-BEFORE.png",
+      "sha256": "12ba35dc217a4a324d2bcce48e647976bfecf748d8ad123c129fd910b6055f50",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0065-AFTER.png",
+      "sha256": "2559f096b9cba8bab36f4a8dd80998d251c4830fdee299e8a1915bb84cfc8246",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0065-BEFORE.png",
+      "sha256": "492d775cf7ce79b8d53751caf883c86217558bcadbc7f7e4a73c00a4ce6b68b4",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0066-AFTER.png",
+      "sha256": "7aeba2e075127cb6cc3ec37c1707014b14e9a40b105b2eafbd071e4b25e6c2eb",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0066-BEFORE.png",
+      "sha256": "933a005963d0e85b0a6034568d2dbcf41051d11e647bb00c9ff3c38585fb3149",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0067-AFTER.png",
+      "sha256": "3fe13c496e46c36cd5b3c6b08788eba698c0c1e33dd699cf8c004b9f0515a3fd",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0067-BEFORE.png",
+      "sha256": "68fa4ab08ed4c01287e940841dc041dd1a5b859059863150dfebdb44a1d69a84",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0068-AFTER.png",
+      "sha256": "30151ce6c86d00e934d5aa33ba2956a8f8a44ebc5c124dcc5dfa6398c6db5bc5",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0068-BEFORE.png",
+      "sha256": "f350092ab1e84a710a2804ea6c03fd45bb02a5506bdbf72bfff48835c90802cd",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0069-AFTER.png",
+      "sha256": "89e103a1dbbd964b608b639ae633ad7390421a0783679ec126499fc1eed87b91",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0069-BEFORE.png",
+      "sha256": "305f7c83b281a92726a97a81be49caeb2b50092836561950b246ef418dfd24f9",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0070-AFTER.png",
+      "sha256": "acbad1ba44b72f79dafd3f7f7b4bfbeb7cbb172ba1f70e85070b61bb2dff9b82",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0070-BEFORE.png",
+      "sha256": "1928a1e3e5f3d34c789886c7814802f8e83e1657aae9bed2486a2bf8f4187aa0",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0071-AFTER.png",
+      "sha256": "d1f6f26b007dcf23b0710088d83266d71c18cf3304ffda1a2037a7b58a1c22a1",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0071-BEFORE.png",
+      "sha256": "9581806c47843bdfa137f796479aac031aade13a010c031a2bb26ca823cd4954",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0072-AFTER.png",
+      "sha256": "63ff7c772b4fbc24aff3e69eaa735c511de31873d1b55ccf3992db5b849377a2",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0072-BEFORE.png",
+      "sha256": "5dc0bde1fa928c517910e271884bf275d2d931e8e3d214309659a78053e3bd63",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0073-AFTER.png",
+      "sha256": "c59c471ccb0dd2d9e0b10f6f42e02b807141964f58775ad3f6096edc9d4fb030",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0073-BEFORE.png",
+      "sha256": "179a4e870c8f04066e551d49c072e78f68378bbca3a519330748f4865798c58f",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0074-AFTER.png",
+      "sha256": "9ccffa2e01366de3c00a624bd2508991ba9f09335e6594ab47d2bf1083b07c41",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0074-BEFORE.png",
+      "sha256": "5376f5ada116a1c89b2e91a6347e7732c29bcd0a0dcc2b98ce2c0f2ea6059fc4",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0075-AFTER.png",
+      "sha256": "7162e4f28ad1ac8d9bf4f37f177f8d4a917ca3fb1ca84c62920b50f20629f52c",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0075-BEFORE.png",
+      "sha256": "25af3c0f68708ac09e634b409e47fac75131cf971d6c11293c2afd341b13c918",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0076-AFTER.png",
+      "sha256": "d02046e38b058198b4920d52bb6f4704055daa24d652aaf1e107ab3168a4cdf6",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0076-BEFORE.png",
+      "sha256": "ea9a36e09f6139fdbadba7714ada7d483facef75f192fa6b1791effc201281a8",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0077-AFTER.png",
+      "sha256": "8016ae811cad8ccfebf91d3950ab347e4d135173eb7b611fa7c6d5c5cbf058a9",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0077-BEFORE.png",
+      "sha256": "652897dfa4725b1ff555a6bbef15a1d47dc055d4588cdfbd153b88c0b5ef9790",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0078-AFTER.png",
+      "sha256": "d9e58d69b7134765a45cc3a662f145c6a5c1218572c238f8882a701878cf863f",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0078-BEFORE.png",
+      "sha256": "936a5357d584729c32d502f62a94a39619679e6c3ef609334f90eb883889b473",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0079-AFTER.png",
+      "sha256": "dfbfd0d83825ce959d1172de84c2e412e1e3dea8c7c1d8a6006560f50c5e14d4",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0079-BEFORE.png",
+      "sha256": "67f03dc77316db308e39c94b1f48249323acb0fcc1c7277fdb3fd419697b86b9",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0080-AFTER.png",
+      "sha256": "b4f4e160ea029d0c31be5e315a9244f6261a71c8c3ffa055877e9b6f3f1ad1f9",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0080-BEFORE.png",
+      "sha256": "dfbfd0d83825ce959d1172de84c2e412e1e3dea8c7c1d8a6006560f50c5e14d4",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0081-AFTER.png",
+      "sha256": "03c0c3948878c6057230c3c93f3f8243be62acc55c2b9cb9ef5bbd4a1888617c",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0081-BEFORE.png",
+      "sha256": "773e805e3ed7fda2e68ffbc002e2bf7f3db5484cf5bfe5d54d01be85bd6e568b",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0082-AFTER.png",
+      "sha256": "6d05dddd39ff996bfa019b9f6ac3636a52bdcec4092da11912a47deea2793c2a",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0082-BEFORE.png",
+      "sha256": "258dfeb63551ad34d821998efae56af7caf093d0941ffafcd81159b019b45620",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0083-AFTER.png",
+      "sha256": "25a5471948d9cb91d01dc8e006239b103a558116d8e0d74f4cdffd12a8007ad5",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0083-BEFORE.png",
+      "sha256": "c4fcab381b43acb4b9e52bada370ee856fccc7201d43cb20857a6ecaee78891a",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0084-AFTER.png",
+      "sha256": "ba3fe045a15cfa96378f6184fb15c6a2a59906c4317e00b01bc95ed36a7a0d57",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0084-BEFORE.png",
+      "sha256": "e986031e06c3fe19ee30abd77a5a1dd46d335facceed61fb5feb5bb00fec37cb",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0085-AFTER.png",
+      "sha256": "118443ee02d023ffca57d3a629e405bd1da93742b8f7dd8c6642e32f36f3cc13",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0085-BEFORE.png",
+      "sha256": "84b765df59c8b346a4a96f726b4a5b0ba785c8b991c93a18656aea1fdb6d8854",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0086-AFTER.png",
+      "sha256": "80c94acefe9347cbbd3bf9ae23a310eb28691cad73ea0e74024080851d3a7730",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0086-BEFORE.png",
+      "sha256": "5da6d172cd7979b07a86f2d9ee493319d79ce17e046432201d1721902bb6e8d8",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0087-AFTER.png",
+      "sha256": "9fe2e7adee6721ce6578ca5775c98f40f2fcdd053c9fd5f230e8d1b9bff554d9",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0087-BEFORE.png",
+      "sha256": "80c94acefe9347cbbd3bf9ae23a310eb28691cad73ea0e74024080851d3a7730",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0088-AFTER.png",
+      "sha256": "65009c657d6135f40336977a19b050cc0ef118e5a7d1d2b3cca2e651065af29e",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0088-BEFORE.png",
+      "sha256": "9fe2e7adee6721ce6578ca5775c98f40f2fcdd053c9fd5f230e8d1b9bff554d9",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0089-AFTER.png",
+      "sha256": "93afd786d3ca82c8f3db4ca395071a5f123c904f5de548b8e6784e9729126aa2",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0089-BEFORE.png",
+      "sha256": "a977d40e9760fd81bceb91568903ea391a0613a9ee668711e979df936dc85dc5",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0090-AFTER.png",
+      "sha256": "23ca87b071780a75f123bb86ba262677ccaae996497ccd0b0d05b0155dff5f4f",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0090-BEFORE.png",
+      "sha256": "dfd21b3fbaa8e878edd9b1a49896446c7fa1c77c946aaee1a82c76f758168fb3",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0091-AFTER.png",
+      "sha256": "a349b3ed085d3268050fd9899cf8a6fdbcf70a54e5f6ca72cfa3f20837cd3d6b",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0091-BEFORE.png",
+      "sha256": "395ef18c8f52b8d5c1a42785bdb5908c05647eb4f141f99b0ce064284d04147e",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0092-AFTER.png",
+      "sha256": "12c1af94c67353a411d3bf15c41a1edc2959da9e4e77579ad9d7b19c35aa2044",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0092-BEFORE.png",
+      "sha256": "6229fa486c5a148ef5ba63cd2ba4868a3fad13eac8129cca644d53364ec85b4c",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0093-AFTER.png",
+      "sha256": "3b79c1d6931ab7236fa437f76eab605b95f29d0ff689f1f05fa0e80598ff6a02",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0093-BEFORE.png",
+      "sha256": "966ad51dc4ea0ee7dc31c15b8e92c1b26290e1aa6f968ca5a2ca6f2c8430fee7",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0094-AFTER.png",
+      "sha256": "a4af331122d22273ec151b47bd67f39aae80be9ba1f8dced959d7ad7e619927d",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0094-BEFORE.png",
+      "sha256": "a469a9582f307a351a06146defe7821406c19630a24504aba14fd62ea570025a",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0095-AFTER.png",
+      "sha256": "fcb32fca3e5912e4b9f42ab9af086a4011190f70a81c0c62e0c1339825688f74",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0095-BEFORE.png",
+      "sha256": "eed15b2a9d451f2943a1a919bf24daf7a17bebefbce50b2913d9620f4aff9075",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0096-AFTER.png",
+      "sha256": "8279f2ec7bc8c7efa32fe53d0168ab8a66136e78ba246e0a2da50637c6cfb398",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0096-BEFORE.png",
+      "sha256": "46d79201cc5bb4525268c4de5c600358c50e2dffd87ba0b686bec9c240951693",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0097-AFTER.png",
+      "sha256": "879b7a23389a76f919abb169fb75d0fd842c6eb3554d6daf414bd6b3ffc2fbc8",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0097-BEFORE.png",
+      "sha256": "8144ac446e7dbbf30cad47bb0e21d8baa6230b325fd8101f59f8de0694959432",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0098-AFTER.png",
+      "sha256": "c9d1f03ee3b197b9ed7d2f227dd4740f92b685a458280bb091d9d5a6abc62661",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0098-BEFORE.png",
+      "sha256": "0cef39cd573ffab407d815944963ac3b7760d10fd68b9416bfde5157c31daa7a",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0099-AFTER.png",
+      "sha256": "b4c1602f0622798f9762e629a4cdc8d72297f422342ede2b706e11f1258daec2",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0099-BEFORE.png",
+      "sha256": "76ffb2c49ee93fc22e5b5dcc8344ae1c2569f514347d89ba3a1b91f5c743f4e0",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0100-AFTER.png",
+      "sha256": "9b6fca2261bb905087c59cbcd6831a3a0fba4dd0f2c9a95d3bcfd96e8c7d72e2",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0100-BEFORE.png",
+      "sha256": "b7844bb25aa8df8011d01a3d6441b029ae72f5654695752c81c21a069416ef8a",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0101-AFTER.png",
+      "sha256": "1907529089d85bdf9088002749c82bce0a79500735d787d515c2fe8b5bc522f5",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0101-BEFORE.png",
+      "sha256": "47801817f166fc87b9b4e379edcdde3757898d0dc1b424ed653e388a393a0a9e",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0102-AFTER.png",
+      "sha256": "94b2d8bf673f2bea079e445564d7d87a773ce9a774af19a6d89234efb99ffa9e",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0102-BEFORE.png",
+      "sha256": "52fa98a4150b29d00d18788ac082401cf17d75f9b1def11dff7242011d94e305",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0103-AFTER.png",
+      "sha256": "db3cf46339b33ade67164d40e579faea5196fc4ac840497ce71d69b9f7b111c3",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0103-BEFORE.png",
+      "sha256": "03603fb72a3893115e105a000ba57615e49318a81c497dfbf77ebef4eff51e1f",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0104-AFTER.png",
+      "sha256": "ead6601bafa64e31eefa2829a7f5eb7929f2c4ad07f22908327e93a4a225092b",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0104-BEFORE.png",
+      "sha256": "5be6e8be161bb895b82d2cf3be5d1f06460c5049ebae48a0766a2f81ac86a17f",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0105-AFTER.png",
+      "sha256": "74e8a635a0bc0b970065857121c70e30d2d50a3980e0caa849d0a5b0ce1e5e72",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0105-BEFORE.png",
+      "sha256": "335115ab9e565117ca0bc530ff15e28b4216f43642c0f907d578a5da5c7be1e2",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0106-AFTER.png",
+      "sha256": "620074669281688dcca2d14e98a3508f0245c56162af8cbb8c28ffc70600cf71",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0106-BEFORE.png",
+      "sha256": "1783d0e085d2c9b9c85eb3223aa6e333447bc852329f074699557c47758d6855",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0107-AFTER.png",
+      "sha256": "5963c77731dcb1609f678db062f890f7659ddc5cc0a4711674956461015dbeb6",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0107-BEFORE.png",
+      "sha256": "b4046236ef5980c5ff914a90264bbe2db7dc838bb8c24033e8bfdff97fb4da82",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0108-AFTER.png",
+      "sha256": "4c36ea315b886e574b15ddb3c8c279d903d148406c2905247c55e6f275218dae",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0108-BEFORE.png",
+      "sha256": "bb1c06cbe65883f6df2061c103fdc0c2860584ed6102fab49696f305061cfbcb",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0109-AFTER.png",
+      "sha256": "15ed501678278b0af7064d5ed243c725b09c10d151da70b358b79a79cc2480f9",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0109-BEFORE.png",
+      "sha256": "e04049e7782e48f04ade58599b78db5c265324e60d0121c4b97953463afcf08a",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0110-AFTER.png",
+      "sha256": "c48f493ecda60a1d37a5877741a7d85d8bd8cf80e05850d91847b98469df7ecf",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0110-BEFORE.png",
+      "sha256": "328e8780ee243fcb335ca568367671384eac27eb9da01462280c5e288b0fc105",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0111-AFTER.png",
+      "sha256": "317a8c84ccf501b1fcbb0e8748859ef5b2d71e22d6699d0b4e3d5402a65a6923",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0111-BEFORE.png",
+      "sha256": "9387b91d5a170ccfb770c908acdf884deeda24143d87bf2823397ba8bc17882b",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0112-AFTER.png",
+      "sha256": "64b1e568b1be4c9e6574b1fa50ec1ded6fe2cd0a55b4b161261e0fbf14152b29",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0112-BEFORE.png",
+      "sha256": "a3c582cccff2c03006ac968961faed2e611ca1b820b1b107eb7d3fe117b34990",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0113-AFTER.png",
+      "sha256": "8390ad90d3729309b09d25a1f5b9bfb1ebfe2a9c8b4cad9a31b034c33217b19d",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0113-BEFORE.png",
+      "sha256": "c9bf7f0b98a62def6f5a105ef942a764c317d9ee4c6d77eeeb80206e6c82eafb",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0114-AFTER.png",
+      "sha256": "5fffd39a00d17890f56aba288c67c89ffd24067491c9e3d08ddb038607b4da66",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0114-BEFORE.png",
+      "sha256": "701b79921b5c9f45379752b40018cfd70f35373f998269b568e839114fe6eb59",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0115-AFTER.png",
+      "sha256": "40e3257a5a4ce7959adbaeabc560f8bb9b9806c630bf7058a2c8d32a02c06752",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0115-BEFORE.png",
+      "sha256": "0a4a5e7e682fc57221c54487483068d2bccb9ef7c784be6c80ddf41b60c9017b",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0116-AFTER.png",
+      "sha256": "91bc29d91d3210a1699eaef0a5d8874d2fc6098baf001dfd458ed761167b6e52",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0116-BEFORE.png",
+      "sha256": "39c102c209ea97fb32c59fc5069c47d74fd589e13ef37007f710c19eae2cba10",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0117-AFTER.png",
+      "sha256": "0c408360fb08b2ff5ebfa8cbf0f950146351641bf93c82a8f824cf29afa26cd7",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0117-BEFORE.png",
+      "sha256": "4bdbf0900d4bfcd183f199f809ab9feda9df8d3f9b0f5e1f939242c59e7c2a1e",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0118-AFTER.png",
+      "sha256": "538524fa3686eb4346bf2f6d629f6b65c1747f42cd194c1de0e5bbf8577e01a0",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0118-BEFORE.png",
+      "sha256": "7dbc9160a6b92d1cd4f87e9cb9d839e946e9559e6f0414081819adafb72ffbdc",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0119-AFTER.png",
+      "sha256": "a1be99333d6387902588aaac5f269148f12566463bd01c87e2f4d850efb3d9bb",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0119-BEFORE.png",
+      "sha256": "0488b4e34da7c95914af7b62b4a53f1a26807d5af5acf7bc905a7822e8fa7ee7",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0119-PARAMETER.png",
+      "sha256": "2fdf18bc5956c2e66a5db0b4761887890725ab7b0e354eb3c462b8dd732cd588",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0120-AFTER.png",
+      "sha256": "a9f3dc840eb7421d641d0d8e7267b8789c08f40eb1c4108edbc0a4d08aad57cc",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0120-BEFORE.png",
+      "sha256": "881498e76caaa48227ca90df2dfa4833109102d7dee8416a2fc9cfec7f6def7a",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0121-AFTER.png",
+      "sha256": "b9341773e3c43953a0fa22cd7e95483b0ed637516d52778fa4de144d5a476faf",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0121-BEFORE.png",
+      "sha256": "36bffe07453722a77c4b5e0201e1d77a66c89200d4c30023edafc724a8975efe",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0122-AFTER.png",
+      "sha256": "94848d180cdf6d4c237d0d39bc207a9f29afc2ee851eec091b8bcbbad9175348",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0122-BEFORE.png",
+      "sha256": "e4510d70b6b1a2e6c22a919e88601d5b2df8863434dee8394ad222b6f077bc03",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0123-AFTER.png",
+      "sha256": "1327aa43ea0f3bf71d511b8f7ee783c5412d8791f96c62fb52a6c66adeeba30f",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0123-BEFORE.png",
+      "sha256": "22d52549906859c72f1cf9e226091131262f0630441b9d98352989ce04a37a65",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0124-AFTER.png",
+      "sha256": "a7128f04094c313bc575576882113d85ae8ecbc7d78ce0f2962661f9909a3e1b",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0124-BEFORE.png",
+      "sha256": "f5db5920d170a048c193f9339956c3d391a7fc88d7f11606e2b78622db2ed2c4",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0125-AFTER.png",
+      "sha256": "630991b439548aa73fb0ea4ca8056159f18c5d5125825b57820c625ac0310c9d",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0125-BEFORE.png",
+      "sha256": "c757372544f4571e956023dc85df9218c4266072f39470aa8a751e1e96b24277",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0126-AFTER.png",
+      "sha256": "a185b33cdd8af0b733aa173922266ffe67df1ade07ac24565fb55f3b6d809b9b",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0126-BEFORE.png",
+      "sha256": "3ef373854c85b9fcbcc570a270d8af5c59b564e42fac52cefe74c7d3935ce4d6",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0127-AFTER.png",
+      "sha256": "4fdaba65dab2e293ced66603ecf6bf856f27ad01b3f478401685b620e0c802c1",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0127-BEFORE.png",
+      "sha256": "3e056b4ada613609408c7354d48673c5862f184d73180d954d30d1074b1c3af1",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0128-AFTER.png",
+      "sha256": "638e9a3e415ee3c0c9ee2c711c051f4d280a992017d3da8370e49d9230fce9c7",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0128-BEFORE.png",
+      "sha256": "4fdaba65dab2e293ced66603ecf6bf856f27ad01b3f478401685b620e0c802c1",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0128-PARAMETER.png",
+      "sha256": "86c0931b48381e4c9fc8be2f3fc6bdd86732997894c9840bb164c0d4e30a8ab4",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0129-AFTER.png",
+      "sha256": "f0b9e09b6abfc10d9e42812d0f92cc6532152771e36ba5bb06e39af2d222f557",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/CAPCUT-0129-BEFORE.png",
+      "sha256": "4fdaba65dab2e293ced66603ecf6bf856f27ad01b3f478401685b620e0c802c1",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0130-AFTER.png",
+      "sha256": "79d5979430a3364876e016335107fe00a8bd22c6a459cabb7a03b80a6411468f",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0130-BEFORE.png",
+      "sha256": "18cf970a9d06eab3d2ec0549a1459e9e9d02c98c973786a3ad205bdec8e2e5e2",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0131-AFTER.png",
+      "sha256": "b95319c82176c935e9f14d1c1c3abd9ee55e4b5297f5d44049e937c45455b82e",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0131-BEFORE.png",
+      "sha256": "830b5fa0869e7fba6c0879abafc756e31d135a2ab57260d60d79ea7fa26ddd24",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0132-AFTER.png",
+      "sha256": "9ef7c99ea6a5f3f447785d7818dfe9dd68a77659b59eb349129ff01c17252dc8",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0132-BEFORE.png",
+      "sha256": "c85722194f5ed47cd32271e240f9ae4a898c40a2e287f0c393e5715adcb8b038",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0133-AFTER.png",
+      "sha256": "d068c657de3f6cd35994c6bb07f86d09bf24da32a94de749d24adcabd381abab",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0133-BEFORE.png",
+      "sha256": "d3c58e228d5ac4c91ae4a1367439a7a1a11e1779154716867c1f7b71ef585f46",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0134-AFTER.png",
+      "sha256": "602b5b072575e9d8165ba11dfc7c926f1d8df1d32c78beedcc19a16ccebaae29",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0134-BEFORE.png",
+      "sha256": "42e42e77918e8d723c1b5322dca65ba5fadfeb5041cd9a5cbfc94ab2b118ba71",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0135-AFTER.png",
+      "sha256": "1b70bd9c90718925e1e9657531e5430a0e2d771c3003119e9084bfd8243aad76",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0135-BEFORE.png",
+      "sha256": "adadb639b3f188dae849fd7ddf73a0439bf43b64b4bd545da037b0ffe3f9f5f0",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0136-AFTER.png",
+      "sha256": "624b4fca9ca43b803998041839becec6dde876c6c609e59a4b2816025df7c16d",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0136-BEFORE.png",
+      "sha256": "78dda4cae081692b25b3f891bdd9534568c613321bae1b501a71dadeba41b360",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0137-AFTER.png",
+      "sha256": "f5e8739027d76fae7479ff1aaf81d779727df542e527b27d2a5466fb31391436",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0137-BEFORE.png",
+      "sha256": "c0cac9b476fcb99a8a937a43983ecba977b076a979ab8ae63fa3319ded941234",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0138-AFTER.png",
+      "sha256": "275fe74c1fb5e03f80b6968978b0e1f26e17ef4b5e8714fdbc8289916898df64",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0138-BEFORE.png",
+      "sha256": "144561123b0979a47afa02f9e99d9e445b4261eed73689dc1533ae7b163a66dd",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0139-AFTER.png",
+      "sha256": "9648a036ce723520ada8a47e1c5cc7fc237db82de682bebe7fde06ee8fe18150",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0139-BEFORE.png",
+      "sha256": "e30d016b50d598c6ad148409035d344c2d69475cb7405a9bd5e405d7b32fe505",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0140-AFTER.png",
+      "sha256": "10786d7bba1669e33b2cdf3019190fce9ac4b46092b5e6e38dcca5038588468d",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0140-BEFORE.png",
+      "sha256": "ce23d71cd7e4a7b853172a3150b4ac83989a348464c7f986d60d74c449b494cb",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0141-AFTER.png",
+      "sha256": "470ba0438cfb43b3315711387ab31c151c600e3fd51eee7a342ca13e4948eafc",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0141-BEFORE.png",
+      "sha256": "5839fde4724fe4ff850aa3afcb6f64a2e7b235bd686f4102e282fb2743a1611f",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0142-AFTER.png",
+      "sha256": "6fafa94be55b549cd0642caa4e84dd61e6025a958c8624f7ee96d3893d225e0c",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0142-BEFORE.png",
+      "sha256": "87cad187fe2a0da08b76242dbcbd68f0e9dc1ae49a8c363ac299506e2342d697",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0143-AFTER.png",
+      "sha256": "717f33b44a5ab0d85ef2a1397da4f8100ce1396cb5919172a3f2d690d4deaab1",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0143-BEFORE.png",
+      "sha256": "56633f9e045bcb04312e5000f89ae3c5efdec4b99e6ccd04ab0a49b9a462c104",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0144-AFTER.png",
+      "sha256": "4a56a4e6b626ddc858e049cc25899aa09ad254477cf18d9a61468b8290ac1c14",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0144-BEFORE.png",
+      "sha256": "f9112110f399777e9f6fffca3277dbf2f558b0fb00e66e5742a5fac6af3945c2",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0145-AFTER.png",
+      "sha256": "3b9731a29285c174b4dd74a2d676de96cbcd92c5fa1cd8ef4585fae4be4337af",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0145-BEFORE.png",
+      "sha256": "9b1e1f83d6f6ce24da94e751a787c172468db235da32cc850d54e5d8e9a77907",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0145-PARAMETER.png",
+      "sha256": "69d5ee6f5d2d29b5212f39f83ca8935ad1dde04e86cbd5c8c823fb40d30eee49",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0146-AFTER.png",
+      "sha256": "0118acc4bbd8d02ab95f7b52c3a7de08e22680e34b2c18076f94196df49bc616",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0146-BEFORE.png",
+      "sha256": "5142af71ebadf553c8276ebd4aa5d518a2d354ac22a3927f18e1e9ef84410c53",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0146-PARAMETER.png",
+      "sha256": "ca70fa349ab15ec3bc25fe2de65368ae36d6990863a639ce47cf7926a5c4cd60",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0147-AFTER.png",
+      "sha256": "60da09c93465f288ae94d6b0723ae05a9b96d257aec27e2249c458a356cfbe50",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0147-BEFORE.png",
+      "sha256": "4439dfee3743b5196c4ff4aeb81210b9cae4d558f213b99f288b49a7636bc603",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0148-AFTER.png",
+      "sha256": "8e3cea9b6af9758dd082716669f2de61dcf1b0eb565f39481426e8ec17db3426",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0148-BEFORE.png",
+      "sha256": "4167c95f3340754b72141e87e615e6ae5be4da81a3c19bea51efc917a7907544",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0149-AFTER.png",
+      "sha256": "a4cf28a2d6a2a054f880052fe600279fa73953f7ae8faf89a927bbd8057b5e3f",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0149-BEFORE.png",
+      "sha256": "9561be4afc196ffda3b39d9d72bfe3f9d55baff96db53a8155b50ec74787d142",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0150-AFTER.png",
+      "sha256": "3c7d08a991bbe6b2630189050f97e4af4b44f3ca4f9e0cd959f9ca06bac4f930",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0150-BEFORE.png",
+      "sha256": "e3b6d1d686be731382f226ef4e53465dd253c0b58824aff4914cc6fd58db0593",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0151-AFTER.png",
+      "sha256": "c6c9551bae3c929061735f82d8edd7e696828760900d715af86126caebb51c38",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0151-BEFORE.png",
+      "sha256": "2200b33c24ac85937189e9781a9909d6a02dd6c762d5258ee485304667b509aa",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0152-AFTER.png",
+      "sha256": "39bd7cf00f8374d37e1d1b597f7fc52d6f520be051ea32e3af2eb060368bf534",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0152-BEFORE.png",
+      "sha256": "a7d4bb363206f0af0357064962547e0ac974651811da84521a0d18b258cd1ae3",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0153-AFTER.png",
+      "sha256": "8d2fddd252680a3ff25dd7d2fa8e738c8e7eb0a7039d8e1e33307f8ba81468f3",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0153-BEFORE.png",
+      "sha256": "0f722d2b77b1e6f55f3c1690c73416fa08c3e8a33b78504e62abb47d19192929",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0154-AFTER.png",
+      "sha256": "018e21dbd885a0c976cd7326e2a21b04a7878e0493160c4c838cc2054c2b9c22",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0154-BEFORE.png",
+      "sha256": "890c663b5a039adc5df6fd7f2d0952a4deb9e7d4e77ee87eb7ca84ed8ef05e75",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0155-AFTER.png",
+      "sha256": "ed21961fbf016000d1648a2a3c8420b4ca8bd78af3bf185ab92e95d41198d958",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0155-BEFORE.png",
+      "sha256": "3ab9bf1b3049ed0022f45aabd67cd8851ca3aba1e1ffb8298e243306ef40cee1",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0156-AFTER.png",
+      "sha256": "88e6a5086147ff8853646a6a271cc354fb621dcbfdc373958bbed8d27727d611",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0156-BEFORE.png",
+      "sha256": "11e36b082963a83b077249bd635abe2aeafdb5862214e1a8a4756bfba8f9b765",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0157-AFTER.png",
+      "sha256": "d31c9ace0df7bc8100b01d4e85ea7a4b8a22f4d4d778675bce46fd3d290f1244",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0157-BEFORE.png",
+      "sha256": "8a48cb4e0778e1c8226d4d2e6e626838e5978181e7124995e9d1b2c9b4d5fbd3",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0158-AFTER.png",
+      "sha256": "d98a1094214203bad74077865230e04cff6e2a3d8e6c57e18e2bcaf543d859ae",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0158-BEFORE.png",
+      "sha256": "e873027e24dd71ee1249e6b77b5e4131dd0acf84add3bf35da5fa530ee2bc4a9",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0159-AFTER.png",
+      "sha256": "f1cee41867ad452c1957448410f4eabbc9fbfda321bdfa2d0d4f7bc03d006ae4",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0159-BEFORE.png",
+      "sha256": "c94d6c8a9f4f7be1e7010147d53c34bac4d69cba291c4043d8e7d2dee40614ab",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0160-AFTER.png",
+      "sha256": "5fe9500ec7b0432123b062269bd466e4a26df09d3e090c8b8f8a63bb0bf99a69",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0160-BEFORE.png",
+      "sha256": "b59f48ee7c80211cedd466fa4f78b3e0a39d72f1586e15318dbe279a834b7fed",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0161-AFTER.png",
+      "sha256": "fbf0aa571fd49578ffd8dc8ac140f27793890fa00d3fe9aea03810869d0ed4a7",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0161-BEFORE.png",
+      "sha256": "f3da02895a0ec91eba0611f8bfe7a6c15b9ca3e0168186ec15c49e6af966b241",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0162-AFTER.png",
+      "sha256": "926aa18a323590c73967b1c0cc7a4315a0ad649420b9d3899d9c31c7c0eefbc2",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0162-BEFORE.png",
+      "sha256": "96f102541e1463ec711bcabaf5cc8a6d459e90fc51dc92df34c6bf933513d496",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0163-AFTER.png",
+      "sha256": "7d2fa688a39a373af2ada7b59cb0e3d74326388fa4390d319fa8a194a092ec8c",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0163-BEFORE.png",
+      "sha256": "20867de280c487832843957d6e29c52823eaf77205335666f59385a221e730b5",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0164-AFTER.png",
+      "sha256": "0351e8d9ed26ae208f46a840f1337f3c624a483123ae783c10040623b222541f",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0164-BEFORE.png",
+      "sha256": "722752d84e14f81e6a64d35ae9bacb9145c00b1e7254bb6dd078ede971503ab2",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0165-AFTER.png",
+      "sha256": "f7694c98de9cf9e3b392633d098e924aeb4c40c95d32c6475ecb6bdd6e596c5f",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0165-BEFORE.png",
+      "sha256": "05ca7c61bdf629857a2d7b9bf3f9c634e9196971841fc3edf8a3d09ba12ead69",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0166-AFTER.png",
+      "sha256": "3b4622ad7908d12f3a3e3da0f8cc7d7293cf0f65be4642b476f5769bfec1e855",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0166-BEFORE.png",
+      "sha256": "844a3c51b34356f73e6e544dd70d50d98d33a9a09eb429e27f3420495b6c99b7",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0167-AFTER.png",
+      "sha256": "2b94193c1d942bd20feddd5b170260196ff5af4e7185160e882e1fc5cbbf5c3a",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0167-BEFORE.png",
+      "sha256": "1f7b613b8e4a3a2c4ff092c6a267fffd5dec800a866998a67d4296a43d22af59",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0168-AFTER.png",
+      "sha256": "b63919a06c710a7f2b58b070e3829e176b850ea9237ed93f8dbc51006eaa53af",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0168-BEFORE.png",
+      "sha256": "662bbe947b9e0a5a38401c02830c0d8d495e723e9f2925af08375974754051ac",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0169-AFTER.png",
+      "sha256": "632e4a9b6f022facd0d1fe64ac2e5f32dace92ef5b0441355f25e18b119224d0",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0169-BEFORE.png",
+      "sha256": "649a39f757dd73aee4014f3af832670daeacef6c3f558af5b25f3151372e3641",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0170-AFTER.png",
+      "sha256": "4b1931ec3879bc1bf527627e86b1d750f8e17bed31decee44dd330aaa786d85e",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0170-BEFORE.png",
+      "sha256": "f1fad0003f52070c11e5e8193470f9b2f752ef04bbf612bdf72bb2eb21d168b0",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0171-AFTER.png",
+      "sha256": "2f01d0bc073474bdb23f019706406fc0562d3cd5ed5dfdea236a1931723d5805",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0171-BEFORE.png",
+      "sha256": "2775806eab2e7f80c9c17549600cd61cc93737b5d6d4bfa6d110993ac19e7622",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0172-AFTER.png",
+      "sha256": "8fdee62e6f6190e598344d63ec4c632b125f5cdb6480b7017ad1e4068baf2bf3",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0172-BEFORE.png",
+      "sha256": "7e1fcd573778b0c95c6d20ec9b0164e48d6489d7c90a49d8479a178665875cce",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0173-AFTER.png",
+      "sha256": "b64736f4ec5e171744bbafa9dea06e9d9e1c341becff42a7264956f007d31c7b",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0173-BEFORE.png",
+      "sha256": "179300b8f62c263de0ac5e970374e6bf6d1160ca234e1ae746fae39492959f6c",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0174-AFTER.png",
+      "sha256": "58d7e762a4e3990038c7f40a6a59a3067bc72499f7017f4b6a74d127e93fbb6e",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0174-BEFORE.png",
+      "sha256": "3d5615c8801134a0e89a4dc8ee2e048e5ca16a5b794619fab333182ba0477a22",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0175-AFTER.png",
+      "sha256": "c9aa9cad9ca58bc9a38da00aab02af50547dd72b09f26f8983bf52837b8f17d2",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0175-BEFORE.png",
+      "sha256": "e58172f55ae566a2777b7e52ad092c589957c46d41d7e45d91eb16087505055e",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0176-AFTER.png",
+      "sha256": "7b49baef900e3276e795b2b4d46131969d7fb2defd85c2d1c7b794a562b9af9b",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0176-BEFORE.png",
+      "sha256": "d9b687d3e2bd45beeb4f886beb6cdd55edfc07a8bc38eba38f00af5f464b7c81",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0177-AFTER.png",
+      "sha256": "c5de6ab6011d4824d050685d62805c7a1041510c6df423e342f1590e2b9a9666",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0177-BEFORE.png",
+      "sha256": "f11d888eab455fc815a5bb381071ddf92537ee9cb33f69c459ce1f27129247f1",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0178-AFTER.png",
+      "sha256": "321c4df0c7dea347202e2044e37e3cf7e89d133f55d37795037d9b94280c2b50",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0178-BEFORE.png",
+      "sha256": "79a640b1cffce338cc9b9e752b63e3836c821375c6c1e3c0cf4c93d678f46668",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0179-AFTER.png",
+      "sha256": "ad02d9d71e143307405acd779487092b5425f1fbd01df9df1b72d50638a7dae6",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0179-BEFORE.png",
+      "sha256": "78a64948d029a750b897164bd6cb453d44623689cbaad0ad943176af430d1a77",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0180-AFTER.png",
+      "sha256": "8cddb68db60b5b55b96d371151e49ade5899fdfd70872025d79d50fde1ec6c42",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0180-BEFORE.png",
+      "sha256": "557c44b50ae0c40bb8ecdf6523ee6ee59a91a8e08bd0a38db13d5e79f1056c48",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0181-AFTER.png",
+      "sha256": "53b770fe14d0c4c580f11fd3f2eb172f1bf9c7dd42001cdc38739a5063b27fde",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0181-BEFORE.png",
+      "sha256": "48a6940cb46a2560de90f8f668f1a363f91125c8b9f4721e1bb0b9abeaa50b38",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0182-AFTER.png",
+      "sha256": "5c117497472bedbda98394495338480df894d4ceee157221e50bddf5f4b0f819",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0182-BEFORE.png",
+      "sha256": "898b06114180d257723fdf1a5b27768fd0833b55af21a317c9512b5933e858d5",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0183-AFTER.png",
+      "sha256": "0d0ff1d234e862fa5e0e19b34e79f5c00032a489e8e749983dc1ff485d138503",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0183-BEFORE.png",
+      "sha256": "18784999d1c0e03df497c75664e2d21f7af78a38dbf683a2a36f6ef2cb700b40",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0184-AFTER.png",
+      "sha256": "6f5b4a63864d85583bcdfcb6b68b8d0e6782283a103b42e8e259dca57cb80d63",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0184-BEFORE.png",
+      "sha256": "37040839de459ddc72c1d7fcb272ed86353b3ed7618b6236dad2ad91d25f1793",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0185-AFTER.png",
+      "sha256": "53f65445945d7b67cd73747c925282f5111afe223b2281596adfa0160435d1fa",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0185-BEFORE.png",
+      "sha256": "f646612cabb95711b316e981f3462c10194c0c36ef7be828eca48f2c2d9f230d",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0186-AFTER.png",
+      "sha256": "c36553babd52f29f9ae621e1f31b7b53132f1b00001c3cb49839bd991c9ca13e",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0186-BEFORE.png",
+      "sha256": "712155e08e64f77d7665cbbcf7220ff3c4e6b954ce3fea4501154e844fc5e4d7",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0187-AFTER.png",
+      "sha256": "a458a4a813dc1e780a33415261b3983c3e8413d0aed0e09548b480e7b83c1061",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0187-BEFORE.png",
+      "sha256": "c36553babd52f29f9ae621e1f31b7b53132f1b00001c3cb49839bd991c9ca13e",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0188-AFTER.png",
+      "sha256": "ed765eee8e793839d313c01971470846aa0c929f6bc38c1cf954ca83d60e4488",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0188-BEFORE.png",
+      "sha256": "a458a4a813dc1e780a33415261b3983c3e8413d0aed0e09548b480e7b83c1061",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0189-AFTER.png",
+      "sha256": "e34544287b59e296449fa0e351e9727067a4d5e1e70a3c9aa8a659aeae82d1c8",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0189-BEFORE.png",
+      "sha256": "ed765eee8e793839d313c01971470846aa0c929f6bc38c1cf954ca83d60e4488",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0190-AFTER.png",
+      "sha256": "59252b8c57512bc4e9c6c0860e7d127a21c5446b7b3340b4d0bdfa8623516348",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0190-BEFORE.png",
+      "sha256": "e34544287b59e296449fa0e351e9727067a4d5e1e70a3c9aa8a659aeae82d1c8",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0191-AFTER.png",
+      "sha256": "59252b8c57512bc4e9c6c0860e7d127a21c5446b7b3340b4d0bdfa8623516348",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0191-BEFORE.png",
+      "sha256": "59252b8c57512bc4e9c6c0860e7d127a21c5446b7b3340b4d0bdfa8623516348",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0192-AFTER.png",
+      "sha256": "59252b8c57512bc4e9c6c0860e7d127a21c5446b7b3340b4d0bdfa8623516348",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0192-BEFORE.png",
+      "sha256": "59252b8c57512bc4e9c6c0860e7d127a21c5446b7b3340b4d0bdfa8623516348",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0193-AFTER.png",
+      "sha256": "36b925e2e75a7f3849c05dfef3fca01fc0f56062ea89c5b8b156204982162ad8",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0193-BEFORE.png",
+      "sha256": "59252b8c57512bc4e9c6c0860e7d127a21c5446b7b3340b4d0bdfa8623516348",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0193-PARAMETER.png",
+      "sha256": "7c6aae6b821299a653b7f52998bbb833b29b2243091de305c2f034b7b8968771",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0194-AFTER.png",
+      "sha256": "a6faa198ca60df72e81607a46914202cfaf18a9fcf14208500a759a19365c296",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0194-BEFORE.png",
+      "sha256": "36b925e2e75a7f3849c05dfef3fca01fc0f56062ea89c5b8b156204982162ad8",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0195-AFTER.png",
+      "sha256": "ff3a932e94e2250fd7d7252faf5b6d5c8850527f0934074ab1bf61bbb703184f",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0195-BEFORE.png",
+      "sha256": "a6faa198ca60df72e81607a46914202cfaf18a9fcf14208500a759a19365c296",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0196-AFTER.png",
+      "sha256": "5a507cf5fe0766ad575e2f20b4f89b5399651c01aea2d4e5e1fb6df6edfb661e",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0196-BEFORE.png",
+      "sha256": "ff3a932e94e2250fd7d7252faf5b6d5c8850527f0934074ab1bf61bbb703184f",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0197-AFTER.png",
+      "sha256": "ff3a932e94e2250fd7d7252faf5b6d5c8850527f0934074ab1bf61bbb703184f",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    },
+    {
+      "file": "screenshots/TIKTOK-0197-BEFORE.png",
+      "sha256": "5a507cf5fe0766ad575e2f20b4f89b5399651c01aea2d4e5e1fb6df6edfb661e",
+      "width": 1080,
+      "height": 2400,
+      "nativeUnmodified": true,
+      "identicalToRaw": true
+    }
+  ]
+}

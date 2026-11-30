@@ -1,0 +1,33 @@
+{
+  "actionId": "CAPCUT-0118",
+  "file": "screen-recordings/CAPCUT-REAL-TEXT-BATTEMENT-20261112.mp4",
+  "nativeScreenRecording": true,
+  "annotationAdded": false,
+  "touchMarkers": false,
+  "latencyMeasured": false,
+  "ffprobe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1080,
+        "height": 2400,
+        "avg_frame_rate": "8322000/149893",
+        "duration": "24.982167"
+      },
+      {
+        "avg_frame_rate": "0/0",
+        "duration": "24.982167"
+      },
+      {
+        "avg_frame_rate": "0/0",
+        "duration": "24.982167"
+      }
+    ],
+    "format": {
+      "duration": "24.982167",
+      "size": "12885819"
+    }
+  }
+}

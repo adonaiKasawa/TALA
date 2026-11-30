@@ -1,0 +1,16 @@
+{
+  "at": "2026-11-17T17:27:07.582Z",
+  "sourceStart": 1.234,
+  "sourceEnd": 3.345,
+  "requestedDuration": 2.111,
+  "measuredDuration": 2.110998,
+  "video": {
+    "codec_type": "video",
+    "avg_frame_rate": "30/1",
+    "nb_frames": "63"
+  },
+  "optimization": "edit-h264-crf14-ssim-v1",
+  "qualityScore": 0.994012,
+  "preparedBytes": 482364,
+  "scope": "vrai média du téléphone, MediaProcess analyze + prepare, sans DB ni Mux"
+}

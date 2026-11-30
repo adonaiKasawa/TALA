@@ -15,7 +15,7 @@ Le rail vertical concurrence le média. Les séquences sont représentées par d
 | Import | Documents Picker 12.0.3, copies BlobUtil | 10 clips, 512 Mio côté client ; sélecteur système sans permission étendue |
 | Lecture | react-native-video 6.19.3 | Décodage natif, métadonnées source ; aperçu de travail distinct de l’export FFmpeg |
 | Découpe / vitesse | ClipEdit, TrimControl | Au moins 0,25 s source ; vitesses 0,5/1/1,5/2 |
-| Transitions | timeline-graph.ts | Choix global : cut, fade (jusqu’à 0,2 s de chaque côté), dissolve (chevauchement 0,25 s) |
+| Transitions | timeline-graph.ts | Choix global (11 nov.) : coupe, fondu au noir, fondu enchaîné, balayage, volet, ouverture circulaire, zoom, pixellisation ; 0,25 s de chevauchement sauf coupe/fondu au noir. Voir `tala-mobile-transitions.md`. |
 | Décor | ArtworkView, SVG 15.16.1, ViewShot 6.2.1 | PNG global au montage ; 8 textes/stickers, 40 traits ; positions normalisées |
 | Texte minuté | timedTexts → sous-titres ASS | 8 textes, temps global, présentation imposée ; pas de pistes audio indépendantes |
 | Couleur / cadrage | grading/framing → FFmpeg | Corrections Android en aperçu ; cadrage global, original contient, ratios recadrent sans étirement |
@@ -57,7 +57,7 @@ Les mouvements de montage sont directs (aucune interpolation du temps). La rédu
 
 Appareil : 1026125336001332, 1080 × 2400 à 480 dpi (360 × 800 dp). APK QA release non débogable (`com.talamobile.creationqa`), reconstruit après chaque correction avec `qa.init.gradle` ; les changements JS ne sont donc jamais supposés actifs sans réinstallation vérifiée. Le backend local (auth 4000, API 4001) était déjà lancé et n’a pas été redémarré.
 
-Captures de travail : `.local/ux-audit/studio/studio-61.png` à `studio-95.png`. Les numéros cités ci-dessous sont ceux des captures réellement examinées.
+Captures de travail : `.local/ux-audit/studio/studio-61.png` à `studio-103.png`, plus `export-junction-16.2.jpg` et `export-junction-16.4.jpg` extraites du fichier exporté. Les numéros cités ci-dessous sont ceux des captures réellement examinées.
 
 ### Parcours vérifiés à l’écran
 
@@ -79,6 +79,24 @@ Captures de travail : `.local/ux-audit/studio/studio-61.png` à `studio-95.png`.
 ### Cohérence de durée, éditeur → publication → export
 
 Le même projet (2 clips, un à 0.5×, fondu enchaîné de 0.25 s) affichait 17.73 s dans l’éditeur et 17.73 s en publication. La vidéo créée côté service (`cf34f02d-7f68-4865-bb91-a399436b1bf9`) est persistée `published`, `private`, `short`, 360 × 360 à 30 fps, avec une durée de **17.725365716057855 s**. L’écart avec l’affichage (17.73 s) est de 0.0046 s, sous la tolérance d’arrondi d’un centième. Le ratio 1:1 est conservé ; aucune déformation n’a été observée dans l’aperçu ni signalée par les dimensions du fichier.
+
+### Passe avec vidéos réelles de l’appareil
+
+Les essais précédents utilisaient une mire synthétique. Cette passe a importé deux vidéos réellement présentes dans la galerie du terminal, via le sélecteur photo Android.
+
+| Essai | Observation réelle | Capture |
+| --- | --- | --- |
+| Import galerie | Deux vidéos réelles sélectionnées dans le sélecteur ; éditeur « 2 clips », montage 75.42 s, clip 1 de 16.42 s et clip 2 de 59.00 s | 96 |
+| Lecture | L’aperçu dépasse la jonction 16.42 s et continue sur le clip 2 ; aucune image figée | — |
+| Découpe | Poignée droite du clip 2 déplacée : « Fin 12.11 s », clip 2 · 12.11 s, montage 28.53 s, lecteur recalculé | 97 |
+| Fondu enchaîné | Jonction → « Fondu enchaîné · 0,25 s de chevauchement » → montage 28.28 s, badge de jonction modifié | 98 |
+| Publication | « 28.28 s · 2 clips · Original · Short » ; le champ Titre était prérempli avec le nom du fichier source (« 1000283304 ») et a été remplacé par « TALA-QA-vraie-video » | 99 |
+| Export privé | « Votre vidéo privée est prête. TALA-QA-vraie-video », puis brouillon local libéré : « Créer » ne propose plus de reprise | 100 |
+| Profil | La nouvelle vidéo apparaît dans « Vidéos 2 » à côté de la vidéo de test précédente | 101 |
+| Relecture | Le fichier exporté se lit dans l’application (00:03 / 00:28) et ExoPlayer prend le focus audio `USAGE_MEDIA` | 102 |
+| Second import | Une autre vidéo réelle (15.33 s) s’ouvre seule, avec audio en aperçu (focus audio pris par l’éditeur) | 103 |
+
+Preuves côté service pour la vidéo `f8cb5721-1f1d-4888-9cf3-985e9112d5e3` : statut `published`, visibilité `private`, `short`, dimensions **576 × 1024**, 30 fps, durée persistée **28.279684698296418 s** (affichage 28.28 s, écart 0.0003 s). Le fichier `prepared.mp4` contrôlé avec `ffprobe` contient une piste vidéo H.264 576 × 1024 à 30 fps **et une piste audio AAC 48 kHz stéréo** ; durée conteneur 28.300 s. `volumedetect` mesure −18.8 dB en moyenne et −3.9 dB au pic, donc l’audio source n’est pas perdu à l’export. Les images extraites à 16.2 s et 16.4 s montrent la superposition des deux clips au fondu enchaîné (`export-junction-16.2.jpg`, `export-junction-16.4.jpg`).
 
 ### Défauts constatés et corrigés pendant cette passe
 
@@ -103,4 +121,7 @@ Le même projet (2 clips, un à 0.5×, fondu enchaîné de 0.25 s) affichait 17.
 - **Réorganisation par maintien** : validée lors de la passe précédente ; non rejouée après la dernière reconstruction. Le code de réorganisation n’a pas changé depuis.
 - **iOS** : non exécuté ; l’architecture et les gestes Android décrits ici ne préjugent pas du rendu iOS.
 - **Résolution d’export** : le fichier 1:1 produit par le service est en 360 × 360 (source 360p). Le ratio est respecté, mais le niveau de définition dépend du pipeline backend et n’a pas été modifié.
+- **Vidéos réelles** : seules des sources portrait ont été exercées dans cette passe ; aucun clip paysage réel n’a été importé, donc le cadrage 16:9 avec du contenu réel reste non observé. Le sélecteur photo ne montre pas les noms de fichiers à l’application ; l’identification exacte des sources n’a pas été consignée.
+- **Titre par défaut** : il reprend le nom du fichier source sans extension. Pour les vidéos réelles de cette galerie, cela donne un identifiant numérique (« 1000283304 ») qu’il faut remplacer manuellement ; ce comportement n’a pas été redessiné.
+- **Audio à la jonction** : le fondu enchaîné chevauche 0.25 s de vidéo, tandis que l’audio de chaque clip est coupé à ses bornes. Aucun défaut audible n’a été constaté à la relecture, mais ce point n’a pas été mesuré séparément.
 - Les transitions restent globales à toutes les jonctions et les textes minutés partagent la présentation globale : ce sont des choix de contrat d’export, pas des régressions UI.

@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-16T07:28:40.538Z",
+  "scenario": "localProfile : retrait, undo, redo, lecture du clip restauré",
+  "apkSha256": "d36ad99749aace5b456136c1b8da28ea4a9847de238857b9645fc3ec56384e10",
+  "limits": [
+    "gfxinfo mesure le rendu UI, pas le décodeur vidéo ni la latence JS.",
+    "PSS ponctuels : aucune conclusion de fuite ou de gain.",
+    "Les phases instrumentées incluent les captures et l’automatisation ADB."
+  ]
+}

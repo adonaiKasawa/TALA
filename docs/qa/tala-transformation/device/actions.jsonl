@@ -1,0 +1,66 @@
+{"name":"001-create","label":"Créer","at":"2026-11-13T13:44:50.174Z"}
+{"name":"002-create-authenticated","label":"Créer","at":"2026-11-13T13:46:14.586Z"}
+{"name":"003-gallery","label":"Ouvrir la galerie","at":"2026-11-13T13:47:08.569Z"}
+{"name":"004-real-portrait","label":"Vidéo d'une durée de 00:11 filmée le 12 nov. 2026 11:29","at":"2026-11-13T13:48:05.197Z"}
+{"name":"006-real-second","label":"Vidéo d'une durée de 00:13 filmée le 12 nov. 2026 10:49","at":"2026-11-13T13:49:11.556Z"}
+{"name":"007-import","label":"OK","at":"2026-11-13T13:50:05.193Z"}
+{"name":"008-restore-draft","label":"Reprendre mon montage","at":"2026-11-13T13:52:17.398Z"}
+{"name":"010-remove-confirm","label":"Supprimer le clip 2","at":"2026-11-13T13:54:31.863Z"}
+{"name":"011-removed","label":"SUPPRIMER","at":"2026-11-13T13:55:55.017Z"}
+{"name":"012-restored","label":"Annuler la modification","at":"2026-11-13T13:57:06.626Z"}
+{"name":"013-redo-remove","label":"Refaire la modification","at":"2026-11-13T13:58:28.728Z"}
+{"name":"014-restore-again","label":"Annuler la modification","at":"2026-11-13T14:00:31.169Z"}
+{"name":"015-play-restored","label":"Lire le montage","at":"2026-11-13T14:03:06.772Z"}
+{"name":"017-profile-create","label":"Créer","at":"2026-11-16T07:24:24.546Z"}
+{"name":"018-profile-auth","label":"Créer","at":"2026-11-16T07:26:36.822Z"}
+{"name":"019-profile-draft","label":"Reprendre mon montage","at":"2026-11-16T07:27:00.927Z"}
+{"name":"020-profile-remove-dialog","label":"Supprimer le clip 2","at":"2026-11-16T07:28:59.281Z"}
+{"name":"021-profile-removed","label":"SUPPRIMER","at":"2026-11-16T07:29:18.679Z"}
+{"name":"022-profile-restored","label":"Annuler la modification","at":"2026-11-16T07:29:35.228Z"}
+{"name":"023-profile-redo","label":"Refaire la modification","at":"2026-11-16T07:29:51.465Z"}
+{"name":"024-profile-restored-again","label":"Annuler la modification","at":"2026-11-16T07:30:44.867Z"}
+{"name":"025-profile-play","label":"Lire le montage","at":"2026-11-16T07:31:34.886Z"}
+{"name":"032-catalog-create","label":"Créer","at":"2026-11-16T08:15:54.691Z"}
+{"name":"033-catalog-editor","label":"Reprendre mon montage","at":"2026-11-16T08:16:07.983Z"}
+{"name":"034-sticker-catalog","label":"Stickers","at":"2026-11-16T08:17:22.675Z"}
+{"name":"035-add-sticker","label":"Ajouter le sticker Blue heart","at":"2026-11-16T08:19:22.834Z"}
+{"name":"036-effects-catalog","label":"Effets","at":"2026-11-16T08:20:33.144Z"}
+{"name":"040-halo-applied","label":"Halo Ambre","at":"2026-11-16T08:23:39.622Z"}
+{"name":"041-halo-close","label":"Fermer les outils","at":"2026-11-16T08:23:50.663Z"}
+{"name":"042-stickers-reopen","label":"Stickers","at":"2026-11-16T08:24:01.241Z"}
+{"name":"045-final-create","label":"Créer","at":"2026-11-16T08:34:15.153Z"}
+{"name":"046-final-editor","label":"Reprendre mon montage","at":"2026-11-16T08:34:24.703Z"}
+{"name":"047-tools-continue","label":"Options suivantes : Outils de montage","at":"2026-11-16T08:34:42.681Z"}
+{"name":"049-open-new-studio","label":"Créer","at":"2026-11-16T09:23:51.399Z"}
+{"name":"050-resume-real-draft","label":"Reprendre mon montage","at":"2026-11-16T09:24:47.730Z"}
+{"name":"052-flame","control":"VFX Flammes","reaction":"Choix de la séquence animée et réglages temporels","at":"2026-11-16T09:26:12.452Z"}
+{"name":"054-reopen-studio-fixed","label":"Créer","at":"2026-11-16T09:31:10.648Z"}
+{"name":"055-resume-fixed","label":"Reprendre mon montage","at":"2026-11-16T09:31:19.395Z"}
+{"name":"057-flame-fixed","control":"VFX Flammes","at":"2026-11-16T09:32:17.947Z"}
+{"name":"060-transition","control":"Jonction entre clips 1 et 2","at":"2026-11-16T09:34:47.381Z"}
+{"name":"061-dissolve","control":"Transition Fondu enchaîné","reaction":"Demande authentifiée de l’aperçu au backend local","at":"2026-11-16T09:35:56.896Z"}
+{"name":"063-stickers","control":"Stickers","at":"2026-11-16T09:37:04.900Z"}
+{"name":"064-close-tools","label":"Fermer les outils","at":"2026-11-16T09:38:35.153Z"}
+{"name":"065-open-stickers","label":"Stickers","at":"2026-11-16T09:38:50.204Z"}
+{"name":"066-final-create","label":"Créer","at":"2026-11-16T09:41:17.717Z"}
+{"name":"069-connected-create","label":"Créer","at":"2026-11-16T09:44:38.558Z"}
+{"name":"070-connected-resume","label":"Reprendre mon montage","at":"2026-11-16T09:44:51.321Z"}
+{"name":"072-final-transition","control":"Jonction entre clips 1 et 2","at":"2026-11-16T09:45:33.890Z"}
+{"name":"073-final-dissolve","control":"Fondu enchaîné","at":"2026-11-16T09:46:07.053Z"}
+{"name":"075-final-sticker-grid","label":"Stickers","at":"2026-11-16T09:47:31.586Z"}
+{"name":"078-duration-create","label":"Créer","at":"2026-11-17T16:35:36.005Z"}
+{"name":"079-duration-resume","label":"Reprendre mon montage","at":"2026-11-17T16:35:45.581Z"}
+{"name":"081-duration-panel","label":"Transition 1 : fondu au noir","at":"2026-11-17T16:37:29.966Z"}
+{"name":"082-duration-2s","control":"Durée de transition 2 secondes","at":"2026-11-17T16:38:14.952Z"}
+{"name":"083-duration-apply","control":"Appliquer la transition","duration":2,"at":"2026-11-17T16:38:49.857Z"}
+{"name":"085-duration-reopened","label":"Transition 1 : fondu au noir","at":"2026-11-17T16:41:24.602Z"}
+{"name":"088-tools-create","label":"Créer","at":"2026-11-17T17:13:44.112Z"}
+{"name":"089-tools-resume","label":"Reprendre mon montage","at":"2026-11-17T17:13:54.453Z"}
+{"name":"095-tools-stickers","label":"Stickers","at":"2026-11-17T17:23:33.991Z"}
+{"name":"097-add-fire","label":"Ajouter le sticker Fire","at":"2026-11-17T17:25:15.171Z"}
+{"name":"099-delete-fire","label":"Supprimer le sticker","at":"2026-11-17T17:25:54.090Z"}
+{"name":"100-restore-fire","label":"Annuler la modification","at":"2026-11-17T17:26:04.091Z"}
+{"name":"101-delete-fire-again","label":"Refaire la modification","at":"2026-11-17T17:26:14.254Z"}
+{"name":"102-tools-next","label":"Options suivantes : Outils de montage","at":"2026-11-17T17:27:15.400Z"}
+{"name":"103-open-trim","label":"Découper","at":"2026-11-17T17:27:24.860Z"}
+{"name":"105-zoom","control":"Agrandir la timeline","steps":6,"at":"2026-11-17T17:29:06.359Z"}

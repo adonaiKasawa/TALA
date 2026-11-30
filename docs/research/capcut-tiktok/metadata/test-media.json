@@ -1,0 +1,121 @@
+[
+  {
+    "file": "TALA-RESEARCH-IMAGE-COOL.jpg",
+    "origin": "Généré pour cette recherche ; aucun média privé ni ressource de catalogue",
+    "sha256": "f0342b35f3b147c9be296fa97c75bd4891c41e7363f94bdb1cfe9cb7afffb650",
+    "bytes": 19426,
+    "duration": 0.04,
+    "streams": [
+      {
+        "type": "video",
+        "codec": "mjpeg",
+        "width": 640,
+        "height": 640
+      }
+    ]
+  },
+  {
+    "file": "TALA-RESEARCH-IMAGE-WARM.png",
+    "origin": "Généré pour cette recherche ; aucun média privé ni ressource de catalogue",
+    "sha256": "fa27caa2be2b9a56c600591020a5d4200ffe8e181fa6e85a58679f87beb2695c",
+    "bytes": 2831,
+    "duration": null,
+    "streams": [
+      {
+        "type": "video",
+        "codec": "png",
+        "width": 640,
+        "height": 640
+      }
+    ]
+  },
+  {
+    "file": "TALA-RESEARCH-LANDSCAPE-8S.mp4",
+    "origin": "Généré pour cette recherche ; aucun média privé ni ressource de catalogue",
+    "sha256": "c4cef4c6aff7678e8a18e51e2a33b1ccbfe2f3ef3377eadeea1e6f20dbf1dfd3",
+    "bytes": 249048,
+    "duration": 8,
+    "streams": [
+      {
+        "type": "video",
+        "codec": "h264",
+        "width": 640,
+        "height": 360
+      },
+      {
+        "type": "audio",
+        "codec": "aac",
+        "sampleRate": "48000"
+      }
+    ]
+  },
+  {
+    "file": "TALA-RESEARCH-LONG-61S.mp4",
+    "origin": "Généré pour cette recherche ; aucun média privé ni ressource de catalogue",
+    "sha256": "b7f4d3a6ead336ee3cbcc15114a49e38334cebc78553af1cbc1a0edbdb83fd99",
+    "bytes": 814939,
+    "duration": 61,
+    "streams": [
+      {
+        "type": "video",
+        "codec": "h264",
+        "width": 360,
+        "height": 640
+      },
+      {
+        "type": "audio",
+        "codec": "aac",
+        "sampleRate": "48000"
+      }
+    ]
+  },
+  {
+    "file": "TALA-RESEARCH-ORIGINAL-TONES.wav",
+    "origin": "Généré pour cette recherche ; aucun média privé ni ressource de catalogue",
+    "sha256": "a885d069a298324720bcee28a8ebd4b986f9333ce23d9cbb99fa6534ef3ca5ff",
+    "bytes": 1152078,
+    "duration": 12,
+    "streams": [
+      {
+        "type": "audio",
+        "codec": "pcm_s16le",
+        "sampleRate": "48000"
+      }
+    ]
+  },
+  {
+    "file": "TALA-RESEARCH-SQUARE-4S-MUTE.mp4",
+    "origin": "Généré pour cette recherche ; aucun média privé ni ressource de catalogue",
+    "sha256": "1245f9d4b7fd4bdc2aa15b31dc16c43440d46a8f4c75591b021b1fe742810db3",
+    "bytes": 6496,
+    "duration": 4,
+    "streams": [
+      {
+        "type": "video",
+        "codec": "h264",
+        "width": 480,
+        "height": 480
+      }
+    ]
+  },
+  {
+    "file": "TALA-RESEARCH-VERTICAL-6S.mp4",
+    "origin": "Généré pour cette recherche ; aucun média privé ni ressource de catalogue",
+    "sha256": "d51617f2998796fc466693c3c58ad6610f52fd9fab58368340264c0fe53e080b",
+    "bytes": 1466611,
+    "duration": 6,
+    "streams": [
+      {
+        "type": "video",
+        "codec": "h264",
+        "width": 360,
+        "height": 640
+      },
+      {
+        "type": "audio",
+        "codec": "aac",
+        "sampleRate": "48000"
+      }
+    ]
+  }
+]
