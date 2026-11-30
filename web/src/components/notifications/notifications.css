@@ -1,0 +1,205 @@
+.notifications {
+  max-width: 760px;
+  margin: 0 auto;
+  color: var(--text-primary);
+}
+.notification-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0 20px;
+}
+.notification-toolbar h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+.notification-toolbar p {
+  color: var(--text-secondary);
+  margin: 8px 0 0;
+}
+.notification-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 16px;
+}
+.notification-filters button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+}
+.notification-filters button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-subtle);
+}
+.notification-filters .quiet {
+  margin-left: auto;
+  border: 0;
+  font-size: 0.8rem;
+}
+.notification-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.notification-list li {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+.notification-list li[data-unread="true"] {
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+.notification-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  flex: 1;
+  min-width: 0;
+  padding: 20px 8px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+}
+.notification-item > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.notification-item:hover {
+  background: var(--surface);
+}
+.notification-copy {
+  display: block;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.notification-video {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-secondary);
+  margin-top: 4px;
+  font-size: 0.8rem;
+}
+.notification-item time {
+  display: block;
+  color: var(--text-secondary);
+  margin-top: 8px;
+  font-size: 0.72rem;
+}
+.notification-avatar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent-subtle);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  font-weight: 700;
+}
+.notification-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+.notification-delete {
+  min-width: 44px;
+  min-height: 44px;
+}
+.notification-empty {
+  padding: 48px 16px;
+  text-align: center;
+}
+.notification-empty p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+.notification-preferences {
+  padding: 20px;
+  margin-bottom: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+}
+.notification-preferences p {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+.notification-preferences fieldset {
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 12px 0;
+  margin: 12px 0;
+}
+.notification-preferences legend {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.notification-preferences label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-right: 20px;
+  font-size: 0.8rem;
+}
+.notification-preferences input {
+  accent-color: var(--accent);
+}
+.notification-preferences > .quiet,
+.notification-preferences > .button {
+  display: inline-flex;
+  min-height: 44px;
+  margin: 4px 8px 4px 0;
+}
+.notification-count {
+  font-size: 0.65rem !important;
+  padding: 2px 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: var(--radius-pill);
+  margin-left: auto;
+  min-width: 20px;
+  text-align: center;
+}
+.notification-count:empty {
+  display: none;
+}
+@media (max-width: 600px) {
+  .notification-toolbar {
+    align-items: flex-start;
+  }
+  .notification-toolbar h2 {
+    font-size: 1.2rem;
+  }
+  .notification-toolbar p {
+    font-size: 0.8rem;
+  }
+  .notification-item {
+    gap: 12px;
+    padding: 16px 4px;
+  }
+  .notification-filters .quiet {
+    width: 100%;
+    margin: 0;
+    text-align: left;
+    padding-left: 0;
+  }
+  .notification-preferences {
+    padding: 16px;
+  }
+}

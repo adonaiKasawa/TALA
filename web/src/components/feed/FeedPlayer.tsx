@@ -1,4 +1,5 @@
 "use client";
+import { Disclosure } from "../ui/Disclosure";
 import { Icon } from "@/components/Icon";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type Hls from "hls.js";
@@ -9,7 +10,9 @@ type Props = {
   active: boolean;
   preload: boolean;
   saver: boolean;
+  keepLoaded?: boolean;
   initialPosition?: number;
+  longForm?: boolean;
   onSample: (position: number, playing: boolean) => void;
   onEvent: (event: string) => void;
 };
@@ -25,7 +28,9 @@ export function FeedPlayer(props: Props) {
     [error, setError] = useState(""),
     [busy, setBusy] = useState(true);
   const [paused, setPaused] = useState(false),
+    [speed, setSpeed] = useState('1'),
     [muted, setMuted] = useState(true),
+    [volume, setVolume] = useState(1),
     [time, setTime] = useState(0),
     [duration, setDuration] = useState(0);
   const userPaused = useRef(paused);
@@ -36,7 +41,14 @@ export function FeedPlayer(props: Props) {
     [quality, setQuality] = useState("-1"),
     [caption, setCaption] = useState("off"),
     [embedded, setEmbedded] = useState<string[]>([]);
-  const enabled = props.active || (props.preload && !props.saver);
+  const enabled = props.active || props.keepLoaded || (props.preload && !props.saver);
+  const resumed = useRef(false);
+  const playbackSpeed = useRef(speed);
+  useEffect(() => { playbackSpeed.current = speed; }, [speed]);
+  useEffect(() => { if (video.current) video.current.playbackRate = Number(speed); }, [speed]);
+  useEffect(() => {
+    if (video.current) video.current.volume = volume;
+  }, [volume]);
   const load = useCallback(
     async (signal?: AbortSignal) => {
       const r = await fetch("/api/watch/" + props.id, {
@@ -55,6 +67,10 @@ export function FeedPlayer(props: Props) {
     load(controller.signal)
       .then((result) => {
         if (!controller.signal.aborted) {
+          if (!resumed.current) {
+            if (!position.current && props.longForm) position.current = Math.max(0, (result.resumePositionMs || 0) / 1000);
+            resumed.current = true;
+          }
           setData(result);
           setError("");
         }
@@ -63,18 +79,20 @@ export function FeedPlayer(props: Props) {
         if (!controller.signal.aborted) setError(e.message);
       });
     return () => controller.abort();
-  }, [enabled, load]);
+  }, [enabled, load, props.longForm]);
   useEffect(() => {
     if (!props.active) return;
+    const controller = new AbortController();
     const timer = setInterval(() => {
-      void load()
+      void load(controller.signal)
         .then((result) => {
+          if (controller.signal.aborted) return;
           setData(result);
           setError("");
         })
-        .catch((e) => setError(e.message));
+        .catch((e) => { if (!controller.signal.aborted) setError(e.message); });
     }, 240000);
-    return () => clearInterval(timer);
+    return () => { controller.abort(); clearInterval(timer); };
   }, [props.active, load]);
   useEffect(() => {
     const el = video.current;
@@ -88,6 +106,7 @@ export function FeedPlayer(props: Props) {
         });
     };
     const ready = () => {
+      el.playbackRate = Number(playbackSpeed.current);
       if (position.current > 0)
         el.currentTime = Math.min(
           position.current,
@@ -223,16 +242,23 @@ export function FeedPlayer(props: Props) {
     );
   };
   return (
-    <div className="feed-player">
+    <div className="feed-player" onKeyDown={event => {
+      if ((event.target as HTMLElement).matches("button, input, select, summary, a")) return;
+      if (event.key === " " || event.key.toLowerCase() === "k") { event.preventDefault(); setPaused(value => !value); }
+      if (event.key.toLowerCase() === "m") { event.preventDefault(); setMuted(value => !value); }
+    }}>
       <video
         ref={video}
         crossOrigin="anonymous"
         playsInline
         muted={muted}
-        loop
+        loop={!props.longForm}
         preload={props.saver ? "none" : props.active ? "auto" : "metadata"}
         poster={data?.thumbnail}
         aria-label="Lecteur vidéo"
+        tabIndex={props.active ? 0 : -1}
+        aria-keyshortcuts="Space K M"
+        onClick={() => setPaused(value => !value)}
         onTimeUpdate={sample}
         onPlaying={() => {
           setBusy(false);
@@ -250,7 +276,7 @@ export function FeedPlayer(props: Props) {
         onError={() => {
           if (enabled && data) setError("Lecture interrompue. Réessayez.");
         }}
-        onEnded={() => props.onEvent("complete")}
+        onEnded={() => { props.onEvent("complete"); if (props.longForm) setPaused(true); }}
         onLoadedData={() => setBusy(false)}
       >
         {data?.captions.map((t) => (
@@ -289,6 +315,10 @@ export function FeedPlayer(props: Props) {
       )}
       <div className="player-controls">
         <div className="player-control-row">
+          {props.longForm && <>
+            <button aria-label="Reculer de dix secondes" onClick={() => { if (video.current) video.current.currentTime = Math.max(0, video.current.currentTime - 10); }}>−10 s</button>
+            <button aria-label="Avancer de dix secondes" onClick={() => { if (video.current) video.current.currentTime = Math.min(duration, video.current.currentTime + 10); }}>+10 s</button>
+          </>}
           <button
             aria-label={paused ? "Reprendre la vidéo" : "Mettre en pause"}
             onClick={() => setPaused((v) => !v)}
@@ -304,6 +334,18 @@ export function FeedPlayer(props: Props) {
           >
             <Icon name={muted ? "muted" : "volume"} />
           </button>
+          <button aria-label="Plein écran" title="Plein écran" onClick={() => {
+            const container = video.current?.closest(".feed-card");
+            if (container?.requestFullscreen) void container.requestFullscreen().then(async () => {
+              const orientation = screen.orientation as ScreenOrientation & { lock?: (value: string) => Promise<void> };
+              if (props.longForm) await orientation?.lock?.('landscape').catch(() => {});
+            }).catch(() => setError("Le plein écran est indisponible dans ce navigateur."));
+            else {
+              const native = video.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+              if (native?.webkitEnterFullscreen) native.webkitEnterFullscreen();
+              else setError("Le plein écran est indisponible dans ce navigateur.");
+            }
+          }}><Icon name="expand" size={20} /></button>
           <span>
             {Math.floor(time)} / {Math.floor(duration) || "…"} s
           </span>
@@ -322,12 +364,10 @@ export function FeedPlayer(props: Props) {
             }
           }}
         />
-        <details className="playback-settings">
-          <summary>
-            <Icon name="settings" size={20} />
-            <span className="sr-only">Réglages de lecture</span>
-          </summary>
+        <Disclosure className="playback-settings" label="Réglages de lecture" trigger={<Icon name="settings" size={20} />}>
           <div className="player-control-row">
+            <label>Vitesse <select aria-label="Vitesse de lecture" value={speed} onChange={event => setSpeed(event.target.value)}>{[.5,.75,1,1.25,1.5,2].map(value => <option key={value} value={value}>{value}×</option>)}</select></label>
+            <label>Volume <input className="player-volume" type="range" aria-label="Volume" min={0} max={1} step={0.05} value={muted ? 0 : volume} onChange={event => { setVolume(Number(event.target.value)); setMuted(Number(event.target.value) === 0); }} /></label>
             <label>
               Qualité{" "}
               <select
@@ -371,7 +411,7 @@ export function FeedPlayer(props: Props) {
               </select>
             </label>
           </div>
-        </details>
+        </Disclosure>
       </div>
     </div>
   );

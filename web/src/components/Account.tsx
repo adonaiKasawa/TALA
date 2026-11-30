@@ -1,11 +1,13 @@
 "use client";
-import { Brand } from "@/components/Brand";
-import { Icon } from "@/components/Icon";
+import { AppNavigation, useNavigation } from "./navigation/AppNavigation";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { ProfileHome, WebMessages, WebSearch } from "./Space";
 import { Security } from "./Security";
 import { Videos } from "./Videos";
+import { CreatorDashboard } from './creator/CreatorDashboard';
+import { Notifications } from './notifications/Notifications';
+import { disableWebPush } from './notifications/web-push';
 import type { SessionView } from "./types";
 async function fetchSession(): Promise<SessionView> {
   const response = await fetch("/api/session", { cache: "no-store" });
@@ -14,10 +16,13 @@ async function fetchSession(): Promise<SessionView> {
   return data;
 }
 export function Account({ initialTab = "profile" }: { initialTab?: string }) {
+  const { compact } = useNavigation();
+  const router = useRouter();
+  function selectTab(value: string) { router.replace(value === "profile" ? "/compte" : "/compte?onglet=" + value, {scroll:false}); }
   const [session, setSession] = useState<SessionView | null>(null),
     [loading, setLoading] = useState(true),
-    [error, setError] = useState(""),
-    [tab, setTab] = useState(initialTab);
+    [error, setError] = useState("");
+  const tab = initialTab;
   const load = useCallback(async () => {
     setSession(await fetchSession());
     setError("");
@@ -62,6 +67,7 @@ export function Account({ initialTab = "profile" }: { initialTab?: string }) {
   );
   async function logout() {
     try {
+      await disableWebPush(session?.csrf || '').catch(() => {});
       const result = (await send("/auth/logout", "POST")) as {
         redirect: string;
       };
@@ -73,53 +79,8 @@ export function Account({ initialTab = "profile" }: { initialTab?: string }) {
     }
   }
   return (
-    <div className="workspace">
-      <aside className="sidebar">
-        <Link className="brand" href="/">
-          <Brand />
-        </Link>
-        <nav aria-label="Mon espace">
-          <Link className="account-home" href="/">
-            <Icon name="home" />
-            <span>Découvrir</span>
-          </Link>
-          <Link href="/recherche">
-            <Icon name="search" />
-            <span>Recherche</span>
-          </Link>
-          <button
-            onClick={() => setTab("videos")}
-            aria-current={tab === "videos" ? "page" : undefined}
-          >
-            <Icon name="plus" />
-            <span>Créer une vidéo</span>
-          </button>
-          <button
-            onClick={() => setTab("messages")}
-            aria-current={tab === "messages" ? "page" : undefined}
-          >
-            <Icon name="messages" />
-            <span>Messages</span>
-          </button>
-          <button
-            onClick={() => setTab("profile")}
-            aria-current={tab === "profile" ? "page" : undefined}
-          >
-            <Icon name="user" />
-            <span>Mon profil</span>
-          </button>
-        </nav>
-        <p className="sidebar-note">
-          Prenez votre place.
-          <br />
-          Gardez le contrôle.
-        </p>
-        {session && (
-          <button className="quiet" onClick={logout}>
-            Se déconnecter
-          </button>
-        )}
-      </aside>
+    <div className={"workspace product-shell" + (compact ? " rail-is-compact" : "")}>
+      <AppNavigation signedIn={!!session?.profile} active={tab} onTab={selectTab} footer={session ? <button className="quiet" onClick={logout}>Se déconnecter</button> : <a className="button" href="/auth/login">Se connecter</a>} />
       <main className="workspace-main">
         <header className="workspace-header">
           <div>
@@ -131,11 +92,21 @@ export function Account({ initialTab = "profile" }: { initialTab?: string }) {
                   ? "Bonjour, " + (session?.profile?.displayName || "bienvenue")
                   : tab === "messages"
                     ? "Messages"
+                    : tab === 'notifications' ? 'Notifications'
+                    : tab === 'creator' ? 'Espace créateur'
                     : "Paramètres du compte"}
             </h1>
           </div>
           {session && (
-            <span className="account-chip">{session.identity.email}</span>
+            <div className="account-header-actions">
+              <span className="account-chip">{session.identity.email}</span>
+              <div className="account-mobile-actions">
+                {tab !== 'creator' && <button className="quiet" onClick={() => selectTab('creator')}>Espace créateur</button>}
+                {tab !== 'notifications' && <button className="quiet" onClick={() => selectTab('notifications')}>Notifications</button>}
+                {tab !== "security" && <button className="quiet" onClick={() => selectTab("security")}>Compte et sécurité</button>}
+                <button className="quiet" onClick={logout}>Se déconnecter</button>
+              </div>
+            </div>
           )}
         </header>
         {loading ? (
@@ -157,7 +128,7 @@ export function Account({ initialTab = "profile" }: { initialTab?: string }) {
                 {error}
               </p>
             )}
-            {tab === "videos" ? (
+            {tab === 'creator' ? <CreatorDashboard send={send} /> : tab === 'notifications' ? <Notifications csrf={session.csrf} /> : tab === "videos" ? (
               <Videos send={send} csrf={session.csrf} />
             ) : tab === "messages" ? (
               <WebMessages send={send} />
@@ -169,7 +140,7 @@ export function Account({ initialTab = "profile" }: { initialTab?: string }) {
                 profile={session.profile}
                 send={send}
                 reload={load}
-                account={() => setTab("security")}
+                account={() => selectTab("security")}
               />
             ) : (
               <Security

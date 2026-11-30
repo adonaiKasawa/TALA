@@ -69,7 +69,7 @@ export async function upstream(
   );
   return { status: response.status, data: await response.json() };
 }
-export async function readBody(req: NextRequest) {
+export async function readBody(req: NextRequest, maxBytes = 32768) {
   if (!req.headers.get("content-type")?.startsWith("application/json"))
     throw new Error("INVALID_BODY");
   const reader = req.body?.getReader();
@@ -80,7 +80,7 @@ export async function readBody(req: NextRequest) {
     const part = await reader.read();
     if (part.done) break;
     size += part.value.length;
-    if (size > 32768) {
+    if (size > maxBytes) {
       await reader.cancel();
       throw new Error("INVALID_BODY");
     }

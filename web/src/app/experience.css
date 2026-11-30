@@ -42,9 +42,7 @@
   color: #b3b3b7;
   font-size: 15px;
   font-weight: 550;
-  transition:
-    background 0.16s,
-    color 0.16s;
+  transition: background 0.16s, color 0.16s;
 }
 .app-rail nav > a:hover {
   background: #202225;
@@ -484,6 +482,21 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.feed-caption p a {
+  font-weight: 650;
+  text-underline-offset: 2px;
+}
+.feed-caption p a:hover {
+  text-decoration: underline;
+}
+.context-metadata > p a {
+  color: #f5913c;
+  font-weight: 600;
+  text-decoration: none;
+}
+.context-metadata > p a:hover {
+  text-decoration: underline;
+}
 .feed-creator {
   font-weight: 750;
   font-size: 15px;
@@ -662,6 +675,109 @@
 .feed-panel button {
   border-radius: 12px;
 }
+.context-metadata > p {
+  margin: 12px 0;
+}
+.context-metadata .context-tags {
+  margin: 8px 0;
+}
+.context-metadata .video-audio-credit {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 0;
+  margin-top: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.feed-context:has(.context-comments > *) {
+  overflow: hidden;
+}
+.feed-context:has(.context-comments > *) .context-details {
+  display: none;
+}
+.context-comments:has(> *) {
+  height: 100%;
+}
+.feed-panel.feed-panel-inline {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
+}
+.feed-panel.feed-panel-inline header {
+  position: static;
+  flex-shrink: 0;
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--background);
+}
+.feed-panel-inline header h2 {
+  font-size: 18px;
+}
+.feed-panel-inline header button {
+  min-width: 44px;
+  font-size: 20px;
+}
+.feed-panel-inline .comments-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 16px 8px;
+}
+.feed-panel-inline .comments-list > p {
+  margin: 16px 0;
+}
+.feed-panel-inline .comments-list li p {
+  color: var(--text-primary);
+}
+.feed-panel-inline .comments-list li {
+  padding: 16px 0 16px 12px;
+}
+.feed-panel-inline li button {
+  font-size: 11px;
+  margin: 4px 4px 0 0;
+}
+.feed-panel-inline form {
+  flex-shrink: 0;
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.feed-panel-inline form label {
+  font-size: 12px;
+}
+.feed-panel-inline form textarea {
+  min-height: 80px;
+  max-height: 20dvh;
+  resize: vertical;
+}
+.feed-panel-inline form > button {
+  width: 100%;
+  margin-top: 12px;
+}
+@media (min-width: 1251px) {
+  .feed-shell .feed-caption,
+  .feed-shell .feed-card::after {
+    display: none;
+  }
+}
 @media (min-width: 1600px) {
   .feed-shell {
     padding-left: 300px;
@@ -773,9 +889,7 @@
     border-radius: 14px;
     min-height: 44px;
     height: 44px;
-    box-shadow:
-      3px 0 #de4b2c,
-      -3px 0 #ffc64b;
+    box-shadow: 3px 0 #de4b2c, -3px 0 #ffc64b;
   }
   .app-rail .rail-create span {
     display: none;

@@ -9,7 +9,7 @@ export default async function AccountPage({
   return (
     <Account
       initialTab={
-        ["videos", "messages", "security"].includes(query.onglet || "")
+        ["videos", "messages", "security", "notifications", "creator"].includes(query.onglet || "")
           ? query.onglet
           : "profile"
       }

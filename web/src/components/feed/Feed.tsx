@@ -1,19 +1,27 @@
 "use client";
+import { Disclosure } from "../ui/Disclosure";
+import { matchingVideoContext, rememberFeed, returningFeed } from "../navigation/VideoNavigation";
 import { Icon } from "@/components/Icon";
+import { AppNavigation, useNavigation } from "../navigation/AppNavigation";
 import { Brand } from "@/components/Brand";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { community, type FeedItem, type FeedPage, type Send } from "./api";
 import { FeedCard } from "./FeedCard";
 import { HistoryControls } from "./HistoryControls";
+import { VideoDetails } from "./VideoDetails";
 export function Feed({ query }: { query: Record<string, string | undefined> }) {
   const [session, setSession] = useState<{
       csrf: string;
       profile: { id: string } | null;
     } | null>(null),
     [sessionReady, setSessionReady] = useState(false);
+  const { compact } = useNavigation();
   const [saver, setSaver] = useState(false),
     [visible, setVisible] = useState(true);
+  const [commentsTarget, setCommentsTarget] = useState<HTMLDivElement | null>(
+    null,
+  );
   const [items, setItems] = useState<FeedItem[]>([]),
     [cursor, setCursor] = useState<string | null>(null),
     [error, setError] = useState(""),
@@ -21,6 +29,7 @@ export function Feed({ query }: { query: Record<string, string | undefined> }) {
     [index, setIndex] = useState(-1);
   const root = useRef<HTMLDivElement>(null),
     loadingRef = useRef(false),
+    loadedScope = useRef(""),
     latestIndex = useRef(-1);
   const mode = ["following", "saved"].includes(query.mode || "")
     ? query.mode!
@@ -36,11 +45,14 @@ export function Feed({ query }: { query: Record<string, string | undefined> }) {
     ...(query.creator ? { creator: query.creator } : {}),
     ...(query.tag ? { tag: query.tag } : {}),
     ...(query.video ? { video: query.video } : {}),
+    ...(query.challenge ? { challenge: query.challenge } : {}),
   }).toString();
   const send: Send = useCallback(
     (path, method, body) => community(path, method, body, session?.csrf),
     [session?.csrf],
   );
+  const feedScope = (session?.profile?.id || "guest") + ":" + filters;
+  useEffect(() => { if (items.length && loadedScope.current === feedScope) rememberFeed(feedScope, { items, nextCursor: cursor }); }, [items, cursor, feedScope]);
   useEffect(() => {
     let alive = true;
     fetch("/api/session", { cache: "no-store" })
@@ -77,6 +89,7 @@ export function Feed({ query }: { query: Record<string, string | undefined> }) {
             filters +
             (after ? "&cursor=" + encodeURIComponent(after) : ""),
         );
+        loadedScope.current = feedScope;
         setItems((old) =>
           after
             ? [
@@ -94,14 +107,20 @@ export function Feed({ query }: { query: Record<string, string | undefined> }) {
         loadingRef.current = false;
       }
     },
-    [filters, send],
+    [filters, send, feedScope],
   );
   useEffect(() => {
     if (!sessionReady || panel) return;
+    const saved = returningFeed(feedScope);
+    if (saved) {
+      const timer = setTimeout(() => { loadedScope.current = feedScope; setItems(saved.items); setCursor(saved.nextCursor); setLoading(false); }, 0);
+      return () => clearTimeout(timer);
+    }
     let alive = true;
     send<FeedPage>("/feed?" + filters)
       .then((page) => {
         if (alive) {
+          loadedScope.current = feedScope;
           setItems(page.items);
           setCursor(page.nextCursor);
           setError("");
@@ -116,7 +135,7 @@ export function Feed({ query }: { query: Record<string, string | undefined> }) {
     return () => {
       alive = false;
     };
-  }, [sessionReady, panel, filters, send]);
+  }, [sessionReady, panel, filters, send, feedScope]);
   useEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -139,9 +158,13 @@ export function Feed({ query }: { query: Record<string, string | undefined> }) {
     return () => observer.disconnect();
   }, [items, cursor, loading, error, load]);
   function navigate(delta: number) {
+    if (delta > 0 && latestIndex.current >= items.length - 1 && cursor) { void load(cursor); return; }
     root.current
       ?.querySelector(
-        `[data-index="${Math.max(0, Math.min(items.length - 1, latestIndex.current + delta))}"]`,
+        `[data-index="${Math.max(
+          0,
+          Math.min(items.length - 1, latestIndex.current + delta),
+        )}"]`,
       )
       ?.scrollIntoView({
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -151,76 +174,15 @@ export function Feed({ query }: { query: Record<string, string | undefined> }) {
       });
   }
   return (
-    <main className="feed-shell">
+    <main className={"feed-shell" + (compact ? " rail-is-compact" : "")}>
       {!panel && (
         <a className="skip-link" href="#video-feed">
           Aller au fil vidéo
         </a>
       )}
-      <aside className="app-rail">
-        <Link className="brand" href="/" aria-label="TALA — Accueil">
-          <Brand />
-        </Link>
-        <nav aria-label="Navigation principale">
-          <Link
-            href="/"
-            aria-current={mode === "latest" && !panel ? "page" : undefined}
-          >
-            <Icon name="home" />
-            <span>Découvrir</span>
-          </Link>
-          <Link href="/recherche">
-            <Icon name="search" />
-            <span>Recherche</span>
-          </Link>
-          <Link className="rail-create" href="/compte?onglet=videos">
-            <Icon name="plus" />
-            <span>Créer une vidéo</span>
-          </Link>
-          <Link href="/compte?onglet=messages">
-            <Icon name="messages" />
-            <span>Messages</span>
-          </Link>
-          <Link href="/compte">
-            <Icon name="user" />
-            <span>Mon profil</span>
-          </Link>
-          <Link
-            className="rail-extra"
-            href="/?panel=history"
-            aria-current={panel === "history" ? "page" : undefined}
-          >
-            <Icon name="clock" />
-            <span>Historique</span>
-          </Link>
-          <Link
-            className="rail-extra"
-            href="/?panel=controls"
-            aria-current={panel === "controls" ? "page" : undefined}
-          >
-            <Icon name="settings" />
-            <span>Préférences du fil</span>
-          </Link>
-        </nav>
-        <div className="rail-footer">
-          <span className="rail-signature">Chaque regard compte.</span>
-          {sessionReady && !session ? (
-            <>
-              <a className="button" href="/auth/login">
-                Se connecter
-              </a>
-              <a className="rail-register" href="/auth/login?inscription=1">
-                Créer un compte
-              </a>
-            </>
-          ) : (
-            <Link href="/compte?onglet=security">
-              Compte et sécurité <span aria-hidden="true">↗</span>
-            </Link>
-          )}
-          <small>TALA · Des histoires, des liens.</small>
-        </div>
-      </aside>
+      <AppNavigation signedIn={!!session?.profile} active={panel || mode} feedKind={kind} footer={<>
+        {sessionReady && !session ? <><a className="button" href="/auth/login">Se connecter</a><a className="rail-register" href="/auth/login?inscription=1">Créer un compte</a></> : <Link href="/compte?onglet=security">Compte et sécurité</Link>}
+      </>} />
       <header className="discovery-bar">
         <Link
           className="mobile-feed-brand"
@@ -235,29 +197,27 @@ export function Feed({ query }: { query: Record<string, string | undefined> }) {
             {mode === "following"
               ? "Vos créateurs."
               : mode === "saved"
-                ? "À garder près de soi."
-                : "Un regard. Une histoire."}
+              ? "À garder près de soi."
+              : "Un regard. Une histoire."}
           </h1>
         </div>
         <nav className="format-switch" aria-label="Format vidéo">
           <Link
             aria-current={kind === "short" ? "page" : undefined}
-            href={"/?kind=short&mode=" + mode}
+            href={"/?kind=short&mode=" + mode + (query.challenge ? "&challenge=" + encodeURIComponent(query.challenge) : "")}
           >
             <Icon name="play" size={16} /> Shorts
           </Link>
           <Link
             aria-current={kind === "long" ? "page" : undefined}
-            href={"/?kind=long&mode=" + mode}
+            href={"/?kind=long&mode=" + mode + (query.challenge ? "&challenge=" + encodeURIComponent(query.challenge) : "")}
           >
             Vidéos longues
           </Link>
         </nav>
-        <details className="feed-preferences">
-          <summary aria-label="Options du fil">
-            <Icon name="settings" />
-          </summary>
+        <Disclosure className="feed-preferences" label="Options du fil" trigger={<Icon name="settings" />}>
           <div>
+            <Link href="/compte?onglet=notifications">Notifications</Link>
             {sessionReady && !session && (
               <>
                 <a href="/auth/login">Se connecter</a>
@@ -281,59 +241,41 @@ export function Feed({ query }: { query: Record<string, string | undefined> }) {
               Économie de données
             </label>
           </div>
-        </details>
+        </Disclosure>
       </header>
       <aside className="feed-context" aria-label="À propos de cette vidéo">
-        <span className="eyebrow">DERRIÈRE LE REGARD</span>
-        {items[index] ? (
-          <>
-            <a
-              className="context-author"
-              href={"/profil/" + items[index].creator.username}
-            >
-              <span className="context-avatar">
-                {items[index].creator.username[0]?.toUpperCase()}
-              </span>
-              <span>
-                @{items[index].creator.username}
-                <small>
-                  Voir le profil <span aria-hidden="true">↗</span>
-                </small>
-              </span>
-            </a>
-            <h2>{items[index].title}</h2>
-            <p>{items[index].description}</p>
-            <div className="context-tags">
-              {items[index].hashtags.map((tag) => (
-                <Link key={tag} href={"/?tag=" + encodeURIComponent(tag)}>
-                  #{tag}
-                </Link>
-              ))}
-            </div>
-            <div className="context-conversation">
-              <Icon name="comment" />
-              <h3>L’histoire continue ici.</h3>
+        <div className="context-details">
+          <span className="eyebrow">DERRIÈRE LE REGARD</span>
+          {items[index] ? (
+            <>
+              <VideoDetails key={items[index].id} item={items[index]} sidebar />
+              <div className="context-conversation">
+                <Icon name="comment" />
+                <h3>L’histoire continue ici.</h3>
+                <p>
+                  Ouvrez les commentaires pour réagir, échanger et découvrir
+                  d’autres regards.
+                </p>
+              </div>
+            </>
+          ) : (
+            <>
+              <h2>La prochaine histoire vous attend.</h2>
               <p>
-                Ouvrez les commentaires pour réagir, échanger et découvrir
-                d’autres regards.
+                Explorez les vidéos et rencontrez les personnes qui les
+                racontent.
               </p>
-            </div>
-          </>
-        ) : (
-          <>
-            <h2>La prochaine histoire vous attend.</h2>
-            <p>
-              Explorez les vidéos et rencontrez les personnes qui les racontent.
-            </p>
-          </>
-        )}
-        <Link className="context-create" href="/compte?onglet=videos">
-          <Icon name="plus" />
-          <span>
-            Et si vous racontiez la vôtre ?<small>Publier une vidéo</small>
-          </span>
-          <span aria-hidden="true">↗</span>
-        </Link>
+            </>
+          )}
+          <Link className="context-create" href="/compte?onglet=videos">
+            <Icon name="plus" />
+            <span>
+              Et si vous racontiez la vôtre ?<small>Publier une vidéo</small>
+            </span>
+            <span aria-hidden="true">↗</span>
+          </Link>
+        </div>
+        <div className="context-comments" ref={setCommentsTarget} />
       </aside>
       {query.compte === "supprime" && (
         <p role="status" className="notice">
@@ -343,13 +285,13 @@ export function Feed({ query }: { query: Record<string, string | undefined> }) {
       {query.connexion && (
         <p role="alert">La connexion n’a pas abouti. Réessayez.</p>
       )}
-      {(query.tag || query.creator || query.video) && (
+      {(query.tag || query.creator || query.video || query.challenge) && (
         <p className="feed-filter">
           {query.tag
             ? "#" + query.tag
             : query.creator
-              ? "@" + query.creator
-              : "Reprise de lecture"}{" "}
+            ? "@" + query.creator
+            : query.challenge ? "Vidéos du défi" : "Reprise de lecture"}{" "}
           <Link href={"/?kind=" + kind}>Voir tout le fil</Link>
           {query.creator && (
             <Link href={"/profil/" + query.creator}>Ouvrir le profil</Link>
@@ -360,11 +302,7 @@ export function Feed({ query }: { query: Record<string, string | undefined> }) {
         <HistoryControls send={send} mode={panel} />
       ) : (
         <>
-          <h1 className="sr-only">
-            {kind === "short"
-              ? "Le fil des shorts TALA"
-              : "Les vidéos longues TALA"}
-          </h1>
+
           <div
             ref={root}
             className="feed-scroll"
@@ -374,7 +312,7 @@ export function Feed({ query }: { query: Record<string, string | undefined> }) {
             aria-label="Fil vidéo"
             tabIndex={0}
             onKeyDown={(e) => {
-              if (e.target !== e.currentTarget) return;
+              if (e.target !== e.currentTarget && !(e.target instanceof HTMLVideoElement)) return;
               if (e.key === "ArrowDown" || e.key === "ArrowUp") {
                 e.preventDefault();
                 navigate(e.key === "ArrowDown" ? 1 : -1);
@@ -390,13 +328,14 @@ export function Feed({ query }: { query: Record<string, string | undefined> }) {
                   saver={saver}
                   send={send}
                   signedIn={!!session?.profile}
+                  commentsTarget={commentsTarget}
                   initialPosition={
                     query.video === item.id
                       ? Math.max(
                           0,
                           Math.min(item.duration, Number(query.position) || 0),
                         )
-                      : 0
+                      : matchingVideoContext()?.videoId === item.id ? Math.max(0, Math.min(item.duration, matchingVideoContext()?.position || 0)) : 0
                   }
                   removed={() => {
                     setItems((old) => old.filter((v) => v.id !== item.id));
@@ -433,10 +372,10 @@ export function Feed({ query }: { query: Record<string, string | undefined> }) {
                   {loading
                     ? "Nous préparons les vidéos disponibles."
                     : mode === "following"
-                      ? "Abonnez-vous à des créateurs publics pour retrouver leurs vidéos ici."
-                      : "Aucune vidéo publiée ne correspond à ce fil."}
+                    ? "Abonnez-vous à des créateurs publics pour retrouver leurs vidéos ici."
+                    : "Aucune vidéo publiée ne correspond à ce fil."}
                 </p>
-                {!loading && <Link href="/compte">Ouvrir mon espace</Link>}
+                {!loading && <Link title="Mon profil" aria-label="Mon profil" href="/compte">Ouvrir mon espace</Link>}
               </div>
             )}
             {items.length > 0 && !cursor && (
@@ -447,10 +386,10 @@ export function Feed({ query }: { query: Record<string, string | undefined> }) {
             )}
           </div>
           <div className="feed-arrows">
-            <button aria-label="Vidéo précédente" onClick={() => navigate(-1)}>
+            <button disabled={index <= 0} aria-label="Vidéo précédente" onClick={() => navigate(-1)}>
               ↑
             </button>
-            <button aria-label="Vidéo suivante" onClick={() => navigate(1)}>
+            <button disabled={index < 0 || (index >= items.length - 1 && !cursor)} aria-label="Vidéo suivante" onClick={() => navigate(1)}>
               ↓
             </button>
           </div>

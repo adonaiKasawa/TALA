@@ -15,7 +15,9 @@
 
 # next.js
 /.next/
+/.next-premium/
 /.next-camera-*/
+/.next-studio-qa/
 /out/
 
 # production
@@ -41,3 +43,5 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+/.next-studio-build/
+/.next-points9-10-build/

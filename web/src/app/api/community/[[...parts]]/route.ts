@@ -6,14 +6,20 @@ const uuid = "[a-fA-F0-9-]{36}",
 function allowed(path: string, method: string) {
   const routes: Record<string, RegExp[]> = {
     GET: [
+      /^me\/creator\/(overview|videos|comments)$/,
+      /^me\/(notifications|notification-settings|push-devices)$/,
+      new RegExp(`^me/notifications/${uuid}$`),
+      new RegExp(`^me/playback/${uuid}$`),
       /^search$/,
+      /^discover\/challenges$/,
       /^me\/(library|conversations)$/,
       new RegExp(`^conversations/${uuid}/messages$`),
       /^feed$/,
       /^me\/(history|creator-controls)$/,
       new RegExp(`^profiles/${user}$`),
+      new RegExp(`^profiles/${user}/(pinned|reposts)$`),
       new RegExp(`^creators/${user}/(followers|following)$`),
-      new RegExp(`^videos/${uuid}/(social|comments)$`),
+      new RegExp(`^videos/${uuid}/(social|comments|original-sound)$`),
     ],
     POST: [
       /^me\/conversations$/,
@@ -22,6 +28,13 @@ function allowed(path: string, method: string) {
       new RegExp(`^videos/${uuid}/comments$`),
     ],
     PUT: [
+      new RegExp(`^me/creator/comments/${uuid}$`),
+      new RegExp(`^conversations/${uuid}/request$`),
+      /^me\/(notification-settings|push-devices|notifications\/read)$/,
+      new RegExp(`^me/notifications/${uuid}/read$`),
+      new RegExp(`^me/playback/${uuid}$`),
+      new RegExp(`^videos/${uuid}/discovery-links$`),
+      new RegExp(`^comments/${uuid}/like$`),
       new RegExp(`^conversations/${uuid}/read$`),
       new RegExp(`^watch/${uuid}$`),
       new RegExp(`^videos/${uuid}/reactions/(like|save|not_interested)$`),
@@ -29,6 +42,10 @@ function allowed(path: string, method: string) {
       new RegExp(`^videos/${uuid}/captions/[a-z]{2,3}(-[A-Z]{2})?$`),
     ],
     DELETE: [
+      new RegExp(`^me/creator/comments/${uuid}$`),
+      /^me\/push-devices$/,
+      new RegExp(`^me/(notifications|push-devices)/${uuid}$`),
+      new RegExp(`^comments/${uuid}/like$`),
       /^me\/history$/,
       new RegExp(`^videos/${uuid}/comments/${uuid}$`),
       new RegExp(`^videos/${uuid}/reactions/(like|save|not_interested)$`),
@@ -49,39 +66,40 @@ async function handle(
     return json({ message: "Requête trop longue." }, 400);
   const target = "/" + path + req.nextUrl.search;
   const privateRead =
-    path.startsWith("me/") || path.startsWith("conversations/");
-  if (
-    req.method === "GET" &&
-    !privateRead &&
-    !req.cookies.has("tala_session")
-  ) {
-    try {
-      const r = await fetch(config().api + "/api/v1" + target, {
-        cache: "no-store",
-        redirect: "error",
-        signal: AbortSignal.timeout(10000),
-      });
-      return json(await r.json(), r.status);
-    } catch {
-      return json({ message: "Le fil est temporairement indisponible." }, 503);
-    }
-  }
-  return sessionRequest(req, async (session) => {
-    let body: unknown;
-    const requiresBody =
-      req.method === "POST" ||
-      (req.method === "PUT" &&
-        (path.startsWith("watch/") || path.includes("/captions/")));
-    if (requiresBody) {
-      try {
-        body = await readBody(req);
-      } catch {
-        return json({ message: "Vérifiez les champs." }, 400);
+    path.startsWith("me/") ||
+    path.startsWith("conversations/") ||
+    (path === "feed" &&
+      req.nextUrl.searchParams.getAll("mode").some((mode) => mode !== "latest"));
+  const publicRead = req.method === "GET" && !privateRead;
+  if (!publicRead || req.cookies.has("tala_session")) {
+    const response = await sessionRequest(req, async (session) => {
+      let body: unknown;
+      const requiresBody =
+        req.method === "POST" ||
+        (req.method === "PUT" &&
+          (path.startsWith("watch/") || path.startsWith('me/playback/') || path.startsWith('me/creator/comments/') || path.endsWith('/request') || ['me/notification-settings', 'me/push-devices'].includes(path) || path.includes("/captions/") || path.endsWith("/discovery-links")));
+      if (requiresBody) {
+        try {
+          body = await readBody(req);
+        } catch {
+          return json({ message: "Vérifiez les champs." }, 400);
+        }
       }
-    }
-    const r = await upstream(session, "api", target, req.method, body);
-    return json(r.data, r.status);
-  });
+      const r = await upstream(session, "api", target, req.method, body);
+      return json(r.data, r.status);
+    });
+    if (!publicRead || response.status !== 401) return response;
+  }
+  try {
+    const r = await fetch(config().api + "/api/v1" + target, {
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(10000),
+    });
+    return json(await r.json(), r.status);
+  } catch {
+    return json({ message: "Le fil est temporairement indisponible." }, 503);
+  }
 }
 export const GET = handle,
   POST = handle,

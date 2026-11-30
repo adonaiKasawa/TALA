@@ -10,12 +10,15 @@ export type FeedItem = {
   description: string;
   kind: "short" | "long";
   duration: number;
+  publishedAt?: string | null;
+  views?: number;
   hashtags: string[];
   creator: Creator;
   audio: { label: string; creator: string };
 };
 export type FeedPage = { items: FeedItem[]; nextCursor: string | null };
 export type FeedPlayback = {
+  resumePositionMs?: number;
   url: string;
   thumbnail: string;
   type: "hls" | "mp4";
@@ -36,7 +39,7 @@ export async function community<T>(
   const r = await fetch("/api/community" + path, {
     method,
     cache: "no-store",
-    keepalive: path.startsWith("/watch/") && method === "PUT",
+    keepalive: (path.startsWith("/watch/") || path.startsWith('/me/playback/')) && method === "PUT",
     headers: {
       ...(method !== "GET" ? { "x-csrf-token": csrf } : {}),
       ...(body !== undefined ? { "content-type": "application/json" } : {}),

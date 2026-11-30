@@ -1,55 +1,15 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import Image from "next/image";
 import { ProfileForm } from "./ProfileForm";
+import { Icon } from "./Icon";
 import type { Profile, Send } from "./types";
-import "./space.css";
-type Item = { id: string; title: string; views?: number };
-export function WebVideoGrid({ items, send }: { items: Item[]; send: Send }) {
-  const [visible, setVisible] = useState(12);
-  return (
-    <>
-      <div className="profile-video-grid">
-        {items.slice(0, visible).map((item) => (
-          <WebTile key={item.id} item={item} send={send} />
-        ))}
-      </div>
-      {items.length > visible && (
-        <button className="quiet" onClick={() => setVisible((v) => v + 12)}>
-          Afficher plus de vidéos
-        </button>
-      )}
-    </>
-  );
-}
-function WebTile({ item, send }: { item: Item; send: Send }) {
-  const [thumbnail, setThumbnail] = useState("");
-  useEffect(() => {
-    let alive = true;
-    send(`/api/watch/${item.id}`)
-      .then((value) => {
-        if (alive) setThumbnail((value as { thumbnail: string }).thumbnail);
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [send, item.id]);
-  return (
-    <Link
-      href={"/regarder/" + item.id}
-      className="profile-video-tile"
-      aria-label={item.title}
-    >
-      {thumbnail && (
-        <Image src={thumbnail} alt="" unoptimized width={400} height={600} />
-      )}
-      <span>▷ {(item.views || 0).toLocaleString("fr-FR")}</span>
-      <small>{item.title}</small>
-    </Link>
-  );
-}
+import { WebVideoGrid, type Item } from "./VideoGrid";
+import { VideoPicker, type SharedVideo } from "./messages/VideoPicker";
+import { VideoLink } from "./navigation/VideoNavigation";
+import './messages/messages.css';
+export { WebVideoGrid } from "./VideoGrid";
+export type { Item } from "./VideoGrid";
 type Library = {
   items: Item[];
   stats: {
@@ -115,7 +75,7 @@ export function ProfileHome({
       <header>
         <h2>@{profile.username}</h2>
         <button className="quiet" onClick={account}>
-          Compte ⚙
+          <Icon name="settings" size={20} /> Compte
         </button>
       </header>
       <div className="profile-identity">
@@ -157,6 +117,7 @@ export function ProfileHome({
             key={id}
             aria-current={tab === id ? "page" : undefined}
             onClick={() => {
+              if (tab === id) return;
               setData(null);
               setTab(id);
             }}
@@ -183,111 +144,44 @@ export function ProfileHome({
               {tab === "videos"
                 ? "vidéos"
                 : tab === "reposts"
-                  ? "republications"
-                  : "favoris"}{" "}
+                ? "republications"
+                : "favoris"}{" "}
               apparaîtront ici.
             </p>
           )}
           <small className="muted">Vues enregistrées par TALA.</small>
         </>
-      ) : (
+      ) : !error ? (
         <p role="status">Chargement…</p>
-      )}
+      ) : null}
     </section>
   );
 }
-export function WebSearch() {
-  const [query, setQuery] = useState(""),
-    [data, setData] = useState<{
-      videos: Item[];
-      creators: { username: string; displayName: string }[];
-      hashtags: string[];
-    } | null>(null),
-    [error, setError] = useState("");
-  const send = useCallback(async (url: string) => {
-    const response = await fetch(url, { cache: "no-store" });
-    const value = await response.json();
-    if (!response.ok)
-      throw new Error(value.message || "Recherche indisponible.");
-    return value;
-  }, []);
-  useEffect(() => {
-    let alive = true;
-    if (query.trim().length < 2) return;
-    const timer = setTimeout(() => {
-      void send("/api/community/search?q=" + encodeURIComponent(query.trim()))
-        .then((value) => {
-          if (alive) {
-            setData(value);
-            setError("");
-          }
-        })
-        .catch((e) => {
-          if (alive) setError(e.message);
-        });
-    }, 350);
-    return () => {
-      alive = false;
-      clearTimeout(timer);
-    };
-  }, [send, query]);
-  return (
-    <section className="profile-home">
-      <h1>Rechercher</h1>
-      <label className="field">
-        Créateurs, vidéos et hashtags
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => {
-            setData(null);
-            setQuery(e.target.value);
-          }}
-          placeholder="Un créateur, une découverte…"
-        />
-      </label>
-      {error && <p role="alert">{error}</p>}
-      {data && (
-        <>
-          <h2>Créateurs</h2>
-          {data.creators.map((p) => (
-            <Link
-              key={p.username}
-              className="space-person"
-              href={"/?creator=" + encodeURIComponent(p.username)}
-            >
-              <strong>{p.displayName}</strong>
-              <small>@{p.username}</small>
-            </Link>
-          ))}
-          <p>{data.hashtags.map((t) => "#" + t).join("  ")}</p>
-          <h2>Vidéos</h2>
-          <WebVideoGrid items={data.videos} send={send} />
-          {!data.videos.length && !data.creators.length && (
-            <p className="empty">Aucun résultat.</p>
-          )}
-        </>
-      )}
-    </section>
-  );
-}
+export { WebSearch } from "./search/WebSearch";
+
 type Message = {
   id: string;
   senderId: string;
   text: string;
   createdAt: string;
+  video?: ({ available: true } & SharedVideo) | { available: false } | null;
 };
 type Thread = {
   id: string;
   peer: { displayName: string; username: string };
   last: Message | null;
   unread: number;
+  status?: string;
+  incomingRequest?: boolean;
 };
 type Page = {
   me: string;
   peer: Thread["peer"];
   items: Message[];
   nextCursor: string | null;
+  status?: string;
+  incomingRequest?: boolean;
+  canSend?: boolean;
 };
 export function WebMessages({ send }: { send: Send }) {
   const [threads, setThreads] = useState<Thread[]>([]),
@@ -297,23 +191,37 @@ export function WebMessages({ send }: { send: Send }) {
     [text, setText] = useState(""),
     [error, setError] = useState(""),
     [sending, setSending] = useState(false);
-  const pending = useRef<{ clientId: string; text: string } | null>(null);
+  const [folder, setFolder] = useState<"inbox" | "requests">("inbox");
+  const [attachment, setAttachment] = useState<SharedVideo | null>(null),
+    [picking, setPicking] = useState(false);
+  const pending = useRef<{
+    clientId: string;
+    text: string;
+    videoId?: string;
+  } | null>(null);
+  const generation = useRef(0);
+  const invalidate = useCallback(() => {
+    generation.current++;
+  }, []);
   const active = useRef(selected),
     olderLoaded = useRef(false);
   function openThread(id: string) {
+    generation.current++;
     active.current = id;
     setPage(null);
     setText("");
+    setAttachment(null);
     pending.current = null;
     olderLoaded.current = false;
     setSelected(id);
   }
   const load = useCallback(async () => {
+    const version = ++generation.current;
     if (selected) {
       const value = (await send(
-        `/api/community/conversations/${selected}/messages`,
+        `/api/community/conversations/${selected}/messages`
       )) as Page;
-      if (active.current !== selected) return;
+      if (active.current !== selected || version !== generation.current) return;
       setPage((current) =>
         current && olderLoaded.current
           ? {
@@ -321,34 +229,38 @@ export function WebMessages({ send }: { send: Send }) {
               nextCursor: current.nextCursor,
               items: [
                 ...current.items.filter(
-                  (old) => !value.items.some((v) => v.id === old.id),
+                  (old) => !value.items.some((v) => v.id === old.id)
                 ),
                 ...value.items,
               ],
             }
-          : value,
+          : value
       );
-      await send(`/api/community/conversations/${selected}/read`, "PUT");
-    } else
-      setThreads(
-        ((await send("/api/community/me/conversations")) as { items: Thread[] })
-          .items,
-      );
+      if (!value.status || value.status === "accepted")
+        await send(`/api/community/conversations/${selected}/read`, "PUT");
+    } else {
+      const value = (await send("/api/community/me/conversations")) as {
+        items: Thread[];
+      };
+      if (version !== generation.current) return;
+      setThreads(value.items);
+    }
   }, [send, selected]);
   useEffect(() => {
     const initial = setTimeout(
       () => void load().catch((e) => setError(e.message)),
-      0,
+      0
     );
     const timer = setInterval(
       () => void load().catch((e) => setError(e.message)),
-      5000,
+      5000
     );
     return () => {
+      invalidate();
       clearTimeout(initial);
       clearInterval(timer);
     };
-  }, [load]);
+  }, [load, invalidate]);
   async function open(e: React.FormEvent) {
     e.preventDefault();
     try {
@@ -356,6 +268,7 @@ export function WebMessages({ send }: { send: Send }) {
         username: username.trim().replace(/^@/, ""),
       })) as { id: string };
       openThread(row.id);
+      setFolder('inbox');
       setUsername("");
       setError("");
     } catch (e) {
@@ -364,29 +277,64 @@ export function WebMessages({ send }: { send: Send }) {
   }
   async function write(e: React.FormEvent) {
     e.preventDefault();
-    if (!text.trim() || sending) return;
+    if (
+      (!text.trim() && !attachment) ||
+      sending ||
+      !page ||
+      page.canSend === false
+    )
+      return;
+    const thread = selected;
     setSending(true);
     try {
       const data =
-        pending.current?.text === text.trim()
+        pending.current?.text === text.trim() &&
+        pending.current?.videoId === attachment?.id
           ? pending.current
-          : { text: text.trim(), clientId: crypto.randomUUID() };
+          : {
+              text: text.trim(),
+              clientId: crypto.randomUUID(),
+              ...(attachment ? { videoId: attachment.id } : {}),
+            };
       pending.current = data;
       await send(
         `/api/community/conversations/${selected}/messages`,
         "POST",
-        data,
+        data
       );
+      if (active.current !== thread) return;
       pending.current = null;
       setText("");
+      setAttachment(null);
       setError("");
       await load();
     } catch (e) {
-      setError((e as Error).message);
+      if (active.current === thread) setError((e as Error).message);
     } finally {
       setSending(false);
     }
   }
+  async function decide(accept: boolean) {
+    if (sending) return;
+    const thread = selected;
+    setSending(true);
+    try {
+      await send(`/api/community/conversations/${thread}/request`, "PUT", {
+        accept,
+      });
+      if (active.current !== thread) return;
+      if (accept) { setFolder('inbox'); await load(); }
+      else openThread("");
+      setError("");
+    } catch (failure) {
+      if (active.current === thread) setError((failure as Error).message);
+    } finally {
+      setSending(false);
+    }
+  }
+  const displayed = threads.filter((thread) =>
+    folder === "requests" ? thread.incomingRequest : !thread.incomingRequest
+  );
   return (
     <section className="space-messages">
       <header>
@@ -404,12 +352,42 @@ export function WebMessages({ send }: { send: Send }) {
       )}
       {selected ? (
         <>
+          {page?.status === "pending" && (
+            <div className="notice">
+              <p>
+                {page.incomingRequest
+                  ? "Acceptez cette demande pour répondre. Le message reste non lu avant acceptation."
+                  : "Un premier message est autorisé. Attendez ensuite l’acceptation du destinataire."}
+              </p>
+              {page.incomingRequest && (
+                <div className="creator-actions">
+                  <button
+                    className="button"
+                    disabled={sending}
+                    onClick={() => void decide(true)}
+                  >
+                    Accepter la demande
+                  </button>
+                  <button
+                    className="quiet"
+                    disabled={sending}
+                    onClick={() => void decide(false)}
+                  >
+                    Refuser la demande
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+          {page?.status === "declined" && (
+            <p>Cette conversation n’est pas disponible.</p>
+          )}
           {page?.nextCursor && (
             <button
               className="quiet"
               onClick={() =>
                 void send(
-                  `/api/community/conversations/${selected}/messages?before=${page.nextCursor}`,
+                  `/api/community/conversations/${selected}/messages?before=${page.nextCursor}`
                 )
                   .then((value) => {
                     const older = value as Page;
@@ -422,7 +400,7 @@ export function WebMessages({ send }: { send: Send }) {
                             items: [...older.items, ...current.items],
                             nextCursor: older.nextCursor,
                           }
-                        : current,
+                        : current
                     );
                   })
                   .catch((e) => setError(e.message))
@@ -440,6 +418,14 @@ export function WebMessages({ send }: { send: Send }) {
                 }
               >
                 <p>{m.text}</p>
+                {m.video &&
+                  (m.video.available ? (
+                    <VideoLink id={m.video.id} className="quiet">
+                      Regarder « {m.video.title} »
+                    </VideoLink>
+                  ) : (
+                    <p className="muted">Vidéo indisponible</p>
+                  ))}
                 <small>
                   {new Date(m.createdAt).toLocaleTimeString("fr-FR", {
                     hour: "2-digit",
@@ -452,21 +438,63 @@ export function WebMessages({ send }: { send: Send }) {
               <p className="empty">Commencez la conversation.</p>
             )}
           </div>
-          <form onSubmit={write} className="space-write">
-            <textarea
-              aria-label="Votre message"
-              maxLength={2000}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder="Votre message…"
-            />
-            <button className="button" disabled={sending || !text.trim()}>
-              Envoyer
-            </button>
-          </form>
+          {!!page && page.canSend !== false && (
+            <div className="message-composer">
+              {attachment && (
+                <div className="notice">
+                  <p>Vidéo jointe : {attachment.title}</p>
+                  <button className="quiet" onClick={() => setAttachment(null)}>
+                    Retirer la vidéo jointe
+                  </button>
+                </div>
+              )}
+              <form onSubmit={write} className="space-write">
+                <button
+                  type="button"
+                  className="quiet"
+                  aria-label="Ajouter une vidéo"
+                  onClick={() => setPicking(true)}
+                >
+                  Vidéo
+                </button>
+                <textarea
+                  aria-label="Votre message"
+                  maxLength={2000}
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  placeholder="Votre message…"
+                />
+                <button
+                  className="button"
+                  disabled={sending || (!text.trim() && !attachment)}
+                >
+                  Envoyer
+                </button>
+              </form>
+            </div>
+          )}
         </>
       ) : (
         <>
+          <div
+            className="creator-actions"
+            role="group"
+            aria-label="Boîte de messages"
+          >
+            {(["inbox", "requests"] as const).map((value) => (
+              <button
+                className="quiet"
+                key={value}
+                aria-pressed={folder === value}
+                onClick={() => setFolder(value)}
+              >
+                {value === "inbox"
+                  ? "Conversations"
+                  : "Demandes · " +
+                    threads.filter((thread) => thread.incomingRequest).length}
+              </button>
+            ))}
+          </div>
           <form onSubmit={open} className="space-write">
             <input
               aria-label="Pseudonyme du destinataire"
@@ -477,7 +505,7 @@ export function WebMessages({ send }: { send: Send }) {
             />
             <button className="button">Ouvrir</button>
           </form>
-          {threads.map((t) => (
+          {displayed.map((t) => (
             <button
               className="space-person"
               key={t.id}
@@ -487,13 +515,32 @@ export function WebMessages({ send }: { send: Send }) {
                 {t.peer.displayName}
                 {t.unread > 0 ? " · " + t.unread + " non lu(s)" : ""}
               </strong>
-              <small>{t.last?.text || "Nouvelle conversation"}</small>
+              <small>
+                {t.status === "pending" && !t.incomingRequest
+                  ? "Demande envoyée · "
+                  : ""}
+                {t.last?.text || "Nouvelle conversation"}
+              </small>
             </button>
           ))}
-          {!threads.length && (
-            <p className="empty">Vos conversations privées apparaîtront ici.</p>
+          {!displayed.length && (
+            <p className="empty">
+              {folder === "requests"
+                ? "Aucune demande de message."
+                : "Vos conversations privées apparaîtront ici."}
+            </p>
           )}
         </>
+      )}
+      {picking && (
+        <VideoPicker
+          send={send}
+          close={() => setPicking(false)}
+          choose={(video) => {
+            setAttachment(video);
+            setPicking(false);
+          }}
+        />
       )}
     </section>
   );

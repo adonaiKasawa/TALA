@@ -26,8 +26,10 @@ const hash = value => createHash('sha256').update(value).digest('hex');
 async function freePort() { const server = createServer(); await new Promise(resolve => server.listen(0, '127.0.0.1', resolve)); const port = server.address().port; await new Promise(resolve => server.close(resolve)); return port; }
 async function start(target, env) {
   const child = fork(resolve('../scripts/client-test-service.mjs'), [target], { cwd: root, execPath: executable, env, stdio: ['ignore', 'pipe', 'pipe', 'ipc'] }); children.add(child);
+  child.stdout.resume();
   let errors = ''; child.stderr.on('data', data => { errors += data.toString(); });
-  await new Promise((resolve, reject) => { const timer = setTimeout(() => reject(new Error(`${target} non disponible`)), 30000); child.once('message', () => { clearTimeout(timer); resolve(); }); child.once('exit', code => { clearTimeout(timer); reject(new Error(`${target} : arrêt ${code}, ${errors.slice(0, 300)}`)); }); });
+  const startupTimeout = Number(process.env.TALA_E2E_STARTUP_TIMEOUT_MS) || 30000;
+  await new Promise((resolve, reject) => { const timer = setTimeout(() => reject(new Error(`${target} non disponible après ${startupTimeout} ms`)), startupTimeout); child.once('message', () => { clearTimeout(timer); resolve(); }); child.once('exit', code => { clearTimeout(timer); reject(new Error(`${target} : arrêt ${code}, ${errors.slice(0, 300)}`)); }); });
   return child;
 }
 async function stop(child) { if (!child || child.exitCode !== null) return; await new Promise(resolve => { const timer = setTimeout(() => { child.kill(); resolve(); }, 10000); child.once('exit', () => { clearTimeout(timer); resolve(); }); child.send('stop'); }); children.delete(child); }
@@ -87,7 +89,7 @@ try {
   await page.getByLabel('Nom affiché', { exact: true }).fill('Nadia de TALA'); await page.getByLabel('Pseudonyme', { exact: true }).fill(fixture.replaceAll('-', '_'));
   await page.getByLabel('Biographie', { exact: true }).fill('Des histoires, de la musique et des idées.'); await page.getByLabel('Pays (code à deux lettres)', { exact: true }).fill('CD');
   await page.getByLabel('Langues, séparées par des virgules').fill('fr, ln-CD'); await page.getByLabel('Profil privé', { exact: false }).check();
-  await page.getByRole('button', { name: 'Créer mon profil' }).click(); await expect(page.getByRole('heading', { name: 'Votre profil', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Créer mon profil' }).click(); await expect(page.getByRole('button', { name: 'Modifier le profil', exact: true })).toBeVisible();
   const current = await context.request.get(origin + '/api/session'); const sessionView = await current.json(); assert.equal(sessionView.profile.isPrivate, true); assert.ok(!JSON.stringify(sessionView).includes('refresh_token'));
   const sid = (await context.cookies()).find(cookie => cookie.name === 'tala_session'); assert.ok(sid.httpOnly); ids.add(hash(sid.value));
   const denied = await context.request.patch(origin + '/api/profile', { headers: { Origin: 'https://other.example', 'x-csrf-token': sessionView.csrf }, data: { bio: 'Intrusion' } }); assert.equal(denied.status(), 403);
@@ -102,10 +104,24 @@ try {
   apiService = await start('api', apiEnvironment); assert.equal((await context.request.get(origin + '/api/profile')).status(), 200);
   sourceFile=resolve('.local/'+fixture+'.mp4');
   execFileSync(apiEnv.FFMPEG_PATH,['-nostdin','-v','error','-y','-f','lavfi','-i','testsrc2=size=160x284:rate=24','-t','2','-c:v','libx264','-threads','2','-crf','0','-pix_fmt','yuv420p',sourceFile],{stdio:'pipe'});
-  await page.getByRole('button',{name:'Mes vidéos',exact:true}).click();
+  await page.getByRole('navigation', {name:'Mon espace'}).getByRole('button',{name:'Créer une vidéo',exact:true}).click();
+  const upload = page.getByRole('dialog', { name: 'Créer une vidéo', exact: true });
+  await expect(upload.getByRole('button', { name: /Déposez votre vidéo ici/ })).toBeVisible();
+  await page.screenshot({ path: '.local/tala-import-desktop.png' });
+  await upload.evaluate(dialog => {
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(new File(['fixture'], 'texte.txt', { type: 'text/plain' }));
+    dialog.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
+  });
+  await expect(upload.getByRole('alert')).toContainText('Choisissez un fichier vidéo');
+  await upload.evaluate((dialog, bytes) => {
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(new File([Uint8Array.from(bytes)], 'histoire-tala.mp4', { type: 'video/mp4' }));
+    dialog.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
+  }, Array.from(readFileSync(sourceFile)));
+  await page.getByRole('button',{name:'Suivant →',exact:true}).click();
   await page.getByLabel('Titre',{exact:true}).fill('Première histoire TALA');
-  await page.getByLabel('Fichier vidéo',{exact:true}).setInputFiles(sourceFile);
-  await page.getByRole('button',{name:'Envoyer la vidéo',exact:true}).click();
+  await page.getByRole('button',{name:'Envoyer ma vidéo',exact:true}).click();
   await expect(page.getByRole('button',{name:'Publier la vidéo',exact:true})).toBeVisible({timeout:60000});
   await page.getByRole('button',{name:'Voir la vidéo',exact:true}).click();
   await expect(page.locator('video')).toBeVisible();await expect.poll(()=>page.locator('video').evaluate(video=>video.readyState),{timeout:20000}).toBeGreaterThanOrEqual(2);
@@ -126,7 +142,7 @@ try {
   await page.setViewportSize({ width: 390, height: 844 }); await page.getByRole('button', { name: 'Mon profil', exact: true }).click(); await page.screenshot({ path: '.local/web-profile-mobile.png', fullPage: true });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.goto(`${origin}/profil/${fixture.replaceAll('-', '_')}`); await expect(page.getByText(/Ce profil est privé/)).toBeVisible(); await expect(page.getByText('Des histoires, de la musique et des idées.')).toHaveCount(0);
-  await page.goto(origin + '/compte'); await expect(page.getByRole('heading', { name: 'Votre profil', exact: true })).toBeVisible(); await page.getByRole('button', { name: 'Se déconnecter', exact: true }).click();
+  await page.goto(origin + '/compte'); await expect(page.getByRole('button', { name: 'Modifier le profil', exact: true })).toBeVisible(); await page.getByRole('button', { name: 'Se déconnecter', exact: true }).click();
   await page.waitForURL(issuer + '/session/end**'); const confirm = page.getByRole('button', { name: 'Confirmer la déconnexion' }); if (await confirm.isVisible()) await confirm.click(); await page.waitForURL(origin + '/');
   await page.goto(origin + '/auth/login'); await submitLogin(page, origin); await remember(context);
   await page.getByRole('button', { name: 'Compte et sécurité', exact: true }).click();
@@ -141,7 +157,8 @@ try {
   const codes = await page.locator('.recovery-codes code').allTextContents(); assert.equal(codes.length, 10);
   await page.getByRole('link', { name: 'J’ai conservé mes codes, me reconnecter' }).click(); await submitLogin(page, origin, codes[0]); await remember(context);
   await page.getByRole('button', { name: 'Compte et sécurité', exact: true }).click();
-  const change = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Mot de passe', exact: true }) });
+  await page.getByText('Mot de passe', {exact:true}).click();
+  const change = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Changer le mot de passe', exact: true }) });
   const nextPassword = 'NouvellePhraseClients!4567890';
   await change.getByLabel('Mot de passe actuel, si vous en avez un').fill(password); await change.getByLabel('Nouveau mot de passe').fill(nextPassword);
   await change.getByRole('button', { name: 'Enregistrer le nouveau mot de passe' }).click();

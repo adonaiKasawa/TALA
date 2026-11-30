@@ -1,3 +1,6 @@
+import { ProductShell } from "@/components/navigation/AppNavigation";
+import { VideoBackLink } from "@/components/navigation/VideoNavigation";
+import { Icon } from "@/components/Icon";
 import { Brand } from "@/components/Brand";
 import Link from "next/link";
 import { WatchVideo } from "@/components/WatchVideo";
@@ -9,14 +12,15 @@ export default async function Watch({
 }) {
   const { id } = await params;
   return (
-    <main className="public-profile">
+    <ProductShell active="" immersive><main className="watch-page">
       <header>
-        <Link className="brand" href="/">
+        <span className="watch-section-label"><Icon name="play" size={16} />Lecture</span>
+        <Link className="brand watch-mobile-brand" href="/" aria-label="TALA — Accueil">
           <Brand />
         </Link>
-        <Link href="/compte">Mon espace</Link>
+        <nav aria-label="Navigation vidéo"><VideoBackLink id={id} /><Link href="/compte">Mon espace</Link></nav>
       </header>
       <WatchVideo id={id} />
-    </main>
+    </main></ProductShell>
   );
 }

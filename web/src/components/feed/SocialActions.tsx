@@ -1,7 +1,25 @@
 "use client";
 import { Icon } from "@/components/Icon";
-import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { createPortal } from "react-dom";
+import { useDismissible } from "../ui/useDismissible";
+import { Comments } from "./Comments";
 import type { FeedItem, Send } from "./api";
+const sidebarQuery = "(min-width: 1251px)";
+function subscribeSidebar(changed: () => void) {
+  const media = window.matchMedia(sidebarQuery);
+  media.addEventListener("change", changed);
+  return () => media.removeEventListener("change", changed);
+}
+const sidebarVisible = () => window.matchMedia(sidebarQuery).matches;
+const serverSidebarVisible = () => false;
 type Summary = {
   likes: number;
   liked: boolean;
@@ -10,30 +28,45 @@ type Summary = {
   own: boolean;
   canInteract: boolean;
 };
-type Comment = {
-  id: string;
-  text: string;
-  parentId: string | null;
-  createdAt: string;
-  author: { username: string; displayName: string };
-  canDelete: boolean;
-};
 export function SocialActions({
   item,
   send,
   removed,
   panelChanged,
+  commentsTarget,
+  onCommentsRequest,
+  inline = false,
 }: {
   item: FeedItem;
   send: Send;
   removed: () => void;
   panelChanged: (open: boolean) => void;
+  commentsTarget?: HTMLElement | null;
+  onCommentsRequest?: () => boolean;
+  inline?: boolean;
 }) {
+  const wide = useSyncExternalStore(
+    subscribeSidebar,
+    sidebarVisible,
+    serverSidebarVisible,
+  );
+  const docked = wide && !!commentsTarget;
+  const commentsButton = useRef<HTMLButtonElement>(null);
   const [summary, setSummary] = useState<Summary | null>(null),
     [notice, setNotice] = useState(""),
     [pending, setPending] = useState(false),
     [comments, setComments] = useState(false),
     [more, setMore] = useState(false);
+  const menuRoot = useDismissible<HTMLDivElement>(more, () => setMore(false));
+  useEffect(() => {
+    panelChanged(comments && !docked);
+    return () => panelChanged(false);
+  }, [comments, docked, panelChanged]);
+  function closeComments() {
+    setComments(false);
+    // The native modal makes the page inert until React unmounts it.
+    requestAnimationFrame(() => commentsButton.current?.focus());
+  }
   const load = useCallback(
     async () => setSummary(await send<Summary>(`/videos/${item.id}/social`)),
     [item.id, send],
@@ -73,8 +106,13 @@ export function SocialActions({
     }
   }
   return (
-    <div className="social-actions">
+    <div ref={menuRoot} className={"social-actions" + (inline ? " social-actions-inline" : "")}>
+      <a className="social-creator" href={"/profil/" + item.creator.username} aria-label={"Profil de " + item.creator.displayName} title={item.creator.displayName}>
+        {item.creator.avatarUrl ? <Image src={item.creator.avatarUrl} alt="" width={44} height={44} unoptimized /> : item.creator.username[0]?.toUpperCase()}
+      </a>
+      {summary && !summary.own && <button className="social-follow" title={summary.following ? "Se désabonner" : "S’abonner"} aria-label={summary.following ? "Se désabonner" : "S’abonner"} aria-pressed={summary.following} disabled={pending} onClick={() => void act(() => send(`/creators/${item.creator.username}/relations/follow`, summary.following ? "DELETE" : "PUT"))}><Icon name={summary.following ? "user" : "plus"} size={18} /></button>}
       <button
+        title="J’aime"
         aria-pressed={summary?.liked || false}
         disabled={pending}
         onClick={() =>
@@ -87,10 +125,35 @@ export function SocialActions({
         }
       >
         <Icon name="heart" />
-        <span>{summary?.likes || 0}</span>
+        <span>{summary ? summary.likes : "—"}</span>
         <span className="sr-only">J’aime</span>
       </button>
       <button
+        title="Commentaires"
+        ref={commentsButton}
+        aria-expanded={comments}
+        onClick={() => {
+          if (onCommentsRequest?.()) return;
+          setComments(true);
+        }}
+      >
+        <Icon name="comment" />
+        <span className="sr-only">Commentaires</span>
+      </button>
+      <button
+        title="Partager"
+        onClick={() =>
+          void share().catch((e) => {
+            if (e.name !== "AbortError")
+              setNotice("Copie impossible. Utilisez le lien de lecture.");
+          })
+        }
+      >
+        <Icon name="share" />
+        <span className="sr-only">Partager</span>
+      </button>
+      <button
+        title={summary?.saved ? "Enregistrée" : "Enregistrer"}
         aria-pressed={summary?.saved || false}
         disabled={pending}
         onClick={() =>
@@ -107,32 +170,12 @@ export function SocialActions({
           {summary?.saved ? "Enregistrée" : "Enregistrer"}
         </span>
       </button>
-      <button
-        onClick={() => {
-          setComments(true);
-          panelChanged(true);
-        }}
-      >
-        <Icon name="comment" />
-        <span className="sr-only">Commentaires</span>
-      </button>
-      <button
-        onClick={() =>
-          void share().catch((e) => {
-            if (e.name !== "AbortError")
-              setNotice("Copie impossible. Utilisez le lien de lecture.");
-          })
-        }
-      >
-        <Icon name="share" />
-        <span className="sr-only">Partager</span>
-      </button>
-      <button aria-expanded={more} onClick={() => setMore((v) => !v)}>
+      <button data-disclosure-trigger title="Options" aria-expanded={more} onClick={() => setMore((v) => !v)}>
         <Icon name="more" />
         <span className="sr-only">Options</span>
       </button>
       {more && (
-        <div className="feed-more">
+        <div data-disclosure-panel className="feed-more">
           {!summary?.own && (
             <button
               aria-pressed={summary?.following || false}
@@ -147,9 +190,7 @@ export function SocialActions({
               }
             >
               <Icon name="plus" />
-              <span>
-                {summary?.following ? "Abonné" : "S’abonner"}
-              </span>
+              <span>{summary?.following ? "Abonné" : "S’abonner"}</span>
             </button>
           )}
 
@@ -242,157 +283,15 @@ export function SocialActions({
           {!summary?.canInteract && <a href="/auth/login">Se connecter</a>}
         </p>
       )}
-      {comments && (
-        <Comments
-          item={item}
-          send={send}
-          close={() => {
-            setComments(false);
-            panelChanged(false);
-          }}
-        />
-      )}
-    </div>
-  );
-}
-function Comments({
-  item,
-  send,
-  close,
-}: {
-  item: FeedItem;
-  send: Send;
-  close: () => void;
-}) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const el = dialog.current;
-    el?.showModal();
-    return () => el?.close();
-  }, []);
-  const [rows, setRows] = useState<Comment[]>([]),
-    [cursor, setCursor] = useState<string | null>(null),
-    [text, setText] = useState(""),
-    [reply, setReply] = useState<Comment | null>(null),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
-  const load = useCallback(
-    async (after?: string) => {
-      const page = await send<{ items: Comment[]; nextCursor: string | null }>(
-        `/videos/${item.id}/comments${after ? "?cursor=" + encodeURIComponent(after) : ""}`,
-      );
-      setRows((old) => (after ? [...old, ...page.items] : page.items));
-      setCursor(page.nextCursor);
-    },
-    [send, item.id],
-  );
-  useEffect(() => {
-    let alive = true;
-    send<{ items: Comment[]; nextCursor: string | null }>(
-      `/videos/${item.id}/comments`,
-    )
-      .then((r) => {
-        if (alive) {
-          setRows(r.items);
-          setCursor(r.nextCursor);
-        }
-      })
-      .catch((e) => {
-        if (alive) setError(e.message);
-      });
-    return () => {
-      alive = false;
-    };
-  }, [item.id, send]);
-  return (
-    <dialog
-      ref={dialog}
-      className="feed-panel"
-      aria-label="Commentaires"
-      onCancel={(e) => {
-        e.preventDefault();
-        close();
-      }}
-    >
-      <header>
-        <h2>Commentaires</h2>
-        <button autoFocus onClick={close}>
-          Fermer les commentaires
-        </button>
-      </header>
-      {error && <p role="alert">{error}</p>}
-      {!rows.length && <p>Aucun commentaire pour le moment.</p>}
-      <ol>
-        {rows.map((c) => (
-          <li key={c.id} className={c.parentId ? "comment-reply" : ""}>
-            <a href={"/?creator=" + c.author.username}>@{c.author.username}</a>
-            {c.parentId && <small> · En réponse à un commentaire</small>}
-            <p>{c.text}</p>
-            {!c.parentId && (
-              <button onClick={() => setReply(c)}>Répondre</button>
-            )}
-            {c.canDelete && (
-              <button
-                onClick={() => {
-                  if (confirm("Supprimer ce commentaire et ses réponses ?"))
-                    void send(`/videos/${item.id}/comments/${c.id}`, "DELETE")
-                      .then(() => load())
-                      .catch((e) => setError(e.message));
-                }}
-              >
-                Supprimer le commentaire
-              </button>
-            )}
-          </li>
+      {comments &&
+        (docked && commentsTarget ? (
+          createPortal(
+            <Comments id={item.id} creator={item.creator.username} send={send} close={closeComments} canInteract={summary?.canInteract} inline />,
+            commentsTarget,
+          )
+        ) : (
+          <Comments id={item.id} creator={item.creator.username} send={send} close={closeComments} canInteract={summary?.canInteract} />
         ))}
-      </ol>
-      {cursor && (
-        <button
-          onClick={() => void load(cursor).catch((e) => setError(e.message))}
-        >
-          Voir plus de commentaires
-        </button>
-      )}
-      <form
-        onSubmit={async (e) => {
-          e.preventDefault();
-          if (busy) return;
-          setBusy(true);
-          try {
-            await send(`/videos/${item.id}/comments`, "POST", {
-              text,
-              ...(reply ? { parentId: reply.id } : {}),
-            });
-            setText("");
-            setReply(null);
-            await load();
-            setError("");
-          } catch (failure) {
-            setError((failure as Error).message);
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        {reply && (
-          <p>
-            Réponse à @{reply.author.username}{" "}
-            <button type="button" onClick={() => setReply(null)}>
-              Annuler la réponse
-            </button>
-          </p>
-        )}
-        <label>
-          Votre commentaire
-          <textarea
-            required
-            maxLength={1000}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
-        </label>
-        <button disabled={busy}>Publier le commentaire</button>
-      </form>
-    </dialog>
+    </div>
   );
 }

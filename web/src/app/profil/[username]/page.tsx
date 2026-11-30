@@ -1,9 +1,11 @@
+import { ProductShell } from "@/components/navigation/AppNavigation";
 import { Brand } from "@/components/Brand";
 import Link from "next/link";
 import Image from "next/image";
 import { config } from "@/lib/config";
 import type { Profile } from "@/components/types";
 import { CreatorConnections } from "@/components/feed/CreatorConnections";
+import { CreatorVideos } from "@/components/feed/CreatorVideos";
 export const dynamic = "force-dynamic";
 export default async function PublicProfile({
   params,
@@ -20,7 +22,7 @@ export default async function PublicProfile({
     if (result.ok) profile = await result.json();
   } catch {}
   return (
-    <main className="welcome">
+    <ProductShell active="profile"><main className="public-profile">
       <header>
         <Link className="brand" href="/">
           <Brand />
@@ -68,7 +70,7 @@ export default async function PublicProfile({
               </>
             )}
             {!profile.isPrivate && (
-              <CreatorConnections username={profile.username} />
+              <CreatorConnections key={profile.username} username={profile.username} />
             )}
           </>
         ) : (
@@ -80,6 +82,7 @@ export default async function PublicProfile({
           </>
         )}
       </section>
-    </main>
+      {profile && !profile.isPrivate && <CreatorVideos key={profile.username} username={profile.username} />}
+    </main></ProductShell>
   );
 }

@@ -1,3 +1,4 @@
+import { detailFlow } from './video-detail-flow.mjs';
 import { expect } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -42,11 +43,12 @@ export async function feedFlow({ page, context, origin, business, mediaRoot, fix
   await page.locator('.feed-preferences summary').click();
   await page.screenshot({path:'.local/web-feed-desktop.png',fullPage:true});
   await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:'.local/web-feed-mobile.png',fullPage:true});await page.setViewportSize({width:1440,height:1000});
-  for(const width of [320,768,1024,1440]){await page.setViewportSize({width,height:1000});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
+  for(const width of [320,375,390,430,768,1024,1280,1440,1920]){await page.setViewportSize({width,height:1000});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
+  await detailFlow({page, context, origin, id:first.id, username:fixture.replaceAll('-','_'), headers, business});
   await page.goto(origin+'/?panel=history');await expect(page.getByRole('heading',{name:'Votre historique',exact:true})).toBeVisible();await expect(page.getByRole('link',{name:/Première histoire TALA — Reprendre/})).toBeVisible();
   await page.goto(origin+'/?mode=saved');await expect(page.locator(`[data-video-id="${first.id}"]`)).toBeVisible();
   await context.request.delete(origin+'/api/videos/'+second,{headers});
   await context.request.patch(origin+'/api/profile',{headers,data:{isPrivate:true}});
-  await page.goto(origin+'/compte?onglet=videos');await page.getByRole('button',{name:'Ouvrir',exact:true}).click();
+  await page.goto(origin+'/compte?onglet=videos');await page.getByRole('button',{name:'Fermer la création',exact:true}).click();await page.getByRole('button',{name:'Ouvrir',exact:true}).click();
   await expect(page.getByRole('button',{name:'Supprimer la vidéo',exact:true})).toBeVisible();
 }

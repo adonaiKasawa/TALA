@@ -4,6 +4,7 @@ import type { FeedItem, Send } from "./api";
 import { FeedPlayer } from "./FeedPlayer";
 import { SocialActions } from "./SocialActions";
 import { WatchTracker } from "./watch-tracker";
+import { VideoDetails } from "./VideoDetails";
 export function FeedCard({
   item,
   active,
@@ -13,6 +14,7 @@ export function FeedCard({
   signedIn,
   initialPosition,
   removed,
+  commentsTarget,
 }: {
   item: FeedItem;
   active: boolean;
@@ -22,12 +24,12 @@ export function FeedCard({
   signedIn: boolean;
   initialPosition?: number;
   removed: () => void;
+  commentsTarget?: HTMLElement | null;
 }) {
   const tracker = useRef<WatchTracker | null>(null),
     position = useRef(initialPosition || 0),
     previous = useRef(0);
-  const [audio, setAudio] = useState(false),
-    [panel, setPanel] = useState(false);
+  const [panel, setPanel] = useState(false);
   useEffect(() => {
     if (!active || !signedIn) return;
     let alive = true;
@@ -57,10 +59,13 @@ export function FeedCard({
       className="feed-card"
       data-video-id={item.id}
       aria-label={item.title}
+      inert={!active}
     >
       <FeedPlayer
         id={item.id}
+        longForm={item.kind === 'long'}
         active={active && !panel}
+        keepLoaded={active && panel}
         preload={preload}
         saver={saver}
         initialPosition={initialPosition}
@@ -81,54 +86,14 @@ export function FeedCard({
           if (active) tracker.current?.emit(event);
         }}
       />
-      <div className="feed-caption">
-        <a href={"/profil/" + item.creator.username} className="feed-creator">
-          @{item.creator.username}
-        </a>
-        <h2>{item.title}</h2>
-        <p>{item.description}</p>
-        <div className="feed-tags">
-          {item.hashtags.map((tag) => (
-            <a
-              key={tag}
-              href={"/?tag=" + encodeURIComponent(tag) + "&kind=" + item.kind}
-            >
-              #{tag}
-            </a>
-          ))}
-        </div>
-        <div className="feed-tags">
-          {Array.from(
-            new Set(
-              Array.from(
-                item.description.matchAll(/@([a-zA-Z0-9_]{3,30})/g),
-                (m) => m[1],
-              ),
-            ),
-          )
-            .slice(0, 10)
-            .map((name) => (
-              <a key={name} href={"/profil/" + name}>
-                @{name}
-              </a>
-            ))}
-        </div>
-        <button onClick={() => setAudio((v) => !v)} aria-expanded={audio}>
-          ♫ {item.audio.label} · @{item.audio.creator}
-        </button>
-        {audio && (
-          <p>
-            Audio de cette vidéo, attribué à @{item.audio.creator}.{" "}
-            <a href={"/?creator=" + item.creator.username}>Voir le créateur</a>
-          </p>
-        )}
-      </div>
+      <VideoDetails item={item} />
       {active && (
         <SocialActions
           item={item}
           send={send}
           removed={removed}
           panelChanged={setPanel}
+          commentsTarget={commentsTarget}
         />
       )}
     </article>

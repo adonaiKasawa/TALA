@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { NetworkStatus } from "@/components/NetworkStatus";
+import { NavigationProvider } from "@/components/navigation/AppNavigation";
 import "./styles.css";
+import "../components/space.css";
+import "./premium.css";
 
 export const metadata: Metadata = {
   title: "TALA — Chaque regard compte.",
@@ -17,7 +20,7 @@ export default function RootLayout({
     <html lang="fr">
       <body>
         <NetworkStatus />
-        {children}
+        <NavigationProvider>{children}</NavigationProvider>
       </body>
     </html>
   );

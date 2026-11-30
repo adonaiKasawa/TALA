@@ -3,6 +3,7 @@ import { config } from "@/lib/config";
 import { accessToken } from "@/lib/oidc";
 import { json, readBody, sessionRequest, upstream } from "@/lib/http";
 function path(parts: string[], method: string) {
+  if (parts.length === 1 && parts[0] === 'transition-preview' && method === 'POST') return '/videos/transition-preview';
   if (!parts.length)
     return method === "GET"
       ? "/me/videos"
@@ -16,7 +17,7 @@ function path(parts: string[], method: string) {
     return "/videos/" + parts[0];
   if (
     parts.length === 2 &&
-    ((method === "PUT" && ["content", "overlay"].includes(parts[1])) ||
+    ((method === "PUT" && ["content", "overlay", "cover"].includes(parts[1])) ||
       (method === "GET" && parts[1] === "playback") ||
       (method === "POST" &&
         ["complete", "publish", "unpublish", "retry"].includes(parts[1])))
@@ -32,7 +33,7 @@ async function handle(
   if (!target) return json({ message: "Route indisponible." }, 404);
   return sessionRequest(req, async (session) => {
     if (req.method === "PUT") {
-      const overlay = target.endsWith("/overlay");
+      const overlay = target.endsWith("/overlay") || target.endsWith("/cover");
       const offset = req.headers.get("upload-offset");
       if (!overlay && (!offset || !/^\d{1,10}$/.test(offset)))
         return json({ message: "Position d’envoi invalide." }, 400);
@@ -91,7 +92,7 @@ async function handle(
       req.body
     ) {
       try {
-        body = await readBody(req);
+        body = await readBody(req, target === '/videos/transition-preview' ? 196608 : 32768);
       } catch {
         return json({ message: "Vérifiez le formulaire." }, 400);
       }
