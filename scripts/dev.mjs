@@ -14,8 +14,8 @@ const portable = resolve(
 const runtime = process.release.lts
   ? process.execPath
   : existsSync(portable)
-    ? portable
-    : undefined;
+  ? portable
+  : undefined;
 if (!runtime) throw new Error("Installer Node.js 24 LTS.");
 const auth = parse(readFileSync(resolve(root, "authserver/.env")));
 const api = parse(readFileSync(resolve(root, "api/.env")));
@@ -37,7 +37,6 @@ for (const port of [3000, 4000, 4001, 1025, 8025]) {
 for (const file of [
   "authserver/dist/main.js",
   "api/dist/main.js",
-  "web/.next/BUILD_ID",
   "web/.env.local",
   ".local/mailpit/mailpit.exe",
 ]) {
@@ -62,7 +61,7 @@ function stop(code = 0) {
   }
 }
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => stop());
-function launch(executable, args, cwd, extra = {}) {
+function launch(executable, args, cwd, extra = {}, persistent = true) {
   const child = spawn(executable, args, {
     cwd: resolve(root, cwd),
     env: { ...process.env, ...extra },
@@ -78,10 +77,36 @@ function launch(executable, args, cwd, extra = {}) {
   });
   child.on("exit", (code) => {
     children.delete(child);
-    if (!stopping) stop(code || 1);
+    if (!stopping && persistent) stop(code || 1);
   });
   return child;
 }
+const webEnvironment = {
+  NODE_ENV: "production",
+  NEXT_DIST_DIR: ".next",
+  ALLOW_LOCAL_HTTP: "true",
+  NEXT_TELEMETRY_DISABLED: "1",
+};
+console.log("Compilation du web TALA à partir des sources actuelles…");
+const webBuild = launch(
+  runtime,
+  ["node_modules/next/dist/bin/next", "build"],
+  "web",
+  webEnvironment,
+  false,
+);
+await new Promise((done, reject) => {
+  webBuild.once("error", reject);
+  webBuild.once("exit", (code) => {
+    if (code === 0 && !stopping) done();
+    else
+      reject(
+        new Error(
+          "Compilation web interrompue ou échouée. Aucun service TALA n’a été démarré.",
+        ),
+      );
+  });
+});
 launch(
   resolve(root, ".local/mailpit/mailpit.exe"),
   [
@@ -124,12 +149,10 @@ launch(
   runtime,
   ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", "3000"],
   "web",
-  {
-    NODE_ENV: "production",
-    ALLOW_LOCAL_HTTP: "true",
-    NEXT_TELEMETRY_DISABLED: "1",
-  },
+  webEnvironment,
 );
 console.log(
-  `TALA local : http://localhost:3000 — Emails : http://localhost:8025 — Worker média ${api.MEDIA_ENABLED === "true" ? "actif" : "désactivé"} — Ctrl+C pour arrêter les services.`,
+  `TALA local : http://localhost:3000 — Emails : http://localhost:8025 — Worker média ${
+    api.MEDIA_ENABLED === "true" ? "actif" : "désactivé"
+  } — Ctrl+C pour arrêter les services.`,
 );

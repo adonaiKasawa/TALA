@@ -4,6 +4,19 @@ cd "C:\Users\Mbulaa\ADONAIMBULA\projet\Vone"
 
 node .\scripts\dev.mjs
 
+ARRETER TOUS LES SERVICES TALA
+
+# Web, AuthServer, API, worker video, Mailpit, Metro et emulateur Medium_Phone_API_35.
+# A executer dans PowerShell, depuis n'importe quel terminal :
+cd "C:\Users\Mbulaa\ADONAIMBULA\projet\Vone"
+node .\scripts\stop.mjs
+
+# Voir les processus qui seraient arretes, sans les arreter :
+node .\scripts\stop.mjs --dry-run
+
+# PostgreSQL reste actif. Les ports 3000 (Next) et 8081 (Metro) sont reserves a TALA ici.
+# Dans le terminal du lanceur, Ctrl+C arrete aussi les services du lanceur.
+
 
 
 
@@ -36,3 +49,18 @@ $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
 
 # Ouvrir TALA
 & "$env:ANDROID_HOME\platform-tools\adb.exe" shell am start -n com.talamobile/.MainActivity
+
+
+COMPTES DE TEST TALA (créés le 09/11/2026, email vérifié, connexion OIDC testée)
+
+Compte 1
+  email         : tala.qa1@example.com
+  pseudonyme    : @talaqa1
+  mot de passe  : TalaQa1!Secure#2026
+
+Compte 2
+  email         : tala.qa2@example.com
+  pseudonyme    : @talaqa2
+  mot de passe  : TalaQa2!Secure#2026
+
+Emails de vérification consultables sur Mailpit local : http://127.0.0.1:8025

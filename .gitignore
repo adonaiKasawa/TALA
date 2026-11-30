@@ -1,4 +1,5 @@
 .previous-attempt/
+/archives/
 **/node_modules/
 **/dist/
 **/.env
@@ -10,3 +11,6 @@
 authserver/src/generated/
 api/src/generated/
 /scripts/mcp_servers.txt
+**/google-services.json
+**/GoogleService-Info.plist
+**/firebase-service-account*.json
