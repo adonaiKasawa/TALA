@@ -1,4 +1,5 @@
-export type TimedText = { text: string; start: number; end: number };
+import { textStyles, type TextAnimation, type TextStyleId } from './text-motion.js';
+export type TimedText = { text: string; start: number; end: number; animation?: TextAnimation; style?: TextStyleId };
 
 function clock(seconds: number) {
   const cs = Math.round(seconds * 100);
@@ -12,14 +13,23 @@ export function timedTextAss(
   height: number,
 ) {
   const fontSize = Math.max(8, Math.min(height * 0.052, width * 0.08));
-  const events = layers.map(({ text, start, end }) => {
+  const events = layers.map(({ text, start, end, animation, style }) => {
     // Keep input as visible text. ASS tag braces and escape codes have syntax.
     const safe = text
       .replace(/[\u0000-\u001f\u007f]/g, ' ')
       .replace(/\\/g, '＼')
       .replace(/\{/g, '｛')
       .replace(/\}/g, '｝');
-    return `Dialogue: 0,${clock(start)},${clock(end)},TALA,,0,0,0,,${safe}`;
+    const ms = Math.round(Math.min(.3, (end - start) / 2) * 1000);
+    const x = Math.round(width / 2), y = Math.round(height * .88);
+    const bgr = (hex: string) => hex.slice(5,7) + hex.slice(3,5) + hex.slice(1,3);
+    const preset = textStyles.find(item => item.id === style);
+    let tags = preset ? `\\1c&H${bgr(preset.color)}&\\3c&H${bgr(preset.outline)}&\\bord${preset.border}\\shad${preset.shadow}\\i${Number(preset.italic)}` : '';
+    if (animation && animation !== 'none') tags += `\\fad(${ms},${ms})`;
+    if (animation === 'pop' || animation === 'grow') { const scale = animation === 'pop' ? 65 : 20; tags += `\\fscx${scale}\\fscy${scale}\\t(0,${ms},\\fscx100\\fscy100)`; }
+    if (animation === 'rise') tags += `\\move(${x},${Math.round(y + height * .04)},${x},${y},0,${ms})`;
+    if (animation === 'slide') tags += `\\move(${Math.round(x - width * .12)},${y},${x},${y},0,${ms})`;
+    return `Dialogue: 0,${clock(start)},${clock(end)},TALA,,0,0,0,,${tags ? '{' + tags + '}' : ''}${safe}`;
   });
   return [
     '[Script Info]',

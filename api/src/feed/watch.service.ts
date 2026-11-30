@@ -12,6 +12,8 @@ import { z } from 'zod';
 import { lockActiveVideo } from '../videos/video-lock.js';
 import { rankingFeatures } from './ranking.js';
 import { profileVisibility } from './visibility.js';
+import { resumePosition } from './playback-progress.js';
+import { recordWatch } from '../creator/metrics.js';
 
 @Injectable()
 export class WatchService implements OnModuleInit, OnModuleDestroy {
@@ -125,6 +127,11 @@ export class WatchService implements OnModuleInit, OnModuleDestroy {
           positionMs: row.positionMs,
         },
       });
+      await recordWatch(tx, video.profileId, video.id, body.watchedMs - session.watchedMs, counted && !session.viewCounted);
+      if (video.kind === 'long') {
+        const progress = { positionMs: row.positionMs, completed: body.event === 'complete' && row.positionMs >= duration - 1000 };
+        await tx.playbackProgress.upsert({ where: { profileId_videoId: { profileId: me.id, videoId: video.id } }, create: { profileId: me.id, videoId: video.id, ...progress }, update: progress });
+      }
       return { accepted: true, sequence: row.sequence };
     });
   }
@@ -166,9 +173,27 @@ export class WatchService implements OnModuleInit, OnModuleDestroy {
         })),
     };
   }
+  async progress(videoId: string, actor: Principal) {
+    const video = await this.feed.requireReadable(videoId, actor);
+    const me = (await this.feed.viewer(actor, true))!;
+    const value = await this.feed.db.playbackProgress.findUnique({ where: { profileId_videoId: { profileId: me.id, videoId } } });
+    const positionMs = value?.positionMs || 0;
+    return { positionMs, completed: value?.completed || false, resumePositionMs: resumePosition(positionMs, Math.round((video.duration || 0) * 1000), value?.completed || false) };
+  }
+  async saveProgress(videoId: string, body: { positionMs: number; completed: boolean }, actor: Principal) {
+    const video = await this.feed.requireReadable(videoId, actor);
+    const me = (await this.feed.viewer(actor, true))!;
+    const duration = Math.round((video.duration || 0) * 1000);
+    if (body.positionMs > duration + 1000 || (body.completed && body.positionMs < duration - 1000))
+      throw new BadRequestException('Position de lecture incohérente.');
+    const data = { positionMs: Math.min(duration, body.positionMs), completed: body.completed };
+    await this.feed.db.playbackProgress.upsert({ where: { profileId_videoId: { profileId: me.id, videoId } }, create: { profileId: me.id, videoId, ...data }, update: data });
+    return { saved: true };
+  }
   async clear(actor: Principal) {
     const me = (await this.feed.viewer(actor, true))!;
     await this.feed.db.watchSession.deleteMany({ where: { profileId: me.id } });
+    await this.feed.db.playbackProgress.deleteMany({ where: { profileId: me.id } });
     return { deleted: true };
   }
 }

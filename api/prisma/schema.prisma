@@ -31,6 +31,7 @@ model Profile {
   reactions   VideoReaction[]
   comments    VideoComment[]
   watchSessions WatchSession[]
+  playbackProgress PlaybackProgress[]
   relationsFrom CreatorRelation[] @relation("relationFrom")
   relationsTo CreatorRelation[] @relation("relationTo")
   collections Collection[]
@@ -41,6 +42,13 @@ model Profile {
   directThreadsLeft DirectThread[] @relation("directLeft")
   directThreadsRight DirectThread[] @relation("directRight")
   directMessages DirectMessage[]
+  receivedNotifications Notification[] @relation("notificationRecipient")
+  authoredNotifications Notification[] @relation("notificationActor")
+  notificationPreferences NotificationPreference[]
+  pushDevices PushDevice[]
+  creatorMetrics CreatorVideoDay[]
+  acquiredFollowers CreatorAcquisition[] @relation("acquisitionCreator")
+  acquisitionEvents CreatorAcquisition[] @relation("acquisitionFollower")
   @@unique([issuer, subject])
 }
 
@@ -49,6 +57,8 @@ model DirectThread {
   pairKey String @unique
   leftId String
   rightId String
+  status String @default("accepted") @db.VarChar(12)
+  requestFromId String?
   left Profile @relation("directLeft", fields: [leftId], references: [id], onDelete: Cascade)
   right Profile @relation("directRight", fields: [rightId], references: [id], onDelete: Cascade)
   updatedAt DateTime @default(now())
@@ -63,6 +73,7 @@ model DirectMessage {
   senderId String
   clientId String
   text String @db.VarChar(2000)
+  videoId String?
   createdAt DateTime @default(now())
   readAt DateTime?
   thread DirectThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
@@ -152,6 +163,9 @@ model Video {
   reactions          VideoReaction[]
   comments           VideoComment[]
   watchSessions      WatchSession[]
+  playbackProgress   PlaybackProgress[]
+  notifications      Notification[]
+  creatorMetrics     CreatorVideoDay[]
   captions           VideoCaption[]
   reposts            Repost[]
   sound              Sound? @relation(fields: [soundId], references: [id], onDelete: SetNull)
@@ -206,6 +220,7 @@ model VideoComment {
   replies VideoComment[] @relation("replies")
   likes CommentLike[]
   videoReplies Video[] @relation("videoReplies")
+  notifications Notification[]
   createdAt DateTime @default(now())
   @@index([videoId, createdAt, id])
 }
@@ -241,6 +256,111 @@ model WatchEvent {
   createdAt DateTime @default(now())
   session WatchSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   @@id([sessionId, sequence])
+}
+
+model PlaybackProgress {
+  profileId String
+  videoId String
+  positionMs Int @default(0)
+  completed Boolean @default(false)
+  updatedAt DateTime @updatedAt
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  video Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  @@id([profileId, videoId])
+  @@index([updatedAt])
+}
+
+// Aggregates contain no viewer identity and survive clearing watch history.
+model CreatorVideoDay {
+  creatorId String
+  videoId String
+  day DateTime @db.Date
+  views Int @default(0)
+  watchedMs BigInt @default(0)
+  creator Profile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  video Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  @@id([videoId, day])
+  @@index([creatorId, day])
+  @@index([day])
+}
+
+model CreatorAcquisition {
+  id String @id @default(uuid())
+  creatorId String
+  followerId String
+  createdAt DateTime @default(now())
+  creator Profile @relation("acquisitionCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  follower Profile @relation("acquisitionFollower", fields: [followerId], references: [id], onDelete: Cascade)
+  @@index([creatorId, createdAt, followerId])
+  @@index([followerId])
+  @@index([createdAt])
+}
+
+model CreatorAnalyticsState {
+  id String @id
+  startedAt DateTime @default(now())
+}
+
+model Notification {
+  id String @id @default(uuid())
+  recipientId String
+  actorId String?
+  kind String
+  action String @default("created")
+  dedupeKey String @unique
+  videoId String?
+  commentId String?
+  inApp Boolean @default(true)
+  readAt DateTime?
+  createdAt DateTime @default(now())
+  recipient Profile @relation("notificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  actor Profile? @relation("notificationActor", fields: [actorId], references: [id], onDelete: Cascade)
+  video Video? @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  comment VideoComment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  deliveries PushDelivery[]
+  @@index([recipientId, inApp, createdAt, id])
+  @@index([recipientId, readAt])
+}
+
+model NotificationPreference {
+  profileId String
+  kind String
+  inApp Boolean @default(true)
+  push Boolean @default(true)
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  @@id([profileId, kind])
+}
+
+model PushDevice {
+  id String @id @default(uuid())
+  profileId String
+  transport String
+  platform String
+  tokenHash String @unique
+  secret String @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  deliveries PushDelivery[]
+  @@index([profileId])
+}
+
+model PushDelivery {
+  id String @id @default(uuid())
+  notificationId String
+  deviceId String
+  state String @default("pending")
+  attempts Int @default(0)
+  nextAttemptAt DateTime @default(now())
+  leaseId String?
+  leaseUntil DateTime?
+  lastErrorCode String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  device PushDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  @@unique([notificationId, deviceId])
+  @@index([state, nextAttemptAt, leaseUntil])
 }
 
 model VideoCaption {

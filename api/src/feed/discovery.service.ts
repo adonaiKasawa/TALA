@@ -542,6 +542,28 @@ export class DiscoveryService {
       return { id: sound.id, label: sound.label, reuseAllowed };
     });
   }
+  async originalSound(id: string, actor?: Principal) {
+    const video = await this.feed.requireReadable(id, actor);
+    if (!video.profile) throw new NotFoundException('Son indisponible.');
+    const sound = video.soundId
+      ? await this.feed.db.sound.findFirst({
+          where: {
+            id: video.soundId,
+            creatorIssuer: video.issuer,
+            creatorSubject: video.subject,
+          },
+          select: { label: true },
+        })
+      : null;
+    return {
+      label: sound?.label ?? 'Son original',
+      creator: {
+        username: video.profile.username,
+        displayName: video.profile.displayName,
+      },
+      source: { id: video.id, title: video.title, kind: video.kind },
+    };
+  }
   async attach(
     videoId: string,
     data: { soundId?: string | null; challengeId?: string | null },

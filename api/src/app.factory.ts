@@ -39,6 +39,7 @@ export async function createApiApp() {
     '/api/v1/videos/mux/webhook',
     express.raw({ type: 'application/json', limit: '512kb' }),
   );
+  app.use('/api/v1/videos/transition-preview', express.json({ limit: '192kb' }));
   app.use(express.json({ limit: '32kb' }));
   app.useGlobalFilters(new SafeErrors());
   SwaggerModule.setup('docs', app, apiDocument(), {

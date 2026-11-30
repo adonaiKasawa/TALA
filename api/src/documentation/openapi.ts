@@ -4,6 +4,9 @@ import { createProfile, updateProfile } from '../profiles/profile.schema.js';
 import { videoPaths } from './video-openapi.js';
 import { feedPaths } from './feed-openapi.js';
 import { communityPaths } from './community-openapi.js';
+import { notificationPaths } from './notification-openapi.js';
+import { creatorPaths } from './creator-openapi.js';
+import { messagingPaths } from './messaging-openapi.js';
 
 export function apiDocument(): OpenAPIObject {
   const success = {
@@ -38,6 +41,9 @@ export function apiDocument(): OpenAPIObject {
       ...videoPaths(),
       ...feedPaths(),
       ...communityPaths(),
+      ...notificationPaths(),
+      ...creatorPaths(),
+      ...messagingPaths(),
       '/health/live': {
         get: { tags: ['Disponibilite'], responses: { '200': success } },
       },

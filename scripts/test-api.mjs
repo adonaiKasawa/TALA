@@ -9,7 +9,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(resolve(root, 'api/package.json'));
 const env = require('dotenv').parse(readFileSync(resolve(root, 'api/.env')));
 const { values, positionals: files } = parseArgs({ options: { name: { type: 'string' } }, allowPositionals: true });
-if (files.some(file => !['api', 'videos', 'feed', 'watch-tracker', 'community', 'ranking'].includes(file))) throw new Error('Suite de test inconnue.');
+if (files.some(file => !['api', 'videos', 'feed', 'watch-tracker', 'community', 'ranking', 'notifications', 'creator'].includes(file))) throw new Error('Suite de test inconnue.');
 const db = await testDatabase(env);
 let authDatabase;
 try {

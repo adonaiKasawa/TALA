@@ -146,6 +146,12 @@ export class FeedController {
   @Get('me/history') history(@CurrentPrincipal() actor: Principal) {
     return this.watch.history(actor);
   }
+  @Get('me/playback/:id') progress(@Param('id') id: string, @CurrentPrincipal() actor: Principal) {
+    return this.watch.progress(z.uuid().parse(id), actor);
+  }
+  @Put('me/playback/:id') saveProgress(@Param('id') id: string, @Body() body: unknown, @CurrentPrincipal() actor: Principal) {
+    return this.watch.saveProgress(z.uuid().parse(id), z.object({ positionMs: z.number().int().min(0).max(14400000), completed: z.boolean().default(false) }).strict().parse(body), actor);
+  }
   @Delete('me/history') clear(@CurrentPrincipal() actor: Principal) {
     return this.watch.clear(actor);
   }

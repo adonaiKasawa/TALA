@@ -10,15 +10,22 @@ import { CommunityController } from './community.controller.js';
 import { DiscoveryController } from './discovery.controller.js';
 import { DiscoveryService } from './discovery.service.js';
 import { SpaceController } from './space.controller.js';
+import { NotificationsModule } from '../notifications/notifications.module.js';
+import { NotificationsController } from './notifications.controller.js';
+import { CreatorController } from '../creator/creator.controller.js';
+import { CreatorService } from '../creator/creator.service.js';
 @Module({
-  imports: [DatabaseModule, VideosModule],
+  imports: [DatabaseModule, VideosModule, NotificationsModule],
   controllers: [
+    CreatorController,
+    NotificationsController,
     CommunityController,
     DiscoveryController,
     FeedController,
     SpaceController,
   ],
   providers: [
+    CreatorService,
     FeedService,
     SocialService,
     WatchService,

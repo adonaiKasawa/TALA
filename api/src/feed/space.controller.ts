@@ -9,11 +9,18 @@ import {
   NotFoundException,
   BadRequestException,
   HttpException,
+  ConflictException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { z } from 'zod';
 import { CurrentPrincipal, type Principal } from '../auth/auth.metadata.js';
 import { FeedService } from './feed.service.js';
 import { CommunityService } from './community.service.js';
+import type {
+  DirectMessage,
+  DirectThread,
+  Prisma,
+} from '../generated/prisma/client.js';
 
 @Controller()
 export class SpaceController {
@@ -82,8 +89,13 @@ export class SpaceController {
       viewScope: 'cumulative',
     };
   }
-  private async allowed(meId: string, peerId: string, requireFollow = false) {
-    const db = this.feed.db;
+  private async allowed(
+    meId: string,
+    peerId: string,
+    requireFollow = false,
+    db: Pick<Prisma.TransactionClient, 'profile' | 'creatorRelation'> = this
+      .feed.db,
+  ) {
     const peer = await db.profile.findFirst({
       where: { id: peerId, suspended: false },
     });
@@ -125,6 +137,31 @@ export class SpaceController {
     );
     return { me, t, peer };
   }
+  private requestState(t: DirectThread, meId: string) {
+    return {
+      status: t.status,
+      incomingRequest: t.status === 'pending' && t.requestFromId !== meId,
+    };
+  }
+  private async messageView(message: DirectMessage, actor: Principal) {
+    const { videoId, ...row } = message;
+    if (!videoId) return { ...row, video: null };
+    try {
+      const video = await this.feed.requireReadable(videoId, actor);
+      return {
+        ...row,
+        video: {
+          available: true,
+          id: video.id,
+          title: video.title,
+          kind: video.kind,
+        },
+      };
+    } catch (error) {
+      if (!(error instanceof NotFoundException)) throw error;
+      return { ...row, video: { available: false } };
+    }
+  }
   @Get('me/conversations') async inbox(@CurrentPrincipal() actor: Principal) {
     const me = await this.me(actor);
     const controls = await this.feed.db.creatorRelation.findMany({
@@ -142,6 +179,12 @@ export class SpaceController {
           { leftId: me.id, rightId: { notIn: excluded } },
           { rightId: me.id, leftId: { notIn: excluded } },
         ],
+        status: { not: 'declined' },
+        NOT: {
+          status: 'pending',
+          requestFromId: { not: me.id },
+          messages: { none: {} },
+        },
         left: { suspended: false },
         right: { suspended: false },
       },
@@ -177,12 +220,27 @@ export class SpaceController {
       _count: { _all: true },
     });
     return {
-      items: rows.map((t) => ({
-        id: t.id,
-        peer: t.leftId === me.id ? t.right : t.left,
-        last: t.messages[0] || null,
-        unread: unread.find((r) => r.threadId === t.id)?._count._all || 0,
-      })),
+      items: await Promise.all(
+        rows
+          .filter(
+            (t) =>
+              t.status !== 'declined' &&
+              !(
+                t.status === 'pending' &&
+                t.requestFromId !== me.id &&
+                !t.messages.length
+              ),
+          )
+          .map(async (t) => ({
+            id: t.id,
+            ...this.requestState(t, me.id),
+            peer: t.leftId === me.id ? t.right : t.left,
+            last: t.messages[0]
+              ? await this.messageView(t.messages[0], actor)
+              : null,
+            unread: unread.find((r) => r.threadId === t.id)?._count._all || 0,
+          })),
+      ),
     };
   }
   @Post('me/conversations') async open(
@@ -199,11 +257,43 @@ export class SpaceController {
       throw new BadRequestException('Choisissez un autre créateur.');
     await this.allowed(me.id, peer.id, true);
     const [leftId, rightId] = [me.id, peer.id].sort();
-    return this.feed.db.directThread.upsert({
+    const known = await this.feed.db.creatorRelation.count({
+      where: { fromId: peer.id, toId: me.id, kind: 'follow' },
+    });
+    const thread = await this.feed.db.directThread.upsert({
       where: { pairKey: leftId + ':' + rightId },
-      create: { pairKey: leftId + ':' + rightId, leftId, rightId },
+      create: {
+        pairKey: leftId + ':' + rightId,
+        leftId,
+        rightId,
+        status: known ? 'accepted' : 'pending',
+        requestFromId: me.id,
+      },
       update: {},
-      select: { id: true },
+    });
+    return { id: thread.id, ...this.requestState(thread, me.id) };
+  }
+  @Put('conversations/:id/request') async decideRequest(
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @CurrentPrincipal() actor: Principal,
+  ) {
+    const { accept } = z.object({ accept: z.boolean() }).strict().parse(body);
+    const { me, t, peer } = await this.thread(id, actor);
+    return this.feed.db.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${[me.id, peer.id].sort().join('|')}, 0))`;
+      await this.allowed(me.id, peer.id, false, tx);
+      await tx.$queryRaw`SELECT id FROM "DirectThread" WHERE id=${t.id} FOR UPDATE`;
+      const current = await tx.directThread.findUniqueOrThrow({
+        where: { id: t.id },
+      });
+      if (!current.requestFromId || current.requestFromId === me.id)
+        throw new ForbiddenException('Seul le destinataire peut décider.');
+      const status = accept ? 'accepted' : 'declined';
+      if (current.status !== 'pending' && current.status !== status)
+        throw new ConflictException('Cette demande a déjà été traitée.');
+      await tx.directThread.update({ where: { id: t.id }, data: { status } });
+      return { status };
     });
   }
   @Get('conversations/:id/messages') async messages(
@@ -228,13 +318,25 @@ export class SpaceController {
     });
     return {
       me: me.id,
+      ...this.requestState(t, me.id),
+      canSend:
+        t.status === 'accepted' ||
+        (t.status === 'pending' &&
+          t.requestFromId === me.id &&
+          rows.length === 0 &&
+          !before),
       peer: {
         id: peer.id,
         username: peer.username,
         displayName: peer.displayName,
         avatarUrl: peer.avatarUrl,
       },
-      items: rows.slice(0, 50).reverse(),
+      items: await Promise.all(
+        rows
+          .slice(0, 50)
+          .reverse()
+          .map((row) => this.messageView(row, actor)),
+      ),
       nextCursor: rows.length > 50 ? rows[49].id : null,
     };
   }
@@ -243,6 +345,7 @@ export class SpaceController {
     @CurrentPrincipal() actor: Principal,
   ) {
     const { me, t } = await this.thread(id, actor);
+    if (t.status !== 'accepted') return { read: false };
     await this.feed.db.directMessage.updateMany({
       where: { threadId: t.id, senderId: { not: me.id }, readAt: null },
       data: { readAt: new Date() },
@@ -256,15 +359,28 @@ export class SpaceController {
   ) {
     const data = z
         .object({
-          text: z.string().trim().min(1).max(2000),
+          text: z.string().trim().max(2000).default(''),
+          videoId: z.uuid().optional(),
           clientId: z.uuid(),
         })
         .strict()
+        .refine(
+          (value) => value.text.length > 0 || !!value.videoId,
+          'Écrivez un message ou choisissez une vidéo.',
+        )
         .parse(body),
       { me, t } = await this.thread(id, actor);
     await this.allowed(me.id, t.leftId === me.id ? t.rightId : t.leftId, true);
+    if (data.videoId) await this.feed.requireReadable(data.videoId, actor);
     return this.feed.db.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'message:' + me.id},0))`;
+      const peerId = t.leftId === me.id ? t.rightId : t.leftId;
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${[me.id, peerId].sort().join('|')}, 0))`;
+      await this.allowed(me.id, peerId, true, tx);
+      await tx.$queryRaw`SELECT id FROM "DirectThread" WHERE id=${t.id} FOR UPDATE`;
+      const current = await tx.directThread.findUniqueOrThrow({
+        where: { id: t.id },
+      });
       const existing = await tx.directMessage.findUnique({
         where: {
           threadId_senderId_clientId: {
@@ -274,7 +390,27 @@ export class SpaceController {
           },
         },
       });
-      if (existing) return existing;
+      if (existing) {
+        if (
+          existing.text !== (data.text || 'Vidéo partagée') ||
+          existing.videoId !== (data.videoId || null)
+        )
+          throw new ConflictException(
+            'Cet identifiant correspond à un autre message.',
+          );
+        return this.messageView(existing, actor);
+      }
+      if (
+        current.status !== 'accepted' &&
+        !(
+          current.status === 'pending' &&
+          current.requestFromId === me.id &&
+          !(await tx.directMessage.count({ where: { threadId: t.id } }))
+        )
+      )
+        throw new ForbiddenException(
+          'Attendez l’acceptation de la demande avant de poursuivre.',
+        );
       if (
         (await tx.directMessage.count({
           where: {
@@ -288,13 +424,18 @@ export class SpaceController {
           429,
         );
       const message = await tx.directMessage.create({
-        data: { threadId: t.id, senderId: me.id, ...data },
+        data: {
+          threadId: t.id,
+          senderId: me.id,
+          ...data,
+          text: data.text || 'Vidéo partagée',
+        },
       });
       await tx.directThread.update({
         where: { id: t.id },
         data: { updatedAt: new Date() },
       });
-      return message;
+      return this.messageView(message, actor);
     });
   }
 }

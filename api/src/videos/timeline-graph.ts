@@ -1,8 +1,14 @@
+import { xfadeName, type TransitionName } from './transitions.js';
+import { vfxGraph } from './vfx.js';
+import type { VfxEdit } from './vfx-catalog.js';
+
 type Timeline = {
+  vfx?: VfxEdit;
   width: number;
   height: number;
   overlap: number;
-  transition: 'cut' | 'fade' | 'dissolve';
+  transition: TransitionName;
+  transitionDuration?: number;
   overlay: boolean;
   timedTexts: unknown[];
   clips: {
@@ -15,12 +21,14 @@ type Timeline = {
 };
 
 export function timelineGraph(
-  { width, height, overlap, transition, clips, overlay, timedTexts }: Timeline,
+  { width, height, overlap, transition, transitionDuration, clips, overlay, timedTexts, vfx }: Timeline,
   withAudio: boolean,
 ) {
   const graph: string[] = [];
   for (const [index, clip] of clips.entries()) {
-    const fade = Math.min(0.2, clip.duration / 3);
+    const fade = transitionDuration === undefined
+      ? Math.min(0.2, clip.duration / 3)
+      : transitionDuration / 2;
     const transitionFilters =
       transition === 'fade'
         ? [
@@ -47,7 +55,7 @@ export function timelineGraph(
       const previous = index === 1 ? 'v0' : `blend${index - 1}`;
       const last = index === clips.length - 1;
       graph.push(
-        `[${previous}][v${index}]xfade=transition=fade:duration=${overlap}:offset=${(duration - overlap).toFixed(6)}[${last ? 'base' : `blend${index}`}]`,
+        `[${previous}][v${index}]xfade=transition=${xfadeName(transition)}:duration=${overlap}:offset=${(duration - overlap).toFixed(6)}[${last ? 'base' : `blend${index}`}]`,
       );
       if (withAudio)
         graph.push(
@@ -63,16 +71,18 @@ export function timelineGraph(
       `${labels}concat=n=${clips.length}:v=1:a=${Number(withAudio)}[base]${withAudio ? '[audio]' : ''}`,
     );
   }
+  if (vfx) graph.push(vfxGraph('base', 'withvfx', clips.length + Number(overlay), vfx, width, height));
+  const base = vfx ? 'withvfx' : 'base';
   if (overlay) {
     graph.push(
       `[${clips.length}:v:0]scale=${width}:${height},format=rgba[art]`,
     );
     graph.push(
-      `[base][art]overlay=eof_action=repeat:format=auto,format=yuv420p${timedTexts.length ? ',ass=timed.ass' : ''}[edited]`,
+      `[${base}][art]overlay=eof_action=repeat:format=auto,format=yuv420p${timedTexts.length ? ',ass=timed.ass' : ''}[edited]`,
     );
   } else
     graph.push(
-      `[base]format=yuv420p${timedTexts.length ? ',ass=timed.ass' : ''}[edited]`,
+      `[${base}]format=yuv420p${timedTexts.length ? ',ass=timed.ass' : ''}[edited]`,
     );
   return graph.join(';');
 }

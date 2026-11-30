@@ -8,9 +8,11 @@ import { VideosService } from './videos.service.js';
 import { MuxService } from './mux.service.js';
 import { VideosController } from './videos.controller.js';
 import { CaptionsService } from './captions.service.js';
+import { TransitionPreview } from './transition-preview.service.js';
 @Module({
   imports: [ConfigModule, DatabaseModule],
   providers: [
+    TransitionPreview,
     VideoConfig,
     PrivateStorage,
     MediaQueue,

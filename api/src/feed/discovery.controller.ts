@@ -41,6 +41,12 @@ export class DiscoveryController {
   @OptionalAuth() @Get('discover/challenges') challenges() {
     return this.service.challenges();
   }
+  @OptionalAuth() @Get('videos/:id/original-sound') originalSound(
+    @Param('id') id: string,
+    @CurrentPrincipal() actor?: Principal,
+  ) {
+    return this.service.originalSound(z.uuid().parse(id), actor);
+  }
   @Post('moderation/challenges') createChallenge(
     @Body() b: unknown,
     @CurrentPrincipal() a: Principal,

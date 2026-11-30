@@ -13,10 +13,7 @@ import { profileVisibility } from './visibility.js';
 
 @Injectable()
 export class FeedService {
-  constructor(
-    readonly db: Database,
-    readonly videos: VideosService,
-  ) {}
+  constructor(readonly db: Database, readonly videos: VideosService) {}
   async viewer(actor?: Principal, required = false) {
     const p = actor
       ? await this.db.profile.findUnique({
@@ -58,9 +55,26 @@ export class FeedService {
       input.category || '',
       input.language || '',
       input.country || '',
+      ...(input.challenge ? [input.challenge] : []),
     ]);
     const cursor = cursorDecode(input.cursor, scope);
     const excluded = await this.exclusions(viewer?.id);
+    // Explicit links (activity/history) may target an unlisted video. Keep
+    // discovery public-only and apply the same rights as direct playback.
+    if (input.video) {
+      const video = await this.requireReadable(input.video, actor);
+      return {
+        items:
+          !cursor &&
+          video.profile &&
+          video.status === 'published' &&
+          video.kind === input.kind
+            ? [this.item(video)]
+            : [],
+        nextCursor: null,
+        order: 'direct',
+      };
+    }
     const where: Prisma.VideoWhereInput = {
       status: 'published',
       visibility: 'public',
@@ -70,6 +84,7 @@ export class FeedService {
       ...(input.country ? { country: input.country } : {}),
       ...(!input.creator && !input.video ? { trial: false } : {}),
       ...(input.video ? { id: input.video } : {}),
+      ...(input.challenge ? { challengeId: input.challenge } : {}),
       profile: {
         ...profileVisibility(viewer?.id, excluded),
         ...(input.creator ? { username: input.creator } : {}),
@@ -110,22 +125,25 @@ export class FeedService {
     const items = rows.slice(0, input.limit);
     const last = items.at(-1);
     return {
-      items: items.map((v) => ({
-        ...this.videos.view(v),
-        hashtags: v.hashtags,
-        creator: {
-          id: v.profile!.id,
-          username: v.profile!.username,
-          displayName: v.profile!.displayName,
-          avatarUrl: v.profile!.avatarUrl,
-        },
-        audio: { label: 'Son original', creator: v.profile!.username },
-      })),
+      items: items.map((v) => this.item(v)),
       nextCursor:
         rows.length > input.limit && last
           ? cursorEncode(last.id, last.publishedAt!, scope)
           : null,
       order: 'chronological',
+    };
+  }
+  private item(v: Prisma.VideoGetPayload<{ include: { profile: true } }>) {
+    return {
+      ...this.videos.view(v),
+      hashtags: v.hashtags,
+      creator: {
+        id: v.profile!.id,
+        username: v.profile!.username,
+        displayName: v.profile!.displayName,
+        avatarUrl: v.profile!.avatarUrl,
+      },
+      audio: { label: 'Son original', creator: v.profile!.username },
     };
   }
   async requireReadable(id: string, actor?: Principal) {

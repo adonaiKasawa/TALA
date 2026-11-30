@@ -10,10 +10,12 @@ import { requireRole } from '../auth/permissions.js';
 import { FeedService } from './feed.service.js';
 import { profileVisibility } from './visibility.js';
 import { lockActiveVideo } from '../videos/video-lock.js';
+import { NotificationsStore } from '../notifications/notifications.store.js';
+import { recordAcquisition } from '../creator/metrics.js';
 
 @Injectable()
 export class CommunityService {
-  constructor(private readonly feed: FeedService) {}
+  constructor(private readonly feed: FeedService, private readonly notifications: NotificationsStore) {}
   private async me(actor: Principal) {
     return (await this.feed.viewer(actor, true))!;
   }
@@ -61,6 +63,7 @@ export class CommunityService {
         const from = await tx.profile.findUnique({ where: { id: requester } });
         if (blocked || !from || from.suspended)
           throw new NotFoundException('Profil indisponible.');
+        const existed = await tx.creatorRelation.count({ where: { fromId: requester, toId: me.id, kind: 'follow' } });
         await tx.creatorRelation.upsert({
           where: {
             fromId_toId_kind: {
@@ -72,6 +75,8 @@ export class CommunityService {
           create: { fromId: requester, toId: me.id, kind: 'follow' },
           update: {},
         });
+        if (!existed) await recordAcquisition(tx, requester, me.id);
+        await this.notifications.create(tx, { recipientId: requester, actorId: me.id, kind: 'follows', action: 'accepted', key: `follow-accepted:${requester}:${me.id}` });
       }
       await tx.creatorRelation.delete({
         where: {

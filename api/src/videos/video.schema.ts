@@ -1,4 +1,7 @@
 import { z } from 'zod';
+import { transitionNames } from './transitions.js';
+import { textAnimations, textStyles } from './text-motion.js';
+import { vfxCatalog } from './vfx-catalog.js';
 export const videoId = z.uuid();
 export const framing = z
   .object({
@@ -33,6 +36,7 @@ export const editRecipe = clipEdit
   .safeExtend({
     overlay: z.boolean().default(false),
     customCover: z.boolean().default(false),
+    vfx: z.object({ id: z.enum(vfxCatalog.map(item => item.id)), start: z.number().finite().min(0).max(14400), duration: z.number().finite().min(.1).max(10), x: z.number().finite().min(0).max(1), y: z.number().finite().min(0).max(1), scale: z.number().finite().min(.15).max(1), opacity: z.number().finite().min(0).max(1) }).strict().optional(),
     framing: framing.optional(),
     clips: z
       .array(
@@ -43,13 +47,16 @@ export const editRecipe = clipEdit
       .min(2)
       .max(10)
       .optional(),
-    transition: z.enum(['cut', 'fade', 'dissolve']).default('cut'),
+    transition: z.enum(transitionNames).default('cut'),
+    transitionDuration: z.number().finite().min(0.1).max(3).optional(),
     grading: grading.optional(),
     timedTexts: z
       .array(
         z
           .object({
             text: z.string().trim().min(1).max(200),
+            animation: z.enum(textAnimations.map(item => item.id)).optional(),
+            style: z.enum(textStyles.map(item => item.id)).optional(),
             start: z.number().min(0).max(14400),
             end: z.number().positive().max(14400),
           })

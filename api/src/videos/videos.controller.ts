@@ -25,6 +25,7 @@ import {
 } from '../auth/auth.metadata.js';
 import { VideosService } from './videos.service.js';
 import { MuxService } from './mux.service.js';
+import { TransitionPreview } from './transition-preview.service.js';
 import {
   createVideo,
   editRecipe,
@@ -42,7 +43,12 @@ export class VideosController {
     private readonly videos: VideosService,
     private readonly mux: MuxService,
     private readonly captions: CaptionsService,
+    private readonly previews: TransitionPreview,
   ) {}
+  @Post('videos/transition-preview') transitionPreview(@CurrentPrincipal() actor: Principal, @Body() body: unknown) {
+    this.videos.enabled();
+    return this.previews.render(actor.issuer + ':' + actor.subject, body);
+  }
   @Get('me/videos') list(@CurrentPrincipal() actor: Principal) {
     return this.videos.list(actor);
   }
@@ -227,6 +233,8 @@ export class VideosController {
     @CurrentPrincipal() actor?: Principal,
   ) {
     const v = await this.videos.readable(videoId.parse(id), actor);
+    const viewer = actor && v.kind === 'long' ? await this.videos.db.profile.findUnique({ where: { issuer_subject: this.videos.owner(actor) } }) : null;
+    const progress = viewer ? await this.videos.db.playbackProgress.findUnique({ where: { profileId_videoId: { profileId: viewer.id, videoId: v.id } } }) : null;
     const playback =
       v.driver === 'mux'
         ? await this.mux.playback(v)
@@ -238,6 +246,7 @@ export class VideosController {
           };
     return {
       video: this.videos.view(v),
+      resumePositionMs: progress && !progress.completed && progress.positionMs >= 3000 && progress.positionMs < (v.duration || 0) * 1000 - 3000 ? progress.positionMs : 0,
       ...playback,
       ...(editRecipe.parse(v.editRecipe || {}).customCover
         ? { thumbnail: this.videos.localUrl(v.id, 'thumbnail') }

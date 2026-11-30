@@ -13,6 +13,7 @@ export const feedQuery = z
       .regex(/^[A-Z]{2}$/)
       .optional(),
     video: z.uuid().optional(),
+    challenge: z.uuid().optional(),
     creator: z
       .string()
       .regex(/^[a-zA-Z0-9_]{3,30}$/)

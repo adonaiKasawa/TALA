@@ -17,6 +17,8 @@ import { pipeline } from 'node:stream/promises';
 import { VideoConfig } from './video-config.service.js';
 import { PrivateStorage, type MediaFile } from './private-storage.service.js';
 import { timelineGraph } from './timeline-graph.js';
+import { vfxInput, vfxGraph } from './vfx.js';
+import { transitionOverlap, transitionLimit } from './transitions.js';
 import { timedTextAss, type TimedText } from './timed-text.js';
 import type { Video } from '../generated/prisma/client.js';
 type Probe = {
@@ -204,8 +206,10 @@ export class MediaProcess {
     }
     if (clips.some((clip) => this.hdr(clip.video)))
       throw new RejectedMedia('MEDIA_EDIT_HDR_UNSUPPORTED');
-    const overlap = recipe.transition === 'dissolve' ? 0.25 : 0;
-    if (overlap && clips.some((clip) => clip.duration < 0.5))
+    const overlap = transitionOverlap(recipe.transition, recipe.transitionDuration);
+    if ((overlap && clips.some((clip) => clip.duration + 0.000001 < overlap * 2)) ||
+        (recipe.transition !== 'cut' && recipe.transitionDuration !== undefined &&
+         recipe.transitionDuration > transitionLimit(recipe.transition, clips.map(clip => clip.duration)) + 0.000001))
       throw new RejectedMedia('MEDIA_EDIT_RANGE');
     const duration =
       clips.reduce((seconds, clip) => seconds + clip.duration, 0) -
@@ -218,6 +222,7 @@ export class MediaProcess {
     if (v.thumbnailTime >= duration)
       throw new RejectedMedia('MEDIA_THUMBNAIL_RANGE');
     this.validateTexts(recipe.timedTexts, duration);
+    if (recipe.vfx && recipe.vfx.start + recipe.vfx.duration > duration + .05) throw new RejectedMedia('MEDIA_EDIT_RANGE');
     const first = clips[0];
     const scale = Math.min(
       1,
@@ -226,9 +231,11 @@ export class MediaProcess {
     );
     return {
       timeline: true as const,
+      vfx: recipe.vfx,
       clips,
       overlap,
       transition: recipe.transition,
+      transitionDuration: recipe.transitionDuration,
       duration,
       fps: 30,
       width: Math.max(16, Math.floor((first.width * scale) / 2) * 2),
@@ -325,6 +332,7 @@ export class MediaProcess {
       !!recipe.framing ||
       !!recipe.grading?.intensity ||
       recipe.timedTexts.length > 0;
+    const withVfx = !!recipe.vfx;
     const audioFilters = `atrim=start=${recipe.start}:end=${end},asetpts=PTS-STARTPTS,atempo=${recipe.speed}`;
     if (
       !video.width ||
@@ -341,6 +349,7 @@ export class MediaProcess {
     if (v.thumbnailTime >= duration)
       throw new RejectedMedia('MEDIA_THUMBNAIL_RANGE');
     this.validateTexts(recipe.timedTexts, duration);
+    if (recipe.vfx && recipe.vfx.start + recipe.vfx.duration > duration + .05) throw new RejectedMedia('MEDIA_EDIT_RANGE');
     const rotation =
       Math.abs(video.side_data_list?.find((s) => s.rotation)?.rotation || 0) %
       180;
@@ -368,7 +377,8 @@ export class MediaProcess {
       video,
       audio,
       duration,
-      editing,
+      editing: editing || withVfx,
+      vfx: recipe.vfx,
       videoFilters,
       audioFilters,
       muted: recipe.muted,
@@ -405,8 +415,16 @@ export class MediaProcess {
           overlayPath,
         ]
       : [];
-    const composition = (index: number, label: string) =>
-      `[0:v:0]${info.videoFilters}[base];[${index}:v:0]scale=${info.width}:${info.height},format=rgba[art];[base][art]overlay=0:0:eof_action=repeat:format=auto,format=yuv420p[${label}]`;
+    const extraInputs = [...imageInput, ...vfxInput(info.vfx)];
+    const complex = info.overlay || !!info.vfx;
+    const composition = (index: number, label: string) => {
+      if (!info.vfx) return `[0:v:0]${info.videoFilters}[base];[${index}:v:0]scale=${info.width}:${info.height},format=rgba[art];[base][art]overlay=0:0:eof_action=repeat:format=auto,format=yuv420p[${label}]`;
+      const filters = info.videoFilters.replace(',ass=timed.ass', '');
+      const graph = [`[0:v:0]${filters}[base]`, vfxGraph('base', 'withvfx', index + Number(info.overlay), info.vfx, info.width, info.height)];
+      if (info.overlay) graph.push(`[${index}:v]scale=${info.width}:${info.height},format=rgba[art];[withvfx][art]overlay=eof_action=repeat[decorated]`);
+      graph.push(`[${info.overlay ? 'decorated' : 'withvfx'}]format=yuv420p${info.timedTexts.length ? ',ass=timed.ass' : ''}[${label}]`);
+      return graph.join(';');
+    };
     const hdr = this.hdr(info.video);
     const canPreserveLocal =
       !hdr &&
@@ -446,11 +464,11 @@ export class MediaProcess {
         'error',
         '-xerror',
         ...this.input(info.source),
-        ...imageInput,
+        ...extraInputs,
         '-map',
-        info.overlay ? '[edited]' : '0:v:0',
+        complex ? '[edited]' : '0:v:0',
         ...(info.muted ? ['-an'] : ['-map', '0:a:0?']),
-        ...(info.overlay
+        ...(complex
           ? [
               '-filter_complex',
               composition(1, 'edited'),
@@ -509,9 +527,9 @@ export class MediaProcess {
         '-xerror',
         ...this.input(info.source),
         ...this.input(candidate),
-        ...imageInput,
+        ...extraInputs,
         '-filter_complex',
-        `${info.overlay ? composition(2, 'ref') : `[0:v:0]${info.editing ? info.videoFilters : 'setpts=PTS-STARTPTS'},format=yuv420p[ref]`};[1:v:0]setpts=PTS-STARTPTS,format=yuv420p[dist];[ref][dist]ssim`,
+        `${complex ? composition(2, 'ref') : `[0:v:0]${info.editing ? info.videoFilters : 'setpts=PTS-STARTPTS'},format=yuv420p[ref]`};[1:v:0]setpts=PTS-STARTPTS,format=yuv420p[dist];[ref][dist]ssim`,
         '-an',
         '-f',
         'null',
@@ -626,6 +644,7 @@ export class MediaProcess {
         '-i',
         await this.storage.path(v.id, 'overlay.png'),
       );
+    inputs.push(...vfxInput(info.vfx));
     await this.ffmpeg(
       [
         '-v',
@@ -674,7 +693,7 @@ export class MediaProcess {
       Math.abs(Number(result.format.duration) - info.duration) > 0.25
     )
       throw new RejectedMedia('MEDIA_OUTPUT_MISMATCH');
-    const index = info.clips.length + Number(info.overlay);
+    const index = info.clips.length + Number(info.overlay) + Number(!!info.vfx);
     const stats = await this.ffmpeg(
       [
         '-v',

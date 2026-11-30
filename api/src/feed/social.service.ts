@@ -9,10 +9,13 @@ import { commentBody, cursorDecode, cursorEncode } from './feed.schema.js';
 import { z } from 'zod';
 import { lockActiveVideo } from '../videos/video-lock.js';
 import { profileVisibility } from './visibility.js';
+import { NotificationsStore } from '../notifications/notifications.store.js';
+import { mentionedUsernames } from '../notifications/mentions.js';
+import { recordAcquisition } from '../creator/metrics.js';
 
 @Injectable()
 export class SocialService {
-  constructor(private readonly feed: FeedService) {}
+  constructor(private readonly feed: FeedService, private readonly notifications: NotificationsStore) {}
   async summary(id: string, actor?: Principal) {
     const v = await this.feed.requireReadable(id, actor);
     const me = await this.feed.viewer(actor);
@@ -103,6 +106,7 @@ export class SocialService {
         });
         if (blocked) throw new NotFoundException('Profil indisponible.');
       }
+      const alreadyFollowed = enabled && kind === 'follow' ? await tx.creatorRelation.count({ where: { fromId: me.id, toId: target.id, kind: 'follow' } }) : 0;
       if (enabled)
         await tx.creatorRelation.upsert({
           where: { fromId_toId_kind: { fromId: me.id, toId: target.id, kind } },
@@ -132,6 +136,9 @@ export class SocialService {
         await tx.creatorRelation.deleteMany({
           where: { fromId: me.id, toId: target.id, kind: 'follow_request' },
         });
+      if (enabled && kind === 'follow' && !alreadyFollowed) await recordAcquisition(tx, me.id, target.id);
+      if (enabled && ['follow', 'follow_request'].includes(kind))
+        await this.notifications.create(tx, { recipientId: target.id, actorId: me.id, kind: 'follows', action: kind === 'follow' ? 'follow' : 'request', key: `${kind}:${me.id}:${target.id}` });
     });
     return { enabled, pending: kind === 'follow_request' };
   }
@@ -333,7 +340,7 @@ export class SocialService {
     }
     const row = await this.feed.db.$transaction(async (tx) => {
       await lockActiveVideo(tx, id);
-      return tx.videoComment.create({
+      const comment = await tx.videoComment.create({
         data: {
           videoId: id,
           profileId: me.id,
@@ -341,6 +348,16 @@ export class SocialService {
           parentId: body.parentId,
         },
       });
+      const recipients = new Map<string, 'comment' | 'reply' | 'mention'>();
+      if (video.profileId) recipients.set(video.profileId, 'comment');
+      if (body.parentId) { const parent = await tx.videoComment.findUnique({ where: { id: body.parentId } }); if (parent) recipients.set(parent.profileId, 'reply'); }
+      const names = mentionedUsernames(body.text);
+      if (names.length) {
+        const mentioned = await tx.profile.findMany({ where: { username: { in: names }, suspended: false }, select: { id: true } });
+        for (const target of mentioned) recipients.set(target.id, 'mention');
+      }
+      for (const [recipientId, action] of recipients) await this.notifications.create(tx, { recipientId, actorId: me.id, kind: action === 'mention' ? 'mentions' : 'comments', action, key: `comment:${comment.id}:${recipientId}`, videoId: id, commentId: comment.id });
+      return comment;
     });
     return { id: row.id };
   }
