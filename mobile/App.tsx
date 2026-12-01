@@ -24,6 +24,7 @@ import {
 
 import { MyProfile } from './src/screens/MyProfile';
 import { CreatorScreen } from './src/creator/CreatorScreen';
+import { BillingScreen } from './src/billing/BillingScreen';
 import { SearchScreen } from './src/screens/SearchScreen';
 import { MessagesScreen } from './src/screens/MessagesScreen';
 import {
@@ -271,7 +272,8 @@ function AppContent() {
     content = (
       <VideosScreen initialMode="library" onDone={() => setScreen('profile')} />
     );
-  else if (screen === 'creator') content = <CreatorScreen openVideo={video => openActivity({ video, actor: null })} openLibrary={() => setScreen('library')} />;
+  else if (screen === 'billing') content = <BillingScreen />;
+  else if (screen === 'creator') content = <CreatorScreen openVideo={video => openActivity({ video, actor: null })} openLibrary={() => setScreen('library')} openBilling={() => setScreen('billing')} />;
   else if (screen === 'security')
     content = (
       <SecurityScreen

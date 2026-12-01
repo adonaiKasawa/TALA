@@ -27,6 +27,7 @@ export function WatchVideo({ id }: { id: string }) {
   const [social, setSocial] = useState<Social | null>(null);
   const [csrf, setCsrf] = useState("");
   const [error, setError] = useState("");
+  const [paywall, setPaywall] = useState(false);
   const [panel, setPanel] = useState(false);
   const [visible, setVisible] = useState(true);
   const [commentsTarget, setCommentsTarget] = useState<HTMLDivElement | null>(null);
@@ -44,12 +45,12 @@ export function WatchVideo({ id }: { id: string }) {
   const load = useCallback(async (signal?: AbortSignal) => {
     const response = await fetch("/api/watch/" + id, { cache: "no-store", signal });
     const result = await response.json();
-    if (!response.ok) throw new Error(result.message || "Vidéo indisponible.");
+    if (!response.ok) throw Object.assign(new Error(result.message || "Vidéo indisponible."), { status: response.status });
     return result as Playback;
   }, [id]);
   useEffect(() => {
     const controller = new AbortController();
-    void load(controller.signal).then(setData).catch(failure => { if (!controller.signal.aborted) setError(failure.message); });
+    void load(controller.signal).then(setData).catch(failure => { if (!controller.signal.aborted) { setError(failure.message); setPaywall(failure.status === 402); } });
     void fetch("/api/session", { cache: "no-store", signal: controller.signal }).then(async response => {
       if (response.ok) { const session = await response.json(); if (!controller.signal.aborted) setCsrf(session.csrf); }
     }).catch(() => {});
@@ -70,7 +71,7 @@ export function WatchVideo({ id }: { id: string }) {
     creator: social.creator, audio: { label: "Son original", creator: social.creator.username },
     publishedAt: data.video.publishedAt, views: data.video.views,
   } : null;
-  if (error) return <section className="watch-empty" role="alert"><h1>Cette vidéo ne peut pas s’ouvrir</h1><p>{error}</p><button className="button" onClick={() => { void load().then(value => { setData(value); setError(""); }).catch(failure => setError(failure.message)); }}>Réessayer la lecture</button><Link href="/">Découvrir les vidéos</Link></section>;
+  if (error) return <section className="watch-empty" role="alert"><h1>{paywall ? 'Une histoire exclusive' : 'Cette vidéo ne peut pas s’ouvrir'}</h1><p>{error}</p>{paywall && <Link className="button" href={'/compte?onglet=billing&video='+id}>Voir le prix et acheter</Link>}<button className="quiet" onClick={() => { void load().then(value => { setData(value); setError(""); setPaywall(false); }).catch(failure => setError(failure.message)); }}>Réessayer la lecture</button><Link href="/">Découvrir les vidéos</Link></section>;
   if (!data) return <section className="watch-empty" role="status"><div className="feed-skeleton" aria-hidden="true"><span /><span /><span /></div><p>Ouverture de la vidéo…</p></section>;
   return <section className="watch-layout" aria-label="Détail de la vidéo">
     <div className="watch-stage">
@@ -90,6 +91,7 @@ export function WatchVideo({ id }: { id: string }) {
         {item ? <VideoDetails item={item} sidebar headingLevel={1} /> : <><h1>{data.video.title}</h1><p>{data.video.description}</p></>}
       </div>
       {item && desktop && <SocialActions inline item={item} send={send} removed={() => router.push("/")} panelChanged={setPanel} onCommentsRequest={() => { commentsTarget?.querySelector<HTMLElement>("textarea, a")?.focus(); return true; }} />}
+      {social?.creator && <Link className="quiet" href={"/compte?onglet=billing&creator="+social.creator.id}>Soutenir ce créateur</Link>}
       <div className="watch-comments" ref={setCommentsTarget}>
         {desktop && <Comments key={id} id={id} creator={social?.creator?.username} send={send} close={() => {}} canInteract={social?.canInteract} inline persistent />}
       </div>

@@ -13,6 +13,7 @@ export function identityPath(parts: string[], method: string) {
     export: ["GET"],
     identities: ["GET"],
     reauthenticate: ["POST"],
+    "step-up": ["POST"],
   };
   if (
     fixed[path]?.includes(method) ||

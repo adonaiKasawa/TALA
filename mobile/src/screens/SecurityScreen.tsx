@@ -41,6 +41,7 @@ export function SecurityScreen({
         </Text>
       </Section>
       <Button title="Notifications et préférences" secondary onPress={() => navigate('notifications')} />
+      <Button title="Paiements et revenus" secondary onPress={() => navigate('billing')} />
       <Button
         secondary
         title={

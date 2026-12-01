@@ -16,7 +16,7 @@ export type Overview = {
   formats: { short: Totals; long: Totals };
   statuses: Record<string, number>;
   series: { day: string; views: number; watchSeconds: number }[];
-  monetization: { available: false };
+  monetization: { available: boolean };
   moderation: { available: false };
 };
 export type CreatorVideo = {

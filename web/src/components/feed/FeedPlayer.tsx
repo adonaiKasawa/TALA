@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { Disclosure } from "../ui/Disclosure";
 import { Icon } from "@/components/Icon";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -27,6 +28,7 @@ export function FeedPlayer(props: Props) {
   const [data, setData] = useState<FeedPlayback | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(true);
+  const [paywall, setPaywall] = useState(false);
   const [paused, setPaused] = useState(false),
     [speed, setSpeed] = useState('1'),
     [muted, setMuted] = useState(true),
@@ -56,7 +58,7 @@ export function FeedPlayer(props: Props) {
         signal,
       });
       const result = await r.json();
-      if (!r.ok) throw new Error(result.message || "Vidéo indisponible.");
+      if (!r.ok) throw Object.assign(new Error(result.message || "Vidéo indisponible."), { status: r.status });
       return result as FeedPlayback;
     },
     [props.id],
@@ -76,7 +78,7 @@ export function FeedPlayer(props: Props) {
         }
       })
       .catch((e) => {
-        if (!controller.signal.aborted) setError(e.message);
+        if (!controller.signal.aborted) { setError(e.message); setPaywall(e.status === 402); }
       });
     return () => controller.abort();
   }, [enabled, load, props.longForm]);
@@ -90,7 +92,7 @@ export function FeedPlayer(props: Props) {
           setData(result);
           setError("");
         })
-        .catch((e) => { if (!controller.signal.aborted) setError(e.message); });
+        .catch((e) => { if (!controller.signal.aborted) { setError(e.message); setPaywall(e.status === 402); } });
     }, 240000);
     return () => { controller.abort(); clearInterval(timer); };
   }, [props.active, load]);
@@ -298,6 +300,7 @@ export function FeedPlayer(props: Props) {
       {error && (
         <div className="player-status" role="alert">
           <p>{error}</p>
+          {paywall && <Link className="button" href={"/compte?onglet=billing&video="+props.id}>Voir l’offre exclusive</Link>}
           <button
             onClick={() => {
               setBusy(true);

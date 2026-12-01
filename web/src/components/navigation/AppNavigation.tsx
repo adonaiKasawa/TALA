@@ -36,6 +36,7 @@ const destinations: Destination[] = [
   { id: "messages", label: "Messages", icon: "messages", href: "/compte?onglet=messages", tab: "messages" },
   { id: "notifications", label: "Notifications", icon: "bell", href: "/compte?onglet=notifications", tab: "notifications", extra: true },
   { id: "creator", label: "Espace créateur", icon: "camera", href: "/compte?onglet=creator", tab: "creator", extra: true },
+  { id: "billing", label: "Paiements et revenus", icon: "bookmark", href: "/compte?onglet=billing", tab: "billing", extra: true },
   { id: "profile", label: "Mon profil", icon: "user", href: "/compte", tab: "profile" },
   { id: "history", label: "Historique", icon: "clock", href: "/?panel=history", extra: true },
   { id: "security", label: "Paramètres", icon: "settings", href: "/compte?onglet=security", extra: true, tab: "security" },

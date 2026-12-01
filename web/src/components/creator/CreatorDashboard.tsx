@@ -16,6 +16,7 @@ import {
 } from "./contracts";
 import type { Send } from "../types";
 import "./creator.css";
+import { ExclusiveOffer } from '../billing/ExclusiveOffer';
 import { CreatorComments } from './CreatorComments';
 export function CreatorDashboard({ send }: { send: Send }) {
   const [comments, setComments] = useState(false);
@@ -422,6 +423,7 @@ export function CreatorDashboard({ send }: { send: Send }) {
                 </button>
               </div>
             </form>
+            <ExclusiveOffer key={editing.id} videoId={editing.id} send={send} />
           </div>
         )}
         <ul className="creator-video-list">
@@ -511,10 +513,11 @@ export function CreatorDashboard({ send }: { send: Send }) {
         <div>
           <h3>Revenus et versements</h3>
           <p>
-            La monétisation n’est pas encore activée. Les revenus estimés,
-            validés, disponibles et versés seront affichés après connexion du
-            service de paiement.
+            {!stats?.monetization.available && 'La monétisation n’est pas encore activée. '}
+            Consultez vos revenus confirmés, les montants en maturation et les
+            retraits dans votre espace de paiement.
           </p>
+          <Link className="quiet" href="/compte?onglet=billing">Paiements et revenus</Link>
         </div>
       </section>
       <p className="creator-note">

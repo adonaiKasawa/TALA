@@ -45,3 +45,4 @@ yarn-error.log*
 next-env.d.ts
 /.next-studio-build/
 /.next-points9-10-build/
+/.next-billing-build/

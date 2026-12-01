@@ -9,10 +9,12 @@ export default async function AccountPage({
   return (
     <Account
       initialTab={
-        ["videos", "messages", "security", "notifications", "creator"].includes(query.onglet || "")
+        ["videos", "messages", "security", "notifications", "creator", "billing"].includes(query.onglet || "")
           ? query.onglet
           : "profile"
       }
+      billingVideo={/^[a-f0-9-]{36}$/i.test(query.video || '') ? query.video : undefined}
+      billingCreator={/^[a-f0-9-]{36}$/i.test(query.creator || '') ? query.creator : undefined}
     />
   );
 }

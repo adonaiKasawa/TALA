@@ -6,6 +6,7 @@ import { ProfileHome, WebMessages, WebSearch } from "./Space";
 import { Security } from "./Security";
 import { Videos } from "./Videos";
 import { CreatorDashboard } from './creator/CreatorDashboard';
+import { Billing } from './billing/Billing';
 import { Notifications } from './notifications/Notifications';
 import { disableWebPush } from './notifications/web-push';
 import type { SessionView } from "./types";
@@ -15,7 +16,7 @@ async function fetchSession(): Promise<SessionView> {
   if (!response.ok) throw new Error(data.message || "Connexion impossible.");
   return data;
 }
-export function Account({ initialTab = "profile" }: { initialTab?: string }) {
+export function Account({ initialTab = "profile", billingVideo, billingCreator }: { initialTab?: string; billingVideo?: string; billingCreator?: string }) {
   const { compact } = useNavigation();
   const router = useRouter();
   function selectTab(value: string) { router.replace(value === "profile" ? "/compte" : "/compte?onglet=" + value, {scroll:false}); }
@@ -94,6 +95,7 @@ export function Account({ initialTab = "profile" }: { initialTab?: string }) {
                     ? "Messages"
                     : tab === 'notifications' ? 'Notifications'
                     : tab === 'creator' ? 'Espace créateur'
+                    : tab === 'billing' ? 'Paiements et revenus'
                     : "Paramètres du compte"}
             </h1>
           </div>
@@ -128,7 +130,7 @@ export function Account({ initialTab = "profile" }: { initialTab?: string }) {
                 {error}
               </p>
             )}
-            {tab === 'creator' ? <CreatorDashboard send={send} /> : tab === 'notifications' ? <Notifications csrf={session.csrf} /> : tab === "videos" ? (
+            {tab === 'billing' ? <Billing send={send} videoId={billingVideo} creatorId={billingCreator} /> : tab === 'creator' ? <CreatorDashboard send={send} /> : tab === 'notifications' ? <Notifications csrf={session.csrf} /> : tab === "videos" ? (
               <Videos send={send} csrf={session.csrf} />
             ) : tab === "messages" ? (
               <WebMessages send={send} />

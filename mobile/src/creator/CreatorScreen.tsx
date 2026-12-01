@@ -29,9 +29,11 @@ import {
 export function CreatorScreen({
   openVideo,
   openLibrary,
+  openBilling,
 }: {
   openVideo: (video: { id: string; kind: string }) => void;
   openLibrary: () => void;
+  openBilling?: () => void;
 }) {
   const [comments, setComments] = useState(false);
   const [days, setDays] = useState('28'),
@@ -451,10 +453,11 @@ export function CreatorScreen({
           <View style={s.panel}>
             <Text style={s.heading}>Revenus et versements</Text>
             <Text style={s.muted}>
-              La monétisation n’est pas encore activée. Les revenus estimés,
-              validés, disponibles et versés seront affichés après connexion du
-              service de paiement.
+              {!overview?.monetization.available && 'La monétisation n’est pas encore activée. '}
+              Consultez vos revenus confirmés, les montants en maturation et
+              les retraits dans votre espace de paiement.
             </Text>
+            {openBilling && <Button title="Paiements et revenus" secondary onPress={openBilling} />}
           </View>
           <Text style={s.note}>
             Les états affichés décrivent le traitement et la publication. Le
