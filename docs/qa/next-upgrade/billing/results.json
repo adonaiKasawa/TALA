@@ -1,0 +1,12 @@
+{
+  "at": "2026-12-01T13:26:00.059Z",
+  "scope": "Navigateur réel avec réponses API simulées ; aucune transaction réelle.",
+  "checks": [
+    "Paiements désactivés : aucun checkout disponible.",
+    "Prix exclusif confirmé, clé idempotente, état en attente puis droit acquis.",
+    "Retrait : bénéficiaire vérifié, devis figé et preuve MFA contextuelle.",
+    "Revenus reçus : montant brut, part créateur et commission distincts.",
+    "320/360/411/1440 px : aucun débordement horizontal ni erreur JavaScript."
+  ],
+  "passed": true
+}

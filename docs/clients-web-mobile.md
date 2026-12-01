@@ -7,7 +7,7 @@ npx --yes create-next-app@latest web --ts --eslint --app --src-dir --no-tailwind
 npx --yes @react-native-community/cli@latest init TalaMobile --directory mobile --skip-install --skip-git-init --pm npm
 ```
 
-Versions résolues : create-next-app/Next.js 16.4.4 ; Community CLI 20.2.0 ; React Native 0.88.1. Les fichiers natifs Android et iOS proviennent du template officiel. Expo n'est pas utilisé.
+Versions résolues : Next.js 16.4.6 (création initiale avec create-next-app 16.4.4) ; Community CLI 20.2.0 ; React Native 0.88.1. Les fichiers natifs Android et iOS proviennent du template officiel. Expo n'est pas utilisé.
 
 ## Contrat d'interface
 

@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-01",
+  "scope": "web uniquement ; audit complet incluant les outils de développement",
+  "nextBefore": "16.4.4",
+  "nextAfter": "16.4.6",
+  "auditBefore": {
+    "info": 0,
+    "low": 0,
+    "moderate": 8,
+    "high": 0,
+    "critical": 1,
+    "total": 9
+  },
+  "auditAfter": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "versionChanges": {
+    "node_modules/@isaacs/nonrecursive-glob-match": {
+      "before": null,
+      "after": "1.1.0"
+    },
+    "node_modules/@next/env": {
+      "before": "16.4.4",
+      "after": "16.4.6"
+    },
+    "node_modules/@next/eslint-plugin-next": {
+      "before": "16.4.4",
+      "after": "16.4.6"
+    },
+    "node_modules/@next/swc-darwin-arm64": {
+      "before": "16.4.4",
+      "after": "16.4.6"
+    },
+    "node_modules/@next/swc-darwin-x64": {
+      "before": "16.4.4",
+      "after": "16.4.6"
+    },
+    "node_modules/@next/swc-linux-arm64-gnu": {
+      "before": "16.4.4",
+      "after": "16.4.6"
+    },
+    "node_modules/@next/swc-linux-arm64-musl": {
+      "before": "16.4.4",
+      "after": "16.4.6"
+    },
+    "node_modules/@next/swc-linux-x64-gnu": {
+      "before": "16.4.4",
+      "after": "16.4.6"
+    },
+    "node_modules/@next/swc-linux-x64-musl": {
+      "before": "16.4.4",
+      "after": "16.4.6"
+    },
+    "node_modules/@next/swc-win32-arm64-msvc": {
+      "before": "16.4.4",
+      "after": "16.4.6"
+    },
+    "node_modules/@next/swc-win32-x64-msvc": {
+      "before": "16.4.4",
+      "after": "16.4.6"
+    },
+    "node_modules/@typescript-eslint/eslint-plugin": {
+      "before": "8.72.1",
+      "after": "8.74.0"
+    },
+    "node_modules/@typescript-eslint/eslint-plugin/node_modules/ignore": {
+      "before": "7.0.14",
+      "after": "7.0.17"
+    },
+    "node_modules/@typescript-eslint/parser": {
+      "before": "8.72.1",
+      "after": "8.74.0"
+    },
+    "node_modules/@typescript-eslint/project-service": {
+      "before": "8.72.1",
+      "after": "8.74.0"
+    },
+    "node_modules/@typescript-eslint/scope-manager": {
+      "before": "8.72.1",
+      "after": "8.74.0"
+    },
+    "node_modules/@typescript-eslint/tsconfig-utils": {
+      "before": "8.72.1",
+      "after": "8.74.0"
+    },
+    "node_modules/@typescript-eslint/type-utils": {
+      "before": "8.72.1",
+      "after": "8.74.0"
+    },
+    "node_modules/@typescript-eslint/types": {
+      "before": "8.72.1",
+      "after": "8.74.0"
+    },
+    "node_modules/@typescript-eslint/typescript-estree": {
+      "before": "8.72.1",
+      "after": "8.74.0"
+    },
+    "node_modules/@typescript-eslint/typescript-estree/node_modules/brace-expansion": {
+      "before": "5.0.12",
+      "after": "5.1.2"
+    },
+    "node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch": {
+      "before": "10.2.6",
+      "after": "11.0.10"
+    },
+    "node_modules/@typescript-eslint/utils": {
+      "before": "8.72.1",
+      "after": "8.74.0"
+    },
+    "node_modules/@typescript-eslint/visitor-keys": {
+      "before": "8.72.1",
+      "after": "8.74.0"
+    },
+    "node_modules/cross-spawn": {
+      "before": "7.0.6",
+      "after": "7.1.2"
+    },
+    "node_modules/eslint-config-next": {
+      "before": "16.4.4",
+      "after": "16.4.6"
+    },
+    "node_modules/next": {
+      "before": "16.4.4",
+      "after": "16.4.6"
+    },
+    "node_modules/typescript-eslint": {
+      "before": "8.72.1",
+      "after": "8.74.0"
+    }
+  }
+}

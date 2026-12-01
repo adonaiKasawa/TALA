@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-01T13:28:07.307Z",
+  "scope": "Navigateur réel, API de contrat simulée. Permissions et transactions validées séparément sur PostgreSQL isolé.",
+  "checks": [
+    "Demande sans composer ni acquittement ; acceptation ; pièce vidéo ; erreur avec brouillon et clé de retry conservés ; carte après succès",
+    "Commentaires : épingle, restriction, filtre, annulation puis suppression ; responsive 320/360/411/1440 ; aucune erreur JavaScript"
+  ],
+  "passed": true
+}

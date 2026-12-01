@@ -220,6 +220,8 @@ try {
           failed: 0,
         },
         series: [],
+        monetization: { available: false },
+        moderation: { available: false },
       };
     } else if (path.endsWith("/notifications"))
       body = { items: [], unread: 0, nextCursor: null };

@@ -1,0 +1,42 @@
+▲ Next.js 16.4.6 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 360ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 19.9s
+  Running TypeScript ...
+  Finished TypeScript in 27.0s ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/10) ...
+  Generating static pages using 11 workers (2/10)
+  Generating static pages using 11 workers (4/10)
+  Generating static pages using 11 workers (7/10)
+✓ Generating static pages using 11 workers (10/10) in 986ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /api/billing/[[...parts]]
+├ ƒ /api/close-account
+├ ƒ /api/community/[[...parts]]
+├ ƒ /api/identity/[...path]
+├ ƒ /api/profile
+├ ƒ /api/providers
+├ ƒ /api/session
+├ ƒ /api/videos/[[...parts]]
+├ ƒ /api/watch/[id]
+├ ƒ /auth/callback
+├ ƒ /auth/login
+├ ƒ /auth/logout
+├ ƒ /compte
+├ ƒ /profil/[username]
+├ ƒ /recherche
+├ ƒ /regarder/[id]
+└ ƒ /sons/[id]
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand

@@ -90,6 +90,6 @@ Commandes depuis la racine, avec Node 24 du projet :
 # puis node node_modules/jest/bin/jest.js --runInBand
 ```
 
-Le build web signale une alerte de sécurité sur la version Next.js 16.4.4 déjà installée. Sa mise à niveau reste nécessaire avant mise en production et ne doit pas être confondue avec une validation du compte marchand.
+L’alerte du build sur Next.js 16.4.4 a été corrigée le 1 décembre 2026 par la mise à jour vers 16.4.6 et de ses dépendances de développement. Le build passe sans cette alerte et l’audit npm du web est vide. Voir [la validation de mise à jour](qa/next-upgrade/README.md). Cette correction ne vaut pas validation du compte marchand FlexPay.
 
 Résultat final : 85 tests API distincts et 78 tests mobiles réussis, builds API/AuthServer/web et parcours navigateur responsive validés. Voir [le rapport de validation](qa/point-11/README.md) pour les lots, limites et captures.
