@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { BillingModule } from '../billing/billing.module.js';
 import { ConfigModule } from '../config/config.module.js';
 import { DatabaseModule } from '../database/database.module.js';
 import { VideoConfig } from './video-config.service.js';
@@ -10,7 +11,7 @@ import { VideosController } from './videos.controller.js';
 import { CaptionsService } from './captions.service.js';
 import { TransitionPreview } from './transition-preview.service.js';
 @Module({
-  imports: [ConfigModule, DatabaseModule],
+  imports: [ConfigModule, DatabaseModule, BillingModule],
   providers: [
     TransitionPreview,
     VideoConfig,

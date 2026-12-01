@@ -3,6 +3,8 @@ import {
   ConflictException,
   NotFoundException,
 } from '@nestjs/common';
+import { ownerKey } from '../billing/policy.js';
+import { removeBillingIdentity } from '../billing/identity-cleanup.js';
 import { Database } from '../database/database.service.js';
 import type { Principal } from '../auth/auth.metadata.js';
 import type { Profile } from '../generated/prisma/client.js';
@@ -74,25 +76,28 @@ export class ProfilesService {
   }
   async remove(actor: Principal) {
     // This deletes the business profile, not the credentials owned by the AuthServer.
-    await this.db.$transaction([
-      this.db.video.updateMany({
-        where: { ...this.identity(actor), status: { not: 'deleted' } },
-        data: { status: 'deleted', publishedAt: null },
-      }),
-      this.db.videoReaction.deleteMany({
-        where: { video: this.identity(actor) },
-      }),
-      this.db.videoComment.deleteMany({
-        where: { video: this.identity(actor) },
-      }),
-      this.db.videoCaption.deleteMany({
-        where: { video: this.identity(actor) },
-      }),
-      this.db.watchSession.deleteMany({
-        where: { video: this.identity(actor) },
-      }),
-      this.db.profile.deleteMany({ where: this.identity(actor) }),
-    ]);
+    await this.db.$transaction(async (tx) => {
+      await removeBillingIdentity(tx, ownerKey(actor));
+      await Promise.all([
+        tx.video.updateMany({
+          where: { ...this.identity(actor), status: { not: 'deleted' } },
+          data: { status: 'deleted', publishedAt: null },
+        }),
+        tx.videoReaction.deleteMany({
+          where: { video: this.identity(actor) },
+        }),
+        tx.videoComment.deleteMany({
+          where: { video: this.identity(actor) },
+        }),
+        tx.videoCaption.deleteMany({
+          where: { video: this.identity(actor) },
+        }),
+        tx.watchSession.deleteMany({
+          where: { video: this.identity(actor) },
+        }),
+        tx.profile.deleteMany({ where: this.identity(actor) }),
+      ]);
+    });
     return { message: 'Profil supprime.' };
   }
   async byUsername(username: string, actor?: Principal) {

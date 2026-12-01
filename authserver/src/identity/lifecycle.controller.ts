@@ -130,6 +130,20 @@ export class LifecycleController {
       };
     });
   }
+  @Get('identity-account/:id') async account(
+    @Req() req: Request,
+    @Param('id') id: string,
+  ) {
+    this.check(req);
+    const user = await this.db.user.findUnique({
+      where: { id: z.uuid().parse(id) },
+      select: { active: true, emailVerified: true, role: true },
+    });
+    return {
+      active: !!user?.active && !!user.emailVerified,
+      role: user?.role || 'viewer',
+    };
+  }
   @Get('identity-state/:id') async state(
     @Req() req: Request,
     @Param('id') id: string,

@@ -24,6 +24,7 @@ import {
   type Principal,
 } from '../auth/auth.metadata.js';
 import { VideosService } from './videos.service.js';
+import { BillingAccess } from '../billing/billing-access.service.js';
 import { MuxService } from './mux.service.js';
 import { TransitionPreview } from './transition-preview.service.js';
 import {
@@ -44,8 +45,12 @@ export class VideosController {
     private readonly mux: MuxService,
     private readonly captions: CaptionsService,
     private readonly previews: TransitionPreview,
+    private readonly billing: BillingAccess,
   ) {}
-  @Post('videos/transition-preview') transitionPreview(@CurrentPrincipal() actor: Principal, @Body() body: unknown) {
+  @Post('videos/transition-preview') transitionPreview(
+    @CurrentPrincipal() actor: Principal,
+    @Body() body: unknown,
+  ) {
     this.videos.enabled();
     return this.previews.render(actor.issuer + ':' + actor.subject, body);
   }
@@ -57,6 +62,7 @@ export class VideosController {
     @CurrentPrincipal() actor?: Principal,
   ) {
     const v = await this.videos.readable(videoId.parse(id), actor);
+    await this.billing.assertVideoAccess(v, actor);
     if (!v.allowDownload)
       throw new ForbiddenException('Le créateur refuse le téléchargement.');
     if (v.driver !== 'mux')
@@ -233,8 +239,18 @@ export class VideosController {
     @CurrentPrincipal() actor?: Principal,
   ) {
     const v = await this.videos.readable(videoId.parse(id), actor);
-    const viewer = actor && v.kind === 'long' ? await this.videos.db.profile.findUnique({ where: { issuer_subject: this.videos.owner(actor) } }) : null;
-    const progress = viewer ? await this.videos.db.playbackProgress.findUnique({ where: { profileId_videoId: { profileId: viewer.id, videoId: v.id } } }) : null;
+    await this.billing.assertVideoAccess(v, actor);
+    const viewer =
+      actor && v.kind === 'long'
+        ? await this.videos.db.profile.findUnique({
+            where: { issuer_subject: this.videos.owner(actor) },
+          })
+        : null;
+    const progress = viewer
+      ? await this.videos.db.playbackProgress.findUnique({
+          where: { profileId_videoId: { profileId: viewer.id, videoId: v.id } },
+        })
+      : null;
     const playback =
       v.driver === 'mux'
         ? await this.mux.playback(v)
@@ -246,7 +262,13 @@ export class VideosController {
           };
     return {
       video: this.videos.view(v),
-      resumePositionMs: progress && !progress.completed && progress.positionMs >= 3000 && progress.positionMs < (v.duration || 0) * 1000 - 3000 ? progress.positionMs : 0,
+      resumePositionMs:
+        progress &&
+        !progress.completed &&
+        progress.positionMs >= 3000 &&
+        progress.positionMs < (v.duration || 0) * 1000 - 3000
+          ? progress.positionMs
+          : 0,
       ...playback,
       ...(editRecipe.parse(v.editRecipe || {}).customCover
         ? { thumbnail: this.videos.localUrl(v.id, 'thumbnail') }

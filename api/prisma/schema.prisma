@@ -8,6 +8,130 @@ datasource db {
   provider = "postgresql"
 }
 
+model BillingOperation {
+  id String @id @default(uuid())
+  reference String @unique
+  kind String @db.VarChar(20)
+  status String @default("created") @db.VarChar(24)
+  ownerKey String @db.VarChar(64)
+  beneficiaryKey String? @db.VarChar(64)
+  ownerProfileId String?
+  beneficiaryProfileId String?
+  videoId String?
+  destinationId String?
+  idempotencyKey String
+  requestHash String @db.VarChar(64)
+  activeKey String? @unique
+  policyVersion String @default("tala-usd-v1")
+  amountMinor BigInt
+  netMinor BigInt
+  commissionMinor BigInt
+  currency String @default("USD") @db.VarChar(3)
+  phoneCipher String?
+  maskedPhone String
+  remoteId String? @unique
+  candidateId String?
+  customerAmountMinor BigInt?
+  attemptedAt DateTime?
+  settledAt DateTime?
+  availableAt DateTime?
+  executeAfter DateTime?
+  approvedBy String?
+  approverProfileId String?
+  approvedUntil DateTime?
+  contextHash String? @db.VarChar(64)
+  nextCheckAt DateTime @default(now())
+  lastHintAt DateTime?
+  issue String? @db.VarChar(60)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  grants BillingGrant[]
+  journals BillingJournal[]
+  cases BillingCase[]
+  @@unique([ownerKey, idempotencyKey])
+  @@index([status, nextCheckAt])
+  @@index([ownerKey, createdAt, id])
+  @@index([beneficiaryKey, status, availableAt])
+}
+
+model BillingDestination {
+  id String @id @default(uuid())
+  ownerKey String @db.VarChar(64)
+  phoneCipher String
+  maskedPhone String
+  state String @default("pending") @db.VarChar(16)
+  reviewedBy String?
+  evidenceRef String? @db.VarChar(200)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([ownerKey, state])
+}
+
+model BillingVideoOffer {
+  videoId String @id
+  creatorKey String @db.VarChar(64)
+  amountMinor BigInt
+  currency String @default("USD") @db.VarChar(3)
+  active Boolean @default(true)
+  exclusive Boolean @default(true)
+  updatedAt DateTime @updatedAt
+}
+
+model BillingGrant {
+  id String @id @default(uuid())
+  operationId String @unique
+  ownerKey String @db.VarChar(64)
+  kind String @db.VarChar(20)
+  videoId String?
+  startsAt DateTime
+  endsAt DateTime?
+  revokedAt DateTime?
+  operation BillingOperation @relation(fields: [operationId], references: [id], onDelete: Restrict)
+  @@index([ownerKey, kind, videoId, revokedAt])
+}
+
+model BillingJournal {
+  id String @id @default(uuid())
+  externalKey String @unique
+  operationId String
+  currency String @default("USD") @db.VarChar(3)
+  sealed Boolean @default(false)
+  createdAt DateTime @default(now())
+  operation BillingOperation @relation(fields: [operationId], references: [id], onDelete: Restrict)
+  entries BillingEntry[]
+}
+
+model BillingEntry {
+  id String @id @default(uuid())
+  journalId String
+  account String @db.VarChar(100)
+  amountMinor BigInt
+  journal BillingJournal @relation(fields: [journalId], references: [id], onDelete: Restrict)
+  @@index([account, journalId])
+}
+
+model BillingCase {
+  id String @id @default(uuid())
+  operationId String @unique
+  openedBy String @db.VarChar(64)
+  reason String @db.VarChar(2000)
+  status String @default("open") @db.VarChar(16)
+  resolution String? @db.VarChar(2000)
+  reviewedBy String?
+  createdAt DateTime @default(now())
+  operation BillingOperation @relation(fields: [operationId], references: [id], onDelete: Restrict)
+}
+
+model BillingAudit {
+  id String @id @default(uuid())
+  actorKey String @db.VarChar(64)
+  action String @db.VarChar(80)
+  target String @db.VarChar(100)
+  detail Json
+  createdAt DateTime @default(now())
+  @@index([target, createdAt])
+}
+
 model Profile {
   id          String   @id @default(uuid())
   issuer      String

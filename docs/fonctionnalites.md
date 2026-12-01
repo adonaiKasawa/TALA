@@ -1,6 +1,6 @@
 # TALA — Catalogue des fonctionnalités
 
-Mise à jour : 30 novembre 2026. Statut : identité, API/profils, pipeline vidéo et visionnage/interactions disponibles en développement. Le [lot backend comptes, découverte et social](backend-comptes-decouverte-social.md) ajoute les fonctions ci-dessous sans leurs nouveaux écrans. La recommandation personnalisée est désormais implémentée côté backend ; sa validation sur un corpus réel reste distincte.
+Mise à jour : 1 décembre 2026. Statut : identité, API/profils, pipeline vidéo et visionnage/interactions disponibles en développement. Le [lot backend comptes, découverte et social](backend-comptes-decouverte-social.md) ajoute les fonctions ci-dessous sans leurs nouveaux écrans. La recommandation personnalisée est désormais implémentée côté backend ; sa validation sur un corpus réel reste distincte.
 
 TALA est une plateforme vidéo destinée aux communautés africaines, avec un lancement envisagé en RDC, des créateurs rémunérés et des paiements Mobile Money. Le web et les applications Android/iOS utilisent les mêmes services métier. Les shorts/reels constituent l'expérience centrale ; les vidéos longues et horizontales sont également prises en compte.
 
@@ -242,7 +242,7 @@ Une vidéo courte peut être horizontale et une vidéo longue verticale. Le lot 
 - [ ] Revenus estimés, validés, disponibles et versés présentés séparément.
 - [ ] Historique des versements et assistance.
 
-L'espace affiche explicitement que la monétisation n'est pas activée. Les montants et l'historique des versements attendent le point 11 ; aucune donnée financière fictive n'est affichée.
+L'espace indique l'état d'activation et mène aux paiements. Le point 11 ajoute les soldes comptables, droits acquis et opérations ; aucun revenu estimé à partir des vues n'est inventé.
 
 ### P1
 
@@ -256,30 +256,33 @@ L'espace affiche explicitement que la monétisation n'est pas activée. Les mont
 
 ### P0 — Premier parcours commercial
 
-- [ ] Intégration d'un prestataire validé pour encaissement et versement en RDC.
-- [ ] Premier produit payant et premier mécanisme de rémunération à choisir avant activation commerciale.
-- [ ] Suivi des paiements demandés, en attente, confirmés, échoués et remboursés.
-- [ ] Vérification des webhooks et traitement idempotent des confirmations.
-- [ ] Droits d'accès aux contenus exclusifs contrôlés côté serveur.
-- [ ] Règles d'éligibilité, commissions et partage des revenus explicites et versionnées.
-- [ ] Journal comptable traçable des mouvements et rapprochement avec le prestataire.
-- [ ] Demande de retrait, vérifications d'identité requises, validation et versement Mobile Money.
-- [ ] Gestion des frais, devises, seuils et délais de disponibilité des revenus.
-- [ ] Détection initiale de vues et transactions artificielles.
-- [ ] Gestion des remboursements et contestations.
+Implémentation locale du 1 décembre 2026 : [contrat, parcours et limites FlexPay](monetisation-flexpay.md). Les cases cochées décrivent le code livré, pas une activation commerciale ni des paiements réels validés.
+
+- [ ] Validation du compte marchand, des endpoints HTTPS et du contrat de versement FlexPay en RDC. Adaptateur et fournisseur simulé disponibles ; activation désactivée par défaut.
+- [x] Produits retenus : pourboires, achat de vidéo exclusive au prix fixé par son créateur et abonnement à la plateforme sans publicité à 5 USD/mois, renouvelé manuellement.
+- [x] États demandés, en attente, confirmés, échoués, annulés, à rapprocher et remboursés ; historique web/mobile.
+- [x] Callback non signé traité comme indication, contrôle fournisseur authentifié et confirmation idempotente.
+- [x] Droits d'accès aux vidéos exclusives vérifiés côté serveur avant lecture et téléchargement ; un abonnement plateforme ne débloque pas ces vidéos.
+- [x] USD ; commission TALA de 30 % sur pourboires et achats ; politique serveur versionnée et montants en cents entiers.
+- [x] Journal en partie double équilibré, écritures immuables, audit et rapprochement de chaque ordre par contrôle FlexPay.
+- [x] Demande de retrait avec preuve MFA contextuelle à usage unique, réservation des fonds, bénéficiaire attesté par un vérificateur indépendant et approbation financière indépendante.
+- [x] Retrait minimum 200 USD ; maturation 48 h après encaissement confirmé, puis attente distincte de 48 h après demande avant approbation/exécution.
+- [x] Conservation d'une réserve pour les versements à issue inconnue ; aucun renvoi automatique d'ordre financier.
+- [ ] Vérification d'identité en exploitation et validation contractuelle des frais opérateur, relevés de règlement, remboursements et reprises de versement. Le code n'invente aucun contrat fournisseur absent.
+- [ ] Détection avancée de fraude : contrôle initial des paiements à soi-même, doublons et fonds insuffisants livré ; aucun gain monétaire fondé sur les vues.
+- [ ] Remboursement initié depuis TALA : API fournisseur absente des documents. Les remboursements constatés sont rapprochés et révoquent les accès ; contestation et examen financier disponibles.
 
 ### P1 — Catalogue commercial cible
 
-- [ ] Abonnement à la plateforme sans publicité.
-- [ ] Abonnement à un créateur.
-- [ ] Vidéos et séries exclusives.
-- [ ] Pourboires et cadeaux.
-- [ ] Publicités identifiées dans le fil.
-- [ ] Déblocage facultatif par publicité récompensée.
-- [ ] Partenariats entre marques et créateurs ; espace de campagne annonceur.
+- [x] Droit d'abonnement plateforme, consultation web/mobile et achat web. L'intégration d'inventaire publicitaire reste à faire ; aucun avantage publicitaire fictif n'est affiché comme déjà démontré.
+- [ ] Achat numérique natif : facturation et validation propres aux distributions App Store/Play ; aucun checkout externe activé par défaut dans le mobile.
+- [x] Vente de vidéos exclusives individuelles ; séries payantes à développer.
+- [x] Pourboires ; cadeaux virtuels à développer.
+- [ ] Publicités identifiées dans le fil et déblocage par publicité récompensée.
+- [ ] Partenariats marques/créateurs et espace de campagne annonceur.
 - [ ] Facturation et justificatifs adaptés aux offres retenues.
 
-Le renouvellement automatique Mobile Money dépend du prestataire. Les parcours d'achat web et des stores mobiles doivent respecter leurs règles respectives. Aucun taux de rémunération ni revenu garanti n'est fixé par ce document.
+L'abonnement retenu est celui de la plateforme, pas d'un créateur. Aucun renouvellement automatique ni revenu garanti n'est annoncé. Le retrait nécessite une intervention financière après les deux délais ; attendre 48 heures ne déclenche pas à lui seul un versement.
 
 ## 12. Direct et commerce
 

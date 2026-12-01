@@ -6,6 +6,8 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { createHmac } from 'node:crypto';
+import { ownerKey } from '../billing/policy.js';
+import { removeBillingIdentity } from '../billing/identity-cleanup.js';
 import { z } from 'zod';
 import { Database } from '../database/database.service.js';
 import { ConfigService } from '../config/config.service.js';
@@ -63,6 +65,15 @@ export class IdentitySyncService implements OnModuleInit, OnModuleDestroy {
     if (!data.active)
       throw new UnauthorizedException('Compte ou session indisponible.');
     return data;
+  }
+  async account(subject: string) {
+    return z
+      .object({ active: z.boolean(), role: z.string() })
+      .parse(
+        await this.request(
+          '/internal/identity-account/' + encodeURIComponent(subject),
+        ),
+      );
   }
   async consumeWithdrawalProof(
     subject: string,
@@ -136,6 +147,8 @@ export class IdentitySyncService implements OnModuleInit, OnModuleDestroy {
             },
           });
           if (deleted) {
+            const financialKey = ownerKey({ issuer, subject: row.subject });
+            await removeBillingIdentity(tx, financialKey);
             await tx.video.updateMany({
               where: {
                 issuer,

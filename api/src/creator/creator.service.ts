@@ -7,6 +7,7 @@ import {
 import type { Principal } from '../auth/auth.metadata.js';
 import type { Prisma, Video } from '../generated/prisma/client.js';
 import { FeedService } from '../feed/feed.service.js';
+import { BillingService } from '../billing/billing.service.js';
 import { cursorDecode, cursorEncode } from '../feed/feed.schema.js';
 import { MuxService } from '../videos/mux.service.js';
 import {
@@ -24,6 +25,7 @@ export class CreatorService implements OnModuleInit, OnModuleDestroy {
   constructor(
     private readonly feed: FeedService,
     private readonly mux: MuxService,
+    private readonly billing: BillingService,
   ) {}
   onModuleInit() {
     this.timer = setInterval(() => {
@@ -144,12 +146,15 @@ export class CreatorService implements OnModuleInit, OnModuleDestroy {
       ),
       series,
       monetization: {
-        available: false,
+        available: this.billing.config.enabled,
         estimated: null,
         validated: null,
         availableBalance: null,
         paid: null,
-        currency: null,
+        currency: this.billing.config.enabled ? 'USD' : null,
+        wallet: this.billing.config.enabled
+          ? (await this.billing.summary(actor)).wallet
+          : null,
       },
       moderation: { available: false },
     };

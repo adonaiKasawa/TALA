@@ -4,7 +4,7 @@ import { test, before, beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
-import { randomBytes, createHash } from 'node:crypto';
+import { randomBytes, createHash, createHmac } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { generateKeyPair, exportJWK, SignJWT, decodeJwt } from 'jose';
@@ -196,4 +196,30 @@ test('Suppression idempotente du profil propriétaire sans supprimer l’identit
   assert.equal((await api('/me/profile')).status, 404);
   assert.equal((await api('/me/profile', 'GET', undefined, tokenB)).status, 200);
   assert.ok(await authDb.user.findUnique({ where: { id: userA.id } }));
+});
+
+
+test('État de compte financier : HMAC obligatoire et suspension vérifiée sans session empruntée', async () => {
+  const previousKey = process.env.IDENTITY_SYNC_KEY;
+  const internalKey = 'ef'.repeat(32);
+  process.env.IDENTITY_SYNC_KEY = internalKey;
+  const path = '/internal/identity-account/' + userA.id;
+  const original = await authDb.user.findUniqueOrThrow({ where: { id: userA.id } });
+  try {
+    assert.equal((await fetch(issuer + path)).status, 401);
+    const read = async () => {
+      const timestamp = String(Date.now());
+      const signature = createHmac('sha256', Buffer.from(internalKey, 'hex')).update(`GET\n${path}\n${timestamp}\n{}`).digest('hex');
+      const response = await fetch(issuer + path, { headers: { 'x-tala-time': timestamp, 'x-tala-signature': signature } });
+      assert.equal(response.status, 200);
+      return response.json();
+    };
+    await authDb.user.update({ where: { id: userA.id }, data: { active: true, emailVerified: true } });
+    assert.equal((await read()).active, true);
+    await authDb.user.update({ where: { id: userA.id }, data: { active: false } });
+    assert.equal((await read()).active, false);
+  } finally {
+    await authDb.user.update({ where: { id: userA.id }, data: { active: original.active, emailVerified: original.emailVerified } });
+    if (previousKey === undefined) delete process.env.IDENTITY_SYNC_KEY; else process.env.IDENTITY_SYNC_KEY = previousKey;
+  }
 });

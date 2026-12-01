@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { createHmac, timingSafeEqual, randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import { BillingAccess } from '../billing/billing-access.service.js';
 import { Database } from '../database/database.service.js';
 import type { Principal } from '../auth/auth.metadata.js';
 import type { Video } from '../generated/prisma/client.js';
@@ -21,6 +22,7 @@ export class VideosService {
     readonly db: Database,
     readonly config: VideoConfig,
     readonly storage: PrivateStorage,
+    private readonly billingAccess: BillingAccess,
   ) {}
   enabled() {
     if (!this.config.enabled)
@@ -360,52 +362,7 @@ export class VideosService {
   }
   async readable(id: string, actor?: Principal) {
     this.enabled();
-    const v = await this.db.video.findUnique({
-      where: { id },
-      include: { profile: true },
-    });
-    const own = actor?.issuer === v?.issuer && actor?.subject === v?.subject;
-    const follower =
-      actor && v?.profileId
-        ? await this.db.creatorRelation.count({
-            where: {
-              toId: v.profileId,
-              kind: 'follow',
-              from: this.owner(actor),
-            },
-          })
-        : 0;
-    if (actor && v?.profileId && !own) {
-      const viewer = await this.db.profile.findUnique({
-        where: { issuer_subject: this.owner(actor) },
-      });
-      if (
-        viewer &&
-        (await this.db.creatorRelation.count({
-          where: {
-            kind: 'block',
-            OR: [
-              { fromId: viewer.id, toId: v.profileId },
-              { fromId: v.profileId, toId: viewer.id },
-            ],
-          },
-        }))
-      )
-        throw new NotFoundException('Vidéo indisponible.');
-    }
-    if (
-      !v ||
-      !['ready', 'published'].includes(v.status) ||
-      (!own &&
-        (v.status !== 'published' ||
-          v.visibility === 'private' ||
-          !v.profile ||
-          v.profile.suspended ||
-          (v.profile.isPrivate && !follower))) ||
-      v?.profile?.suspended
-    )
-      throw new NotFoundException('Vidéo indisponible.');
-    return v;
+    return this.billingAccess.readable(id, actor);
   }
   async publicList() {
     this.enabled();

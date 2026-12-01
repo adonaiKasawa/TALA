@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { BillingModule } from '../billing/billing.module.js';
 import { DatabaseModule } from '../database/database.module.js';
 import { VideosModule } from '../videos/videos.module.js';
 import { FeedController } from './feed.controller.js';
@@ -15,7 +16,7 @@ import { NotificationsController } from './notifications.controller.js';
 import { CreatorController } from '../creator/creator.controller.js';
 import { CreatorService } from '../creator/creator.service.js';
 @Module({
-  imports: [DatabaseModule, VideosModule, NotificationsModule],
+  imports: [DatabaseModule, VideosModule, NotificationsModule, BillingModule],
   controllers: [
     CreatorController,
     NotificationsController,

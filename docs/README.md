@@ -40,3 +40,5 @@ Ce dossier décrit le produit et l'architecture cible. L'AuthServer NestJS poss�
 5. Un prétraitement vidéo contrôlé précède l'envoi à Mux. L'objectif est de préserver la qualité perceptuelle et de réduire les transferts ; une réduction des octets ne garantit pas une baisse du stockage facturé par Mux.
 
 Les priorités P0/P1/P2 et les paramètres techniques proposés sont un plan de travail, pas des fonctionnalités déjà réalisées. La couverture exacte des fonctions concurrentes varie selon les pays, les comptes et les déploiements.
+
+- [Point 11 — Monétisation et FlexPay](monetisation-flexpay.md) : règles confirmées, parcours, rapprochement et conditions d’activation.
