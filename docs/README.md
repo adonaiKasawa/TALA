@@ -5,6 +5,8 @@ Mise à jour : 11 novembre 2026.
 Ce dossier décrit le produit et l'architecture cible. L'AuthServer NestJS possède son [guide de vérification](../authserver/VERIFICATION.md). Le projet `api/` implémente le socle PostgreSQL, la validation des access tokens et les profils ; le premier pipeline vidéo est livré pour les essais locaux ; les autres modules métier restent à développer.
 
 - [Catalogue des fonctionnalités](fonctionnalites.md) : périmètre complet issu des échanges, priorités proposées et points à arbitrer.
+- [Administration TALA](administration/README.md) : modules du back-office, rôles, règles de gouvernance et de sécurité, architecture cible et phases de réalisation.
+- [Suivi des fonctionnalités d’administration](administration/fonctionnalite_administration.md) : checklist de livraison par module.
 - [Brief de transformation design TALA](design-transformation.md) : brief fourni par le porteur du projet, identité visuelle, audit obligatoire et refonte progressive web/mobile.
 - [Regard — refonte web et mobile](design-regard.md) : direction actuelle, couleurs des logos, fil immersif et navigation ; remplace la direction verte du premier lot.
 - [Validation du design](design-validation.md) : compilations, contrôles de rendu et limites.
