@@ -1,0 +1,11 @@
+{
+  "scope": "Fixtures navigateur isolées ; aucune action sur un compte réel.",
+  "checks": [
+    "Navigation cinq destinations et fil 320px",
+    "Navigation cinq destinations et fil 360px",
+    "Navigation cinq destinations et fil 768px",
+    "Navigation cinq destinations et fil 1440px",
+    "Erreur réseau et reprise"
+  ],
+  "passed": true
+}

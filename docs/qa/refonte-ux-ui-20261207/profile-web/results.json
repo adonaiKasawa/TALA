@@ -1,0 +1,12 @@
+{
+  "at": "2026-12-10T09:02:56.208Z",
+  "scope": "Navigateur Edge réel avec API de contrat simulée ; permissions API vérifiées séparément sur PostgreSQL par le lot intégré.",
+  "checks": [
+    "Propriétaire : compteurs API, partage canonique, épingle réelle, collections privées, édition catégorie/localisation et studio/revenus/brouillons accessibles.",
+    "Gestion privée : erreur/reprise des demandes, accepter ou refuser sans fausse approbation locale, état vide, retrait confirmé d’un abonné et actualisation des relations.",
+    "Compte privé : données masquées et contenu absent avant approbation ; demande n’accorde pas les droits ; contenu autorisé après approbation simulée.",
+    "Public : message vers Réception, follow et options fonctionnels ; blocage/déblocage et indisponibilité générique.",
+    "États hors connexion et reprise ; aucun débordement à 320/360/1440 px ni erreur JavaScript."
+  ],
+  "passed": true
+}

@@ -1,0 +1,56 @@
+{
+  "at": "2026-12-07T12:31:51.929Z",
+  "scope": "Navigateur réel avec réponses API simulées ; aucune transaction réelle.",
+  "checks": [
+    "Explorer : recherche réelle, filtres pays et navigation par son vers feed",
+    "Explorer : erreur récupérable et historique local effaçable",
+    "Réception : recherche transversale serveur, catégories réactions et non-lus",
+    "Demandes : raccourci ouvre le dossier réel ; préférences notifications accessibles",
+    "Hors connexion et absence de débordement : 320, 360, 411, 1440 px"
+  ],
+  "passed": true,
+  "layout": [
+    {
+      "class": "workspace product-shell",
+      "rect": {
+        "x": 0,
+        "width": 1440
+      },
+      "width": "1440px",
+      "minWidth": "0px",
+      "position": "static",
+      "display": "block",
+      "paddingLeft": "228px",
+      "gridTemplateColumns": "240px minmax(0px, 1fr)",
+      "navigationWidth": "228px"
+    },
+    {
+      "class": "app-rail tala-navigation",
+      "rect": {
+        "x": 0,
+        "width": 228
+      },
+      "width": "228px",
+      "minWidth": "0px",
+      "position": "fixed",
+      "display": "flex",
+      "paddingLeft": "16px",
+      "gridTemplateColumns": "none",
+      "navigationWidth": "228px"
+    },
+    {
+      "class": "workspace-main",
+      "rect": {
+        "x": 274,
+        "width": 1120
+      },
+      "width": "1120px",
+      "minWidth": "0px",
+      "position": "static",
+      "display": "block",
+      "paddingLeft": "32px",
+      "gridTemplateColumns": "none",
+      "navigationWidth": "228px"
+    }
+  ]
+}
