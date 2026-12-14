@@ -210,6 +210,12 @@ export function ClipComposer({
     };
   }, []);
   const result = (): Composition => ({ edit, art, duration, cover });
+  function changeSticker(texts: Artwork['texts']) {
+    const next = { ...art, texts };
+    sequenceOptions?.change(result());
+    sequenceOptions?.change({ ...result(), art: next }, true);
+    setArt(next);
+  }
   const localHistory = useStudioHistory(uri, { edit, art, cover }, value => {
     setEdit(value.edit);
     setArt(value.art);
@@ -904,14 +910,18 @@ export function ClipComposer({
                   <Text style={s.help}>Déplacez le sticker sur la vidéo, ou ajustez sa taille.</Text>
                   <StudioSlider label="Taille du sticker" min={.05} max={.6} value={art.texts.find(layer => layer.id === textId)!.size}
                     change={size => setArt(old => ({ ...old, texts: old.texts.map(layer => layer.id === textId ? { ...layer, size } : layer) }))} />
-                  <Button title="Supprimer le sticker" onPress={() => { sequenceOptions?.change(result()); setArt(old => ({ ...old, texts: old.texts.filter(layer => layer.id !== textId) })); setTextId(null); setTool(null); }} />
+                  <Button title="Supprimer le sticker" onPress={() => {
+                    changeSticker(art.texts.filter(layer => layer.id !== textId));
+                    setTextId(null);
+                    setTool(null);
+                  }} />
                 </>}
                 {tool === 'stickers' && (
                   <>
                   <StickerPicker add={sticker => {
                     if (art.texts.length >= 8) { showNotice('Huit textes ou stickers maximum.'); return; }
                     const id = 'sticker-' + ++sequence.current;
-                    setArt(old => ({ ...old, texts: [...old.texts, { id, sticker, text: '✦', x: .35, y: .4, size: .16, color: '#fff', background: 'none' }] }));
+                    changeSticker([...art.texts, { id, sticker, text: '✦', x: .35, y: .4, size: .16, color: '#fff', background: 'none' }]);
                     setTextId(id); setPaused(true); setTool('sticker-edit');
                   }} />
                   <View style={s.row}>
@@ -928,10 +938,8 @@ export function ClipComposer({
                               return;
                             }
                             const id = 'sticker-' + ++sequence.current;
-                            setArt(old => ({
-                              ...old,
-                              texts: [
-                                ...old.texts,
+                            changeSticker([
+                                ...art.texts,
                                 {
                                   id,
                                   text: emoji,
@@ -941,8 +949,7 @@ export function ClipComposer({
                                   color: '#fff',
                                   background: 'none',
                                 },
-                              ],
-                            }));
+                            ]);
                             setTextId(id); setPaused(true); setTool('sticker-edit');
                           }}
                         >

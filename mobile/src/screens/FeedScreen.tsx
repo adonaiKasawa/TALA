@@ -23,17 +23,20 @@ import { Library, Creator } from '../feed/Library';
 import { feedStyles as s } from '../feed/styles';
 import { layout } from '../components/theme';
 import { Button, styles } from '../components/ui';
+import { ProfileStories } from '../social/ProfileStories';
 const settingsPath = BlobUtil.fs.dirs.DocumentDir + '/tala-player.json';
 const swipeRetentionMs = 700;
 
 export function FeedScreen({
   signedIn,
+  canPublishStories = false,
   initialVideo = '',
   initialKind = 'short',
   onNotifications,
   activityRevision = 0,
 }: {
   signedIn: boolean;
+  canPublishStories?: boolean;
   initialVideo?: string;
   initialKind?: string;
   onNotifications?: () => void;
@@ -61,6 +64,7 @@ export function FeedScreen({
   const [preferences, setPreferences] = useState(false);
   const [toolbarHeight, setToolbarHeight] = useState<number>(layout.header);
   const [muted, setMuted] = useState(false);
+  const [storiesOpen, setStoriesOpen] = useState(false);
   const list = useRef<FlatList<FeedItem>>(null),
     fullScreenRef = useRef(false),
     loadingRef = useRef(false),
@@ -270,6 +274,14 @@ export function FeedScreen({
             <Icon name="settings" size={20} />
           </Pressable>
         </View>
+        {!preferences && !panel && !video && (
+          <ProfileStories
+            key={canPublishStories ? 'owner' : signedIn ? 'member' : 'guest'}
+            signedIn={signedIn}
+            owner={canPublishStories}
+            onOverlayChange={setStoriesOpen}
+          />
+        )}
         {preferences && (
           <View style={s.preferenceSheet}>
             <View style={s.row}>
@@ -353,7 +365,7 @@ export function FeedScreen({
           disableIntervalMomentum
           snapToInterval={height}
           snapToAlignment="start"
-          scrollEnabled={!panel && !creator && !preferences}
+          scrollEnabled={!panel && !creator && !preferences && !storiesOpen}
           showsVerticalScrollIndicator={false}
           windowSize={3}
           maxToRenderPerBatch={2}
@@ -374,6 +386,7 @@ export function FeedScreen({
             panel,
             creator,
             preferences,
+            storiesOpen,
             muted,
           }}
           renderItem={({ item, index: i }) => (
@@ -383,7 +396,7 @@ export function FeedScreen({
                 fullScreenRef.current = enabled;
               }}
               active={
-                i === index && foreground && !panel && !creator && !preferences
+                i === index && foreground && !panel && !creator && !preferences && !storiesOpen
               }
               retain={foreground && index < 0 && i === anchorIndex}
               preload={foreground && anchorIndex >= 0 && i === anchorIndex + 1}

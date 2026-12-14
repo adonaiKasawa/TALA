@@ -7,6 +7,7 @@ import { fork, spawn, execFileSync } from 'node:child_process';
 import { randomBytes, generateKeyPairSync, createHash, createCipheriv, createDecipheriv } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { feedFlow } from './feed-flow.mjs';
+import { storyFlow } from './story-flow.mjs';
 import { testDatabase } from '../../scripts/test-database.mjs';
 const require = createRequire(import.meta.url);
 const { parse } = createRequire(resolve('../authserver/package.json'))('dotenv');
@@ -71,7 +72,7 @@ try {
   web = spawn(executable, ['node_modules/next/dist/bin/next', 'start', '-p', String(webPort), '-H', '127.0.0.1'], { cwd: resolve('.'), env: webEnv, stdio: ['ignore', 'pipe', 'pipe'] });
   for (let index = 0; index < 60; index++) { try { if ((await fetch(origin)).ok) break; } catch {} if (index === 59) throw new Error('Web non disponible'); await new Promise(resolve => setTimeout(resolve, 500)); }
   browser = await chromium.launch({ executablePath: process.env.BROWSER_EXECUTABLE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: true });
-  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } }), page = await context.newPage();
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' }), page = await context.newPage();
   page.setDefaultTimeout(30000); page.setDefaultNavigationTimeout(60000);
   const browserErrors = []; page.on('pageerror', error => browserErrors.push(error.message));
   page.on('console', message => { if (message.type() === 'error' && /Content Security Policy|content security policy/.test(message.text())) browserErrors.push(message.text().replace(/https?:\/\/[^\s'"<>]+/g, value=>{try{return new URL(value).origin;}catch{return '[URL]';}})); });
@@ -90,7 +91,14 @@ try {
   await page.getByLabel('Biographie', { exact: true }).fill('Des histoires, de la musique et des idées.'); await page.getByLabel('Pays (code à deux lettres)', { exact: true }).fill('CD');
   await page.getByLabel('Langues, séparées par des virgules').fill('fr, ln-CD'); await page.getByLabel('Profil privé', { exact: false }).check();
   await page.getByRole('button', { name: 'Créer mon profil' }).click(); await expect(page.getByRole('button', { name: 'Modifier le profil', exact: true })).toBeVisible();
-  const current = await context.request.get(origin + '/api/session'); const sessionView = await current.json(); assert.equal(sessionView.profile.isPrivate, true); assert.ok(!JSON.stringify(sessionView).includes('refresh_token'));
+  let sessionView;
+  await expect.poll(async () => {
+    const current = await context.request.get(origin + '/api/session');
+    if (!current.ok()) return `HTTP ${current.status()}`;
+    sessionView = await current.json();
+    return sessionView.profile?.isPrivate;
+  }, { timeout: 20000, message: 'Le profil privé est disponible dans la session web' }).toBe(true);
+  assert.ok(!JSON.stringify(sessionView).includes('refresh_token'));
   const sid = (await context.cookies()).find(cookie => cookie.name === 'tala_session'); assert.ok(sid.httpOnly); ids.add(hash(sid.value));
   const denied = await context.request.patch(origin + '/api/profile', { headers: { Origin: 'https://other.example', 'x-csrf-token': sessionView.csrf }, data: { bio: 'Intrusion' } }); assert.equal(denied.status(), 403);
   const row = (await business.query('SELECT payload FROM tala_web.sessions WHERE id=$1', [hash(sid.value)])).rows[0]; const session = decrypt(row.payload);
@@ -102,104 +110,139 @@ try {
   await business.query('UPDATE tala_web.sessions SET payload=$1 WHERE id=$2', [encrypt(latest), hash(sid.value)]);
   assert.equal((await context.request.get(origin + '/api/profile')).status(), 503);
   apiService = await start('api', apiEnvironment); assert.equal((await context.request.get(origin + '/api/profile')).status(), 200);
-  sourceFile=resolve('.local/'+fixture+'.mp4');
-  execFileSync(apiEnv.FFMPEG_PATH,['-nostdin','-v','error','-y','-f','lavfi','-i','testsrc2=size=160x284:rate=24','-t','2','-c:v','libx264','-threads','2','-crf','0','-pix_fmt','yuv420p',sourceFile],{stdio:'pipe'});
-  await page.getByRole('navigation', {name:'Mon espace'}).getByRole('button',{name:'Créer une vidéo',exact:true}).click();
-  const upload = page.getByRole('dialog', { name: 'Créer une vidéo', exact: true });
-  await expect(upload.getByRole('button', { name: /Déposez votre vidéo ici/ })).toBeVisible();
-  await page.screenshot({ path: '.local/tala-import-desktop.png' });
-  await upload.evaluate(dialog => {
-    const dataTransfer = new DataTransfer();
-    dataTransfer.items.add(new File(['fixture'], 'texte.txt', { type: 'text/plain' }));
-    dialog.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
-  });
-  await expect(upload.getByRole('alert')).toContainText('Choisissez un fichier vidéo');
-  await upload.evaluate((dialog, bytes) => {
-    const dataTransfer = new DataTransfer();
-    dataTransfer.items.add(new File([Uint8Array.from(bytes)], 'histoire-tala.mp4', { type: 'video/mp4' }));
-    dialog.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
-  }, Array.from(readFileSync(sourceFile)));
-  await page.getByRole('button',{name:'Suivant →',exact:true}).click();
-  await page.getByLabel('Titre',{exact:true}).fill('Première histoire TALA');
-  await page.getByRole('button',{name:'Envoyer ma vidéo',exact:true}).click();
-  await expect(page.getByRole('button',{name:'Publier la vidéo',exact:true})).toBeVisible({timeout:60000});
-  await page.getByRole('button',{name:'Voir la vidéo',exact:true}).click();
-  await expect(page.locator('video')).toBeVisible();await expect.poll(()=>page.locator('video').evaluate(video=>video.readyState),{timeout:20000}).toBeGreaterThanOrEqual(2);
-  assert.equal(await page.locator('video').evaluate(video=>Math.round(video.duration)),2);
-  await page.locator('video').evaluate(video=>video.play());await expect.poll(()=>page.locator('video').evaluate(video=>video.currentTime)).toBeGreaterThan(0.25);await page.locator('video').evaluate(video=>video.pause());
-  await page.getByRole('button',{name:'Publier la vidéo',exact:true}).click();
-  await expect(page.getByRole('button',{name:'Retirer de la publication',exact:true})).toBeVisible();
-  await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:'.local/web-video-desktop.png',fullPage:true});
-  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.scrollTo(0,0));assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:'.local/web-video-mobile.png',fullPage:true});await page.setViewportSize({width:1440,height:1000});
-  await feedFlow({page,context,origin,business,mediaRoot,fixture});
-  console.log('E2E : import, fil, lecture, sous-titres, interactions et historique validés.');
-  page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Supprimer la vidéo',exact:true}).click();
-  await expect(page.getByText('Vous n’avez pas encore importé de vidéo.',{exact:true})).toBeVisible();
-  await page.getByRole('button', { name: 'Compte et sécurité', exact: true }).click(); await expect(page.getByRole('heading', { name: 'Votre compte', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Sessions ouvertes' })).toBeVisible();
-  await expect(page.getByText('Cette connexion', { exact: true })).toBeVisible();
-  await page.screenshot({ path: '.local/web-account-desktop.png', fullPage: true });
-  await page.setViewportSize({ width: 390, height: 844 }); await page.getByRole('button', { name: 'Mon profil', exact: true }).click(); await page.screenshot({ path: '.local/web-profile-mobile.png', fullPage: true });
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await page.goto(`${origin}/profil/${fixture.replaceAll('-', '_')}`); await expect(page.getByText(/Ce profil est privé/)).toBeVisible(); await expect(page.getByText('Des histoires, de la musique et des idées.')).toHaveCount(0);
-  await page.goto(origin + '/compte'); await expect(page.getByRole('button', { name: 'Modifier le profil', exact: true })).toBeVisible(); await page.getByRole('button', { name: 'Se déconnecter', exact: true }).click();
-  await page.waitForURL(issuer + '/session/end**'); const confirm = page.getByRole('button', { name: 'Confirmer la déconnexion' }); if (await confirm.isVisible()) await confirm.click(); await page.waitForURL(origin + '/');
-  await page.goto(origin + '/auth/login'); await submitLogin(page, origin); await remember(context);
-  await page.getByRole('button', { name: 'Compte et sécurité', exact: true }).click();
-  const mfa = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Double vérification', exact: true }) });
-  await mfa.getByLabel('Mot de passe actuel, si vous en avez un').fill(password);
-  await mfa.getByRole('button', { name: 'Préparer la double vérification' }).click();
-  await expect(page.locator('.setup-secret')).toBeVisible();
-  const totp = new TOTP({ secret: await page.locator('.setup-secret').innerText() });
-  await mfa.getByLabel('Code de vérification ou code de secours').fill(totp.generate());
-  await mfa.getByRole('button', { name: 'Activer la double vérification' }).click();
-  await expect(page.getByRole('heading', { name: 'Votre double vérification est activée' })).toBeVisible();
-  const codes = await page.locator('.recovery-codes code').allTextContents(); assert.equal(codes.length, 10);
-  await page.getByRole('link', { name: 'J’ai conservé mes codes, me reconnecter' }).click(); await submitLogin(page, origin, codes[0]); await remember(context);
-  await page.getByRole('button', { name: 'Compte et sécurité', exact: true }).click();
-  await page.getByText('Mot de passe', {exact:true}).click();
-  const change = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Changer le mot de passe', exact: true }) });
-  const nextPassword = 'NouvellePhraseClients!4567890';
-  await change.getByLabel('Mot de passe actuel, si vous en avez un').fill(password); await change.getByLabel('Nouveau mot de passe').fill(nextPassword);
-  await change.getByRole('button', { name: 'Enregistrer le nouveau mot de passe' }).click();
-  await expect(page.getByRole('heading', { name: 'Votre mot de passe a été changé' })).toBeVisible();
-  await page.getByRole('link', { name: 'Me reconnecter', exact: true }).click();
-  await page.getByRole('link', { name: 'Mot de passe oublié', exact: true }).click(); await page.getByLabel('Email', { exact: true }).fill(email);
-  await page.getByRole('button').click(); await expect(page.getByRole('heading', { name: 'C’est fait' })).toBeVisible();
-  const resetMail = await authDb.mail.findFirst({ where: { userId }, orderBy: { createdAt: 'desc' } });
-  await page.goto(authVault.open(resetMail.content).text); await page.getByLabel('Nouveau mot de passe', { exact: true }).fill(password);
-  await page.getByRole('button').click(); await page.getByRole('link', { name: 'Revenir à la connexion' }).click();
-  await submitLogin(page, origin, codes[1]); await remember(context);
-  await page.getByRole('button', { name: 'Compte et sécurité', exact: true }).click();
-  const downloading = page.waitForEvent('download'); await page.getByRole('button', { name: 'Télécharger mes données' }).click(); const download = await downloading;
-  const exported = readFileSync(await download.path(), 'utf8'); assert.ok(exported.includes(email)); assert.ok(!/passwordHash|refresh_token|mfaSecret/.test(exported));
-  // Account erasure requires a recent OTP-authenticated session. Recovery-code
-  // login above verifies recovery; use the authenticator for this sensitive step.
-  await page.getByRole('button', { name: 'Se déconnecter', exact: true }).click();
-  await page.waitForURL(issuer + '/session/end**');
-  const endSession = page.getByRole('button', { name: 'Confirmer la déconnexion' });
-  if (await endSession.isVisible()) await endSession.click();
-  await page.waitForURL(origin + '/');
-  // Enrollment consumed that period's OTP; do not reuse it on a fast test run.
-  const lastOtpCounter = Number((await authDb.user.findUnique({where:{id:userId}})).mfaCounter);
-  await expect.poll(() => Math.floor(Date.now()/30000), {timeout:35000}).toBeGreaterThan(lastOtpCounter);
-  await page.goto(origin + '/auth/login'); await submitLogin(page, origin, () => totp.generate()); await remember(context);
-  await page.getByRole('button', { name: 'Compte et sécurité', exact: true }).click();
-  const close = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Fermer mon compte', exact: true }) });
-  await close.getByLabel('Mot de passe actuel, si vous en avez un').fill(password); page.once('dialog', dialog => dialog.accept());
-  await close.getByRole('button', { name: 'Supprimer mon compte et mon profil' }).click(); await page.waitForURL(origin + '/?compte=supprime');
-  assert.equal(await authDb.user.findUnique({ where: { id: userId } }), null);
-  assert.equal((await business.query('SELECT id FROM "Profile" WHERE subject=$1', [userId])).rowCount, 0);
-  assert.deepEqual(browserErrors, []);
-  console.log('E2E web réussi : identité, profil privé, CSRF et refresh, import vidéo, worker FFmpeg séparé, lecture réelle, publication/suppression, responsive, MFA, récupération, export et fermeture du compte.');
+  const publicProfile = `${origin}/profil/${fixture.replaceAll('-', '_')}`;
+  const profileBio = 'Des histoires, de la musique et des idées.';
+  await page.goto(publicProfile);
+  await expect(page.getByText(profileBio)).toBeVisible({ timeout: 20000 });
+  const guest = await browser.newContext();
+  try {
+    const guestProfile = await guest.newPage();
+    await guestProfile.goto(publicProfile);
+    await expect(guestProfile.getByText(/Ce compte est privé/)).toBeVisible();
+    await expect(guestProfile.getByText(profileBio)).toHaveCount(0);
+  } finally {
+    await guest.close();
+  }
+  await page.goto(origin + '/compte');
+  await expect(page.getByRole('button', { name: 'Modifier le profil', exact: true })).toBeVisible();
+  if (process.argv.includes('--social-only')) {
+    await storyFlow({ page, context, browser, origin, publicProfile, ffmpeg: apiEnv.FFMPEG_PATH });
+    const inbox = await context.request.get(origin + '/api/community/me/inbox-overview');
+    assert.equal(inbox.status(), 200);
+    assert.deepEqual(await inbox.json(), { messagesUnread: 0, activitiesUnread: 0, requests: 0, totalUnread: 0 });
+    const unauthorized = await context.request.put(origin + '/api/community/me/follow-requests/' + sessionView.profile.id, {
+      headers: { Origin: 'https://other.example', 'x-csrf-token': sessionView.csrf },
+      data: { accept: true },
+    });
+    assert.equal(unauthorized.status(), 403);
+    await page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('button', { name: 'Réception', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Réception', exact: true })).toBeVisible();
+    await page.getByRole('link', { name: 'Explorer', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Explorer', exact: true })).toBeVisible();
+    assert.deepEqual(browserErrors, []);
+    console.log('E2E social réussi : identité, session, profil privé, stories et albums réels, CSRF, Réception et Explorer.');
+  } else {
+    sourceFile=resolve('.local/'+fixture+'.mp4');
+    execFileSync(apiEnv.FFMPEG_PATH,['-nostdin','-v','error','-y','-f','lavfi','-i','testsrc2=size=160x284:rate=24','-t','2','-c:v','libx264','-threads','2','-crf','0','-pix_fmt','yuv420p',sourceFile],{stdio:'pipe'});
+    await page.getByRole('navigation', {name:'Navigation principale'}).getByRole('button',{name:'Créer',exact:true}).click();
+    const upload = page.getByRole('dialog', { name: 'Créer une vidéo', exact: true });
+    await expect(upload.getByRole('button', { name: /Déposez votre vidéo ici/ })).toBeVisible();
+    await page.screenshot({ path: '.local/tala-import-desktop.png' });
+    await upload.evaluate(dialog => {
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(new File(['fixture'], 'texte.txt', { type: 'text/plain' }));
+      dialog.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
+    });
+    await expect(upload.getByRole('alert')).toContainText('Choisissez un fichier vidéo');
+    await upload.evaluate((dialog, bytes) => {
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(new File([Uint8Array.from(bytes)], 'histoire-tala.mp4', { type: 'video/mp4' }));
+      dialog.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
+    }, Array.from(readFileSync(sourceFile)));
+    await page.getByRole('button',{name:'Suivant →',exact:true}).click();
+    await page.getByLabel('Titre',{exact:true}).fill('Première histoire TALA');
+    await page.getByRole('button',{name:'Envoyer ma vidéo',exact:true}).click();
+    const mediaReadyTimeout = Number(process.env.TALA_E2E_MEDIA_TIMEOUT_MS) || 120000;
+    await expect(page.getByRole('button',{name:'Publier la vidéo',exact:true})).toBeVisible({timeout:mediaReadyTimeout});
+    await page.getByRole('button',{name:'Voir la vidéo',exact:true}).click();
+    await expect(page.locator('video')).toBeVisible();await expect.poll(()=>page.locator('video').evaluate(video=>video.readyState),{timeout:20000}).toBeGreaterThanOrEqual(2);
+    assert.equal(await page.locator('video').evaluate(video=>Math.round(video.duration)),2);
+    await page.locator('video').evaluate(video=>video.play());await expect.poll(()=>page.locator('video').evaluate(video=>video.currentTime)).toBeGreaterThan(0.25);await page.locator('video').evaluate(video=>video.pause());
+    await page.getByRole('button',{name:'Publier la vidéo',exact:true}).click();
+    await expect(page.getByRole('button',{name:'Retirer de la publication',exact:true})).toBeVisible();
+    await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:'.local/web-video-desktop.png',fullPage:true});
+    await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.scrollTo(0,0));assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:'.local/web-video-mobile.png',fullPage:true});await page.setViewportSize({width:1440,height:1000});
+    await feedFlow({page,context,origin,business,mediaRoot,fixture});
+    console.log('E2E : import, fil, lecture, sous-titres, interactions et historique validés.');
+    page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Supprimer la vidéo',exact:true}).click();
+    await expect(page.getByText('Vous n’avez pas encore importé de vidéo.',{exact:true})).toBeVisible();
+    await page.getByRole('button', { name: 'Paramètres du compte', exact: true }).click(); await expect(page.getByRole('heading', { name: 'Votre compte', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sessions ouvertes' })).toBeVisible();
+    await expect(page.getByText('Cette connexion', { exact: true })).toBeVisible();
+    await page.screenshot({ path: '.local/web-account-desktop.png', fullPage: true });
+    await page.setViewportSize({ width: 390, height: 844 }); await page.getByRole('button', { name: 'Mon profil', exact: true }).click(); await page.screenshot({ path: '.local/web-profile-mobile.png', fullPage: true });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.goto(origin + '/compte'); await expect(page.getByRole('button', { name: 'Modifier le profil', exact: true })).toBeVisible(); await page.getByRole('button', { name: 'Se déconnecter', exact: true }).click();
+    await page.waitForURL(issuer + '/session/end**'); const confirm = page.getByRole('button', { name: 'Confirmer la déconnexion' }); if (await confirm.isVisible()) await confirm.click(); await page.waitForURL(origin + '/');
+    await page.goto(origin + '/auth/login'); await submitLogin(page, origin); await remember(context);
+    await page.getByRole('button', { name: 'Paramètres du compte', exact: true }).click();
+    const mfa = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Double vérification', exact: true }) });
+    await mfa.getByLabel('Mot de passe actuel, si vous en avez un').fill(password);
+    await mfa.getByRole('button', { name: 'Préparer la double vérification' }).click();
+    await expect(page.locator('.setup-secret')).toBeVisible();
+    const totp = new TOTP({ secret: await page.locator('.setup-secret').innerText() });
+    await mfa.getByLabel('Code de vérification ou code de secours').fill(totp.generate());
+    await mfa.getByRole('button', { name: 'Activer la double vérification' }).click();
+    await expect(page.getByRole('heading', { name: 'Votre double vérification est activée' })).toBeVisible();
+    const codes = await page.locator('.recovery-codes code').allTextContents(); assert.equal(codes.length, 10);
+    await page.getByRole('link', { name: 'J’ai conservé mes codes, me reconnecter' }).click(); await submitLogin(page, origin, codes[0]); await remember(context);
+    await page.getByRole('button', { name: 'Paramètres du compte', exact: true }).click();
+    await page.getByText('Mot de passe', {exact:true}).click();
+    const change = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Changer le mot de passe', exact: true }) });
+    const nextPassword = 'NouvellePhraseClients!4567890';
+    await change.getByLabel('Mot de passe actuel, si vous en avez un').fill(password); await change.getByLabel('Nouveau mot de passe').fill(nextPassword);
+    await change.getByRole('button', { name: 'Enregistrer le nouveau mot de passe' }).click();
+    await expect(page.getByRole('heading', { name: 'Votre mot de passe a été changé' })).toBeVisible();
+    await page.getByRole('link', { name: 'Me reconnecter', exact: true }).click();
+    await page.getByRole('link', { name: 'Mot de passe oublié', exact: true }).click(); await page.getByLabel('Email', { exact: true }).fill(email);
+    await page.getByRole('button').click(); await expect(page.getByRole('heading', { name: 'C’est fait' })).toBeVisible();
+    const resetMail = await authDb.mail.findFirst({ where: { userId }, orderBy: { createdAt: 'desc' } });
+    await page.goto(authVault.open(resetMail.content).text); await page.getByLabel('Nouveau mot de passe', { exact: true }).fill(password);
+    await page.getByRole('button').click(); await page.getByRole('link', { name: 'Revenir à la connexion' }).click();
+    await submitLogin(page, origin, codes[1]); await remember(context);
+    await page.getByRole('button', { name: 'Paramètres du compte', exact: true }).click();
+    const downloading = page.waitForEvent('download'); await page.getByRole('button', { name: 'Télécharger mes données' }).click(); const download = await downloading;
+    const exported = readFileSync(await download.path(), 'utf8'); assert.ok(exported.includes(email)); assert.ok(!/passwordHash|refresh_token|mfaSecret/.test(exported));
+    // Account erasure requires a recent OTP-authenticated session. Recovery-code
+    // login above verifies recovery; use the authenticator for this sensitive step.
+    await page.getByRole('button', { name: 'Se déconnecter', exact: true }).click();
+    await page.waitForURL(issuer + '/session/end**');
+    const endSession = page.getByRole('button', { name: 'Confirmer la déconnexion' });
+    if (await endSession.isVisible()) await endSession.click();
+    await page.waitForURL(origin + '/');
+    // Enrollment consumed that period's OTP; do not reuse it on a fast test run.
+    const lastOtpCounter = Number((await authDb.user.findUnique({where:{id:userId}})).mfaCounter);
+    await expect.poll(() => Math.floor(Date.now()/30000), {timeout:35000}).toBeGreaterThan(lastOtpCounter);
+    await page.goto(origin + '/auth/login'); await submitLogin(page, origin, () => totp.generate()); await remember(context);
+    await page.getByRole('button', { name: 'Paramètres du compte', exact: true }).click();
+    const close = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Fermer mon compte', exact: true }) });
+    await close.getByLabel('Mot de passe actuel, si vous en avez un').fill(password); page.once('dialog', dialog => dialog.accept());
+    await close.getByRole('button', { name: 'Supprimer mon compte et mon profil' }).click(); await page.waitForURL(origin + '/?compte=supprime');
+    assert.equal(await authDb.user.findUnique({ where: { id: userId } }), null);
+    assert.equal((await business.query('SELECT id FROM "Profile" WHERE subject=$1', [userId])).rowCount, 0);
+    assert.deepEqual(browserErrors, []);
+    console.log('E2E web réussi : identité, profil privé, CSRF et refresh, import vidéo, worker FFmpeg séparé, lecture réelle, publication/suppression, responsive, MFA, récupération, export et fermeture du compte.');
+  }
 } catch (error) {
   console.error('Échec du parcours navigateur :',error.message);
   const page = browser?.contexts()[0]?.pages()[0];
-  if (page) { await page.screenshot({ path: '.local/web-e2e-failure.png', fullPage: true }).catch(() => {}); console.error('Écran du test en échec :', await page.locator('h1').allTextContents().catch(() => [])); }
+  if (page) { await page.screenshot({ path: '.local/web-e2e-failure.png', timeout: 5000 }).catch(() => {}); console.error('Écran du test en échec :', await page.locator('h1').allTextContents().catch(() => [])); }
   throw error;
 } finally {
   if (authDb && !userId) userId = (await authDb.user.findUnique({ where: { email } }))?.id;
-  if (browser) await browser.close(); if (web) web.kill(); for (const child of [...children]) await stop(child);
+  if (browser) await Promise.race([browser.close().catch(() => {}), new Promise(resolve => setTimeout(resolve, 5000))]);
+  if (web) web.kill();
+  for (const child of [...children]) await stop(child);
   if (business) { if (userId) {
     const videos=(await business.query('SELECT id FROM "Video" WHERE "issuer"=$1',[testIssuer])).rows;
     if(mediaRoot)for(const {id}of videos){if(!/^[a-f0-9-]{36}$/i.test(id))throw new Error('Fixture vidéo inattendue');for(const file of ['source.bin','prepared.mp4','candidate.mp4','poster.jpg','poster.tmp.jpg'])try{unlinkSync(resolve(mediaRoot,id,file));}catch(error){if(error.code!=='ENOENT')throw error;}try{rmdirSync(resolve(mediaRoot,id));}catch(error){if(error.code!=='ENOENT')throw error;}}

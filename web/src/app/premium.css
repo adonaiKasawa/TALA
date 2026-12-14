@@ -329,12 +329,10 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
 .product-shell.rail-is-compact, .feed-shell.rail-is-compact { --navigation-width: var(--rail-compact); }
 .product-shell {
   display: block; min-height: 100dvh; padding-left: var(--navigation-width);
-  transition: padding-left var(--duration-panel) var(--ease-panel);
 }
-.feed-shell { padding-left: calc(var(--navigation-width) + var(--navigation-gap)); transition: padding-left var(--duration-panel) var(--ease-panel); }
+.feed-shell { padding-left: calc(var(--navigation-width) + var(--navigation-gap)); }
 .tala-navigation.app-rail {
   width: var(--navigation-width); z-index: var(--z-navigation);
-  transition: width var(--duration-panel) var(--ease-panel);
   padding: 24px 16px; scrollbar-gutter: stable;
 }
 .tala-navigation nav > :is(a, button) {

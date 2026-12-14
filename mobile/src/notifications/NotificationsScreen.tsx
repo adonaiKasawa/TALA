@@ -30,10 +30,18 @@ export function NotificationsScreen({
   onOpen,
   changed,
   initialId,
+  search = '',
+  kind = '',
+  unreadOnly = false,
+  embedded = false,
 }: {
   onOpen: (target: ActivityTarget) => void;
   changed: () => void;
   initialId?: string;
+  search?: string;
+  kind?: string;
+  unreadOnly?: boolean;
+  embedded?: boolean;
 }) {
   const [page, setPage] = useState<NotificationPage | null>(null),
     [settings, setSettings] = useState<Settings | null>(null);
@@ -49,34 +57,42 @@ export function NotificationsScreen({
   const invalidate = useCallback(() => {
     version.current++;
   }, []);
-  const load = useCallback(async (cursor?: string) => {
-    const current = ++version.current;
-    try {
-      const result = (await request(
-        '/me/notifications' +
-          (cursor ? '?cursor=' + encodeURIComponent(cursor) : ''),
-      )) as NotificationPage;
-      if (current !== version.current) return;
-      setPage(previous =>
-        cursor && previous
-          ? {
-              ...result,
-              items: [
-                ...previous.items,
-                ...result.items.filter(
-                  item => !previous.items.some(old => old.id === item.id),
-                ),
-              ],
-            }
-          : result,
-      );
-      setError('');
-    } catch (failure) {
-      if (current === version.current) setError((failure as Error).message);
-    } finally {
-      if (current === version.current) setLoading(false);
-    }
-  }, []);
+  const load = useCallback(
+    async (cursor?: string) => {
+      const current = ++version.current;
+      try {
+        const params = new URLSearchParams({
+          ...(cursor ? { cursor } : {}),
+          ...(search.trim() ? { q: search.trim() } : {}),
+          ...(kind ? { kind } : {}),
+          ...(unreadOnly ? { unreadOnly: 'true' } : {}),
+        }).toString();
+        const result = (await request(
+          '/me/notifications' + (params ? '?' + params : ''),
+        )) as NotificationPage;
+        if (current !== version.current) return;
+        setPage(previous =>
+          cursor && previous
+            ? {
+                ...result,
+                items: [
+                  ...previous.items,
+                  ...result.items.filter(
+                    item => !previous.items.some(old => old.id === item.id),
+                  ),
+                ],
+              }
+            : result,
+        );
+        setError('');
+      } catch (failure) {
+        if (current === version.current) setError((failure as Error).message);
+      } finally {
+        if (current === version.current) setLoading(false);
+      }
+    },
+    [search, kind, unreadOnly],
+  );
   const open = useCallback(
     async (id: string) => {
       try {
@@ -160,7 +176,8 @@ export function NotificationsScreen({
       throw failure;
     }
   }
-  const rows = page?.items.filter(item => !unread || !item.readAt) || [];
+  const rows =
+    page?.items.filter(item => (!unread && !unreadOnly) || !item.readAt) || [];
   return (
     <FlatList
       style={s.screen}
@@ -176,7 +193,9 @@ export function NotificationsScreen({
         <>
           <View style={s.heading}>
             <View style={s.grow}>
-              <Text style={s.title}>Votre activité</Text>
+              <Text style={s.title}>
+                {embedded ? 'Activités' : 'Votre activité'}
+              </Text>
               <Text style={s.muted}>
                 {page?.unread
                   ? page.unread + ' non lue(s)'

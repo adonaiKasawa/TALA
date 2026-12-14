@@ -6,6 +6,9 @@ export type Profile = {
   bio: string;
   links: { label: string; url: string }[];
   isPrivate: boolean;
+  verified?: boolean;
+  category?: string;
+  location?: string;
   preferences: {
     languages: string[];
     country: string | null;

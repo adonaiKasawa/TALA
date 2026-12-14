@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AppState,
   BackHandler,
   Image,
   KeyboardAvoidingView,
@@ -26,11 +27,8 @@ import { MyProfile } from './src/screens/MyProfile';
 import { CreatorScreen } from './src/creator/CreatorScreen';
 import { BillingScreen } from './src/billing/BillingScreen';
 import { SearchScreen } from './src/screens/SearchScreen';
-import { MessagesScreen } from './src/screens/MessagesScreen';
-import {
-  NotificationsScreen,
-  type ActivityTarget,
-} from './src/notifications/NotificationsScreen';
+import { InboxScreen } from './src/screens/InboxScreen';
+import { type ActivityTarget } from './src/notifications/NotificationsScreen';
 import { disablePush, listenPush } from './src/notifications/push';
 import { SecurityScreen, type Receipt } from './src/screens/SecurityScreen';
 import { MfaScreen } from './src/screens/MfaScreen';
@@ -66,6 +64,21 @@ function AppContent() {
       kind: string;
     } | null>(null),
     [targetProfile, setTargetProfile] = useState('');
+  const [recipient, setRecipient] = useState(''),
+    [inboxUnread, setInboxUnread] = useState(0);
+  const back = () => {
+    history.current.pop();
+    setCurrentScreen(history.current[history.current.length - 1] || 'feed');
+  };
+  const openProfile = (username: string) => {
+    setTargetProfile(username);
+    setScreen('public');
+  };
+  const openConversation = (username: string) => {
+    setRecipient(username);
+    setNotificationId('');
+    setScreen('messages');
+  };
   const activityChanged = useCallback(
     () => setActivityRevision(value => value + 1),
     [],
@@ -89,6 +102,30 @@ function AppContent() {
     [setScreen],
   );
   const pushProfileId = view?.profile?.id;
+  useEffect(() => {
+    if (!pushProfileId) {
+      setInboxUnread(0);
+      return;
+    }
+    let active = true;
+    const refresh = () => {
+      if (AppState.currentState !== 'active') return;
+      void request('/me/inbox-overview')
+        .then(value => {
+          const total = (value as { totalUnread?: number })?.totalUnread;
+          if (active && typeof total === 'number') setInboxUnread(total);
+        })
+        .catch(() => {});
+    };
+    refresh();
+    const timer = setInterval(refresh, 30000),
+      listener = AppState.addEventListener('change', refresh);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      listener.remove();
+    };
+  }, [pushProfileId, activityRevision]);
   useEffect(() => {
     if (!pushProfileId) return;
     let alive = true,
@@ -173,6 +210,8 @@ function AppContent() {
       setTargetVideo(null);
       setTargetProfile('');
       setNotificationId('');
+      setRecipient('');
+      setInboxUnread(0);
       setScreen('feed');
       setReceipt(null);
     }
@@ -191,6 +230,7 @@ function AppContent() {
       <FeedScreen
         key={targetVideo?.id || 'discovery'}
         signedIn={!!view}
+        canPublishStories={!!view?.profile}
         initialVideo={targetVideo?.id}
         initialKind={targetVideo?.kind}
         activityRevision={activityRevision}
@@ -200,7 +240,26 @@ function AppContent() {
         }}
       />
     );
-  else if (screen === 'search') content = <SearchScreen signedIn={!!view} />;
+  else if (screen === 'search')
+    content = (
+      <SearchScreen
+        signedIn={!!view}
+        accountId={view?.identity.id}
+        country={view?.profile?.preferences.country}
+        onProfile={openProfile}
+        onSignIn={() => setScreen('profile')}
+      />
+    );
+  else if (screen === 'public' && (targetProfile || view?.profile))
+    content = (
+      <PublicProfileScreen
+        username={targetProfile || view!.profile!.username}
+        signedIn={!!view}
+        onMessage={openConversation}
+        onSignIn={() => setScreen('profile')}
+        onBack={back}
+      />
+    );
   else if (!view)
     content = (
       <Screen
@@ -258,12 +317,19 @@ function AppContent() {
     );
   else if (screen === 'videos')
     content = <VideosScreen onDone={() => setScreen('feed')} />;
-  else if (screen === 'messages') content = <MessagesScreen />;
-  else if (screen === 'notifications')
+  else if (['inbox', 'messages', 'notifications'].includes(screen))
     content = (
-      <NotificationsScreen
-        key={notificationId || 'inbox'}
+      <InboxScreen
+        key={screen + recipient + notificationId}
+        initialTab={
+          screen === 'messages'
+            ? 'messages'
+            : screen === 'notifications'
+            ? 'activity'
+            : 'all'
+        }
         initialId={notificationId}
+        initialRecipient={recipient}
         onOpen={openActivity}
         changed={activityChanged}
       />
@@ -273,7 +339,14 @@ function AppContent() {
       <VideosScreen initialMode="library" onDone={() => setScreen('profile')} />
     );
   else if (screen === 'billing') content = <BillingScreen />;
-  else if (screen === 'creator') content = <CreatorScreen openVideo={video => openActivity({ video, actor: null })} openLibrary={() => setScreen('library')} openBilling={() => setScreen('billing')} />;
+  else if (screen === 'creator')
+    content = (
+      <CreatorScreen
+        openVideo={video => openActivity({ video, actor: null })}
+        openLibrary={() => setScreen('library')}
+        openBilling={() => setScreen('billing')}
+      />
+    );
   else if (screen === 'security')
     content = (
       <SecurityScreen
@@ -301,10 +374,6 @@ function AppContent() {
         }}
       />
     );
-  else if (screen === 'public' && (targetProfile || view.profile))
-    content = (
-      <PublicProfileScreen username={targetProfile || view.profile!.username} />
-    );
   else
     content = (
       <MyProfile
@@ -318,6 +387,7 @@ function AppContent() {
         account={() => setScreen('security')}
         library={() => setScreen('library')}
         creator={() => setScreen('creator')}
+        billing={() => setScreen('billing')}
       />
     );
   return (
@@ -327,9 +397,16 @@ function AppContent() {
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        {!['feed', 'videos', 'profile', 'search', 'messages'].includes(
-          screen,
-        ) && (
+        {![
+          'feed',
+          'videos',
+          'profile',
+          'search',
+          'messages',
+          'inbox',
+          'notifications',
+          'public',
+        ].includes(screen) && (
           <View style={[styles.row, styles.topbar]}>
             <Button
               title="Retour"
@@ -365,8 +442,13 @@ function AppContent() {
         {screen !== 'receipt' && screen !== 'videos' && (
           <BottomNavigation
             screen={screen}
+            unread={inboxUnread}
             navigate={target => {
               if (target === 'feed') setTargetVideo(null);
+              if (target === 'inbox') {
+                setRecipient('');
+                setNotificationId('');
+              }
               setScreen(
                 !view && !['feed', 'search'].includes(target)
                   ? 'profile'

@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { community } from "../feed/api";
 import {
@@ -11,18 +11,39 @@ import {
 } from "./types";
 import { disableWebPush, enableWebPush } from "./web-push";
 import "./notifications.css";
-const changed = () =>
+const changed = () => {
   window.dispatchEvent(new Event("tala-notifications-changed"));
-export function Notifications({ csrf }: { csrf: string }) {
+  window.dispatchEvent(new Event("tala-inbox-changed"));
+};
+export function Notifications({
+  csrf,
+  query = "",
+  kind = "",
+  unreadOnly: filteredUnread,
+  active = true,
+  embedded = false,
+}: {
+  csrf: string;
+  query?: string;
+  kind?: string;
+  unreadOnly?: boolean;
+  active?: boolean;
+  embedded?: boolean;
+}) {
+  const loadVersion = useRef(0);
+  const invalidate = useCallback(() => {
+    loadVersion.current++;
+  }, []);
   const router = useRouter();
   const [page, setPage] = useState<NotificationPage | null>(null),
     [settings, setSettings] = useState<Settings | null>(null);
   const [error, setError] = useState(""),
     [loading, setLoading] = useState(false),
     [preferences, setPreferences] = useState(false),
-    [unreadOnly, setUnreadOnly] = useState(false),
+    [localUnreadOnly, setUnreadOnly] = useState(false),
     [busy, setBusy] = useState(false),
     [notice, setNotice] = useState("");
+  const unreadOnly = filteredUnread ?? localUnreadOnly;
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => setNotice(""), 6000);
@@ -31,16 +52,22 @@ export function Notifications({ csrf }: { csrf: string }) {
   const send = useCallback(
     <T,>(path: string, method = "GET", body?: unknown) =>
       community<T>(path, method, body, csrf),
-    [csrf]
+    [csrf],
   );
   const load = useCallback(
     async (cursor?: string) => {
+      const version = ++loadVersion.current;
       setLoading(true);
       try {
+        const filters = new URLSearchParams();
+        if (cursor) filters.set("cursor", cursor);
+        if (query.trim()) filters.set("q", query.trim());
+        if (kind) filters.set("kind", kind);
+        if (unreadOnly) filters.set("unreadOnly", "true");
         const result = await send<NotificationPage>(
-          "/me/notifications" +
-            (cursor ? "?cursor=" + encodeURIComponent(cursor) : "")
+          "/me/notifications" + (filters.size ? "?" + filters : ""),
         );
+        if (version !== loadVersion.current) return;
         setPage((old) =>
           cursor && old
             ? {
@@ -49,41 +76,59 @@ export function Notifications({ csrf }: { csrf: string }) {
                   ...old.items,
                   ...result.items.filter(
                     (item) =>
-                      !old.items.some((previous) => previous.id === item.id)
+                      !old.items.some((previous) => previous.id === item.id),
                   ),
                 ],
               }
-            : result
+            : result,
         );
         setError("");
       } catch (failure) {
-        setError((failure as Error).message);
+        if (version === loadVersion.current)
+          setError((failure as Error).message);
       } finally {
-        setLoading(false);
+        if (version === loadVersion.current) setLoading(false);
       }
     },
-    [send]
+    [send, query, kind, unreadOnly],
   );
   useEffect(() => {
+    if (!active) return;
     const timer = setTimeout(() => {
       void load();
-      void send<Settings>("/me/notification-settings")
-        .then(setSettings)
-        .catch((failure) => setError(failure.message));
     }, 0);
-    return () => clearTimeout(timer);
-  }, [load, send]);
+    return () => {
+      clearTimeout(timer);
+      invalidate();
+    };
+  }, [load, active, invalidate]);
   useEffect(() => {
+    if (!active) return;
+    const controller = new AbortController();
+    void send<Settings>("/me/notification-settings")
+      .then((value) => {
+        if (!controller.signal.aborted) setSettings(value);
+      })
+      .catch((failure) => {
+        if (!controller.signal.aborted) setError(failure.message);
+      });
+    return () => controller.abort();
+  }, [send, active]);
+  useEffect(() => {
+    if (!active) return;
     const refresh = () => {
-      if (document.visibilityState === "visible") void load();
+      if (document.visibilityState === "visible" && navigator.onLine)
+        void load();
     };
     const timer = setInterval(refresh, 30000);
     document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("online", refresh);
     return () => {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("online", refresh);
     };
-  }, [load]);
+  }, [load, active]);
   const open = useCallback(
     async (id: string) => {
       try {
@@ -104,13 +149,17 @@ export function Notifications({ csrf }: { csrf: string }) {
         setError((failure as Error).message);
       }
     },
-    [send, router, load]
+    [send, router, load],
   );
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("notification");
     if (id && /^[a-f0-9-]{36}$/i.test(id)) {
       const timer = setTimeout(() => {
-        window.history.replaceState(null, "", "/compte?onglet=notifications");
+        window.history.replaceState(
+          null,
+          "",
+          "/compte?onglet=inbox&section=activities",
+        );
         void open(id);
       }, 0);
       return () => clearTimeout(timer);
@@ -135,15 +184,15 @@ export function Notifications({ csrf }: { csrf: string }) {
         current && {
           ...current,
           items: current.items.map((item) =>
-            item.kind === preference.kind ? preference : item
+            item.kind === preference.kind ? preference : item,
           ),
-        }
+        },
     );
     try {
       setSettings(
         await send<Settings>("/me/notification-settings", "PUT", {
           items: [preference],
-        })
+        }),
       );
     } catch (failure) {
       setSettings(previous);
@@ -154,7 +203,7 @@ export function Notifications({ csrf }: { csrf: string }) {
     <section className="notifications" aria-label="Activité TALA">
       <header className="notification-toolbar">
         <div>
-          <h2>Votre activité</h2>
+          <h2>{embedded ? "Activités" : "Votre activité"}</h2>
           <p>
             {page?.unread
               ? page.unread + " notification(s) non lue(s)"
@@ -195,7 +244,7 @@ export function Notifications({ csrf }: { csrf: string }) {
                   checked={item.inApp}
                   onChange={(event) =>
                     void run(() =>
-                      configure({ ...item, inApp: event.target.checked })
+                      configure({ ...item, inApp: event.target.checked }),
                     )
                   }
                 />
@@ -207,7 +256,7 @@ export function Notifications({ csrf }: { csrf: string }) {
                   checked={item.push}
                   onChange={(event) =>
                     void run(() =>
-                      configure({ ...item, push: event.target.checked })
+                      configure({ ...item, push: event.target.checked }),
                     )
                   }
                 />
@@ -263,12 +312,22 @@ export function Notifications({ csrf }: { csrf: string }) {
         </section>
       )}
       <div className="notification-filters">
-        <button aria-pressed={!unreadOnly} onClick={() => setUnreadOnly(false)}>
-          Tout
-        </button>
-        <button aria-pressed={unreadOnly} onClick={() => setUnreadOnly(true)}>
-          Non lues
-        </button>
+        {!embedded && (
+          <>
+            <button
+              aria-pressed={!unreadOnly}
+              onClick={() => setUnreadOnly(false)}
+            >
+              Tout
+            </button>
+            <button
+              aria-pressed={unreadOnly}
+              onClick={() => setUnreadOnly(true)}
+            >
+              Non lues
+            </button>
+          </>
+        )}
         <button
           className="quiet"
           disabled={busy || !page?.unread}
@@ -285,7 +344,7 @@ export function Notifications({ csrf }: { csrf: string }) {
       </div>
       {loading && !page && <p role="status">Chargement de votre activité…</p>}
       {page && (
-        <ul className="notification-list">
+        <ul className="notification-list" aria-label="Notifications">
           {page.items
             .filter((item) => !unreadOnly || !item.readAt)
             .map((item) => (
@@ -347,7 +406,11 @@ export function Notifications({ csrf }: { csrf: string }) {
               ? page.unread > 0
                 ? "Consultez vos notifications précédentes."
                 : "Vous êtes à jour."
-              : "Votre histoire continue ici."}
+              : query.trim()
+                ? "Aucune activité pour cette recherche."
+                : kind
+                  ? "Aucune activité dans cette catégorie."
+                  : "Votre histoire continue ici."}
           </h3>
           <p>
             Les commentaires, mentions et abonnements apparaîtront dans votre

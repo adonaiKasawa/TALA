@@ -19,6 +19,7 @@ export type GridItem = {
   views?: number;
   kind?: string;
   status?: string;
+  pinnedRank?: number | null;
 };
 export function VideoTile({
   item,
@@ -34,7 +35,7 @@ export function VideoTile({
   const [thumbnail, setThumbnail] = useState('');
   useEffect(() => {
     let alive = true;
-    feedRequest<Playback>(signedIn, `/videos/${item.id}/playback`)
+    feedRequest<{ thumbnail: string }>(signedIn, `/videos/${item.id}/thumbnail`)
       .then(p => {
         if (alive) setThumbnail(p.thumbnail);
       })
@@ -47,7 +48,10 @@ export function VideoTile({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={
-        item.title + ', ' + (item.views || 0) + ' vues suivies'
+        item.title +
+        (typeof item.views === 'number'
+          ? ', ' + item.views + ' vues'
+          : ', vidéo')
       }
       onPress={open}
       style={[s.tile, { width, height: Math.round((width * 16) / 9) }]}
@@ -63,7 +67,10 @@ export function VideoTile({
       )}
       <View style={s.caption}>
         <Text numberOfLines={1} style={s.white}>
-          ▷ {(item.views || 0).toLocaleString('fr-FR')}
+          ▷{' '}
+          {typeof item.views === 'number'
+            ? item.views.toLocaleString('fr-FR')
+            : 'Vidéo'}
         </Text>
       </View>
     </Pressable>

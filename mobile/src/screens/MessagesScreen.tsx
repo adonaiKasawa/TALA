@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AppState,
   BackHandler,
   FlatList,
   Pressable,
@@ -41,9 +42,23 @@ const uuid = () =>
     const r = Math.floor(Math.random() * 16);
     return (c === 'x' ? r : 8 + (r % 4)).toString(16);
   });
-export function MessagesScreen() {
+export function MessagesScreen({
+  search = '',
+  unreadOnly = false,
+  initialThread = '',
+  initialRecipient = '',
+  embedded = false,
+  onSelectionChange,
+}: {
+  search?: string;
+  unreadOnly?: boolean;
+  initialThread?: string;
+  initialRecipient?: string;
+  embedded?: boolean;
+  onSelectionChange?: (selected: boolean) => void;
+} = {}) {
   const [threads, setThreads] = useState<Thread[]>([]),
-    [selected, setSelected] = useState(''),
+    [selected, setSelected] = useState(initialThread),
     [username, setUsername] = useState(''),
     [page, setPage] = useState<Page | null>(null),
     [text, setText] = useState(''),
@@ -98,7 +113,13 @@ export function MessagesScreen() {
         if (!value.status || value.status === 'accepted')
           await request(`/conversations/${selected}/read`, 'api', 'PUT');
       } else {
-        const value = (await request('/me/conversations')) as {
+        const params = new URLSearchParams();
+        if (search.trim()) params.set('q', search.trim());
+        if (unreadOnly) params.set('unreadOnly', 'true');
+        const value = (await request(
+          '/me/conversations' +
+            (params.toString() ? '?' + params.toString() : ''),
+        )) as {
           items: Thread[];
         };
         if (version !== generation.current) return;
@@ -110,7 +131,7 @@ export function MessagesScreen() {
     } finally {
       if (version === generation.current) setLoading(false);
     }
-  }, [selected]);
+  }, [selected, search, unreadOnly]);
   useEffect(() => {
     setPage(null);
     olderLoaded.current = false;
@@ -119,12 +140,39 @@ export function MessagesScreen() {
     setAttachment(null);
     pending.current = null;
     load();
-    const timer = setInterval(() => load(), 5000);
+    const refresh = () => {
+      if (AppState.currentState === 'active') void load();
+    };
+    const timer = setInterval(refresh, 10000),
+      state = AppState.addEventListener('change', refresh);
     return () => {
       invalidate();
       clearInterval(timer);
+      state.remove();
     };
   }, [load, invalidate]);
+  useEffect(() => {
+    onSelectionChange?.(!!selected);
+  }, [selected, onSelectionChange]);
+  useEffect(() => {
+    if (initialThread) setSelected(initialThread);
+  }, [initialThread]);
+  useEffect(() => {
+    let alive = true;
+    if (initialRecipient)
+      request('/me/conversations', 'api', 'POST', {
+        username: initialRecipient,
+      })
+        .then(value => {
+          if (alive) setSelected((value as { id: string }).id);
+        })
+        .catch(e => {
+          if (alive) setError(e.message);
+        });
+    return () => {
+      alive = false;
+    };
+  }, [initialRecipient]);
   async function open() {
     const value = (await request('/me/conversations', 'api', 'POST', {
       username: username.trim().replace(/^@/, ''),
@@ -163,15 +211,17 @@ export function MessagesScreen() {
       accept,
     });
     if (activeThread.current !== selected) return;
-    if (accept) { setFolder('inbox'); await load(); }
-    else setSelected('');
+    if (accept) {
+      setFolder('inbox');
+      await load();
+    } else setSelected('');
   }
   const displayed = threads.filter(thread =>
     folder === 'requests' ? thread.incomingRequest : !thread.incomingRequest,
   );
   return (
     <View style={s.flex}>
-      <View style={s.header}>
+      <View style={[s.header, embedded && !selected && s.embeddedHeader]}>
         {selected && (
           <Button secondary title="Retour" onPress={() => setSelected('')} />
         )}
@@ -182,7 +232,9 @@ export function MessagesScreen() {
             </Text>
           </View>
         )}
-        <Text style={s.title}>{page?.peer.displayName || 'Messages'}</Text>
+        {(!embedded || selected) && (
+          <Text style={s.title}>{page?.peer.displayName || 'Messages'}</Text>
+        )}
       </View>
       {!!error && (
         <Text accessibilityRole="alert" style={s.error}>
@@ -401,6 +453,7 @@ export function MessagesScreen() {
   );
 }
 const s = StyleSheet.create({
+  embeddedHeader: { padding: 0, height: 0 },
   request: { padding: 12, gap: 8 },
   requestActions: {
     flexDirection: 'row',

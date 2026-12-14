@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { config } from "@/lib/config";
 import { json, readBody, sessionRequest, upstream } from "@/lib/http";
 const uuid = "[a-fA-F0-9-]{36}",
-  user = "[a-zA-Z0-9_]{3,30}";
+  user = "[a-zA-Z0-9_.]{3,30}";
 function allowed(path: string, method: string) {
   const routes: Record<string, RegExp[]> = {
     GET: [
@@ -11,23 +11,35 @@ function allowed(path: string, method: string) {
       new RegExp(`^me/notifications/${uuid}$`),
       new RegExp(`^me/playback/${uuid}$`),
       /^search$/,
+      /^discover$/,
+      /^discover\/trends$/,
+      /^me\/(creator-suggestions|inbox-overview|collections|follow-requests|stories)$/,
+      new RegExp(`^me/collections/${uuid}$`),
       /^discover\/challenges$/,
       /^me\/(library|conversations)$/,
       new RegExp(`^conversations/${uuid}/messages$`),
       /^feed$/,
+      /^feed\/stories$/,
       /^me\/(history|creator-controls)$/,
       new RegExp(`^profiles/${user}$`),
-      new RegExp(`^profiles/${user}/(pinned|reposts)$`),
+      new RegExp(`^profiles/${user}/(pinned|reposts|overview|stories)$`),
       new RegExp(`^creators/${user}/(followers|following)$`),
-      new RegExp(`^videos/${uuid}/(social|comments|original-sound)$`),
+      new RegExp(`^videos/${uuid}/(social|comments|original-sound|thumbnail)$`),
     ],
     POST: [
+      /^me\/story-highlights$/,
       /^me\/conversations$/,
+      /^me\/collections$/,
       new RegExp(`^conversations/${uuid}/messages$`),
       /^watch\/impressions$/,
       new RegExp(`^videos/${uuid}/comments$`),
     ],
+    PATCH: [new RegExp(`^me/collections/${uuid}$`)],
     PUT: [
+      new RegExp(`^me/story-highlights/${uuid}$`),
+      new RegExp(`^me/follow-requests/${uuid}$`),
+      new RegExp(`^videos/${uuid}/pin$`),
+      new RegExp(`^me/collections/${uuid}/videos/${uuid}$`),
       new RegExp(`^me/creator/comments/${uuid}$`),
       new RegExp(`^conversations/${uuid}/request$`),
       /^me\/(notification-settings|push-devices|notifications\/read)$/,
@@ -42,6 +54,11 @@ function allowed(path: string, method: string) {
       new RegExp(`^videos/${uuid}/captions/[a-z]{2,3}(-[A-Z]{2})?$`),
     ],
     DELETE: [
+      new RegExp(`^me/story-highlights/${uuid}$`),
+      new RegExp(`^stories/${uuid}$`),
+      new RegExp(`^me/followers/${uuid}$`),
+      new RegExp(`^me/collections/${uuid}$`),
+      new RegExp(`^me/collections/${uuid}/videos/${uuid}$`),
       new RegExp(`^me/creator/comments/${uuid}$`),
       /^me\/push-devices$/,
       new RegExp(`^me/(notifications|push-devices)/${uuid}$`),
@@ -67,6 +84,7 @@ async function handle(
   const target = "/" + path + req.nextUrl.search;
   const privateRead =
     path.startsWith("me/") ||
+    path === "discover" ||
     path.startsWith("conversations/") ||
     (path === "feed" &&
       req.nextUrl.searchParams.getAll("mode").some((mode) => mode !== "latest"));
@@ -75,9 +93,9 @@ async function handle(
     const response = await sessionRequest(req, async (session) => {
       let body: unknown;
       const requiresBody =
-        req.method === "POST" ||
+        req.method === "POST" || req.method === "PATCH" ||
         (req.method === "PUT" &&
-          (path.startsWith("watch/") || path.startsWith('me/playback/') || path.startsWith('me/creator/comments/') || path.endsWith('/request') || ['me/notification-settings', 'me/push-devices'].includes(path) || path.includes("/captions/") || path.endsWith("/discovery-links")));
+          (path.startsWith("watch/") || path.startsWith("me/story-highlights/") || path.startsWith("me/follow-requests/") || path.startsWith('me/playback/') || path.startsWith('me/creator/comments/') || path.endsWith('/request') || ['me/notification-settings', 'me/push-devices'].includes(path) || path.includes("/captions/") || path.endsWith("/discovery-links") || path.endsWith("/pin")));
       if (requiresBody) {
         try {
           body = await readBody(req);
@@ -104,4 +122,5 @@ async function handle(
 export const GET = handle,
   POST = handle,
   PUT = handle,
-  DELETE = handle;
+  DELETE = handle,
+  PATCH = handle;

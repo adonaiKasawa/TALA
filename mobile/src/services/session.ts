@@ -316,3 +316,39 @@ export function uploadVideoOverlay(
     }
   });
 }
+
+export type StoryUploadType = 'image/jpeg' | 'image/png' | 'video/mp4';
+export const storyByteLimit = 6 * 1024 * 1024;
+
+async function storyAuthorization() {
+  return serial(async () => {
+    const session = await stored();
+    if (!session) throw new ClientError('Connectez-vous pour continuer.', 401);
+    return { Authorization: 'Bearer ' + await token(session, config().apiAudience) };
+  });
+}
+
+export async function storyMediaSource(id: string, signedIn: boolean) {
+  if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id))
+    throw new ClientError('Story indisponible.');
+  return {
+    uri: config().api + '/api/v1/stories/' + id + '/media?v=' + Date.now(),
+    headers: signedIn ? await storyAuthorization() : undefined,
+  };
+}
+
+export async function uploadStoryMedia(path: string, mime: StoryUploadType, caption: string) {
+  const size = Number((await BlobUtil.fs.stat(path)).size);
+  if (!Number.isFinite(size) || size <= 0 || size > storyByteLimit)
+    throw new ClientError('Choisissez un fichier de 6 Mio maximum.');
+  const headers = await storyAuthorization();
+  const response = await BlobUtil.config({ timeout: 45_000 }).fetch(
+    'POST', config().api + '/api/v1/stories',
+    { ...headers, 'content-type': mime, 'x-story-caption': encodeURIComponent(caption) },
+    BlobUtil.wrap(path),
+  );
+  if (response.info().status !== 201) {
+    const body = response.json() as { message?: string };
+    throw new ClientError(body.message || 'La publication a échoué.', response.info().status);
+  }
+}

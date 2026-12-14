@@ -30,6 +30,8 @@ export function ProfileForm({
         username: form.get("username"),
         displayName: form.get("displayName"),
         bio: form.get("bio"),
+        category: form.get("category") || "",
+        location: form.get("location") || "",
         avatarUrl: form.get("avatarUrl") || null,
         links,
         isPrivate: form.get("isPrivate") === "on",
@@ -49,7 +51,13 @@ export function ProfileForm({
     }
   }
   return (
-    <form onSubmit={event => { event.preventDefault(); void submit(new FormData(event.currentTarget)); }} className="profile-form">
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        void submit(new FormData(event.currentTarget));
+      }}
+      className="profile-form"
+    >
       <div className="profile-heading">
         {profile?.avatarUrl ? (
           <Image
@@ -91,6 +99,18 @@ export function ProfileForm({
           maxLength={30}
           pattern="[a-zA-Z0-9_][a-zA-Z0-9_.]{1,28}[a-zA-Z0-9_]"
           defaultValue={profile?.username}
+        />
+        <Field
+          label="Catégorie du profil"
+          name="category"
+          maxLength={60}
+          defaultValue={profile?.category || ""}
+        />
+        <Field
+          label="Localisation publique (facultatif)"
+          name="location"
+          maxLength={100}
+          defaultValue={profile?.location || ""}
         />
         <Field
           label="Adresse de votre photo (HTTPS)"
@@ -215,7 +235,13 @@ export function ProfileForm({
           Votre profil est enregistré.
         </p>
       )}
-      {profile && <p><a href={`/profil/${encodeURIComponent(profile.username)}`}>Voir mon profil public</a></p>}
+      {profile && (
+        <p>
+          <a href={`/profil/${encodeURIComponent(profile.username)}`}>
+            Voir mon profil public
+          </a>
+        </p>
+      )}
       <button className="button" disabled={saving}>
         {saving
           ? "Enregistrement…"

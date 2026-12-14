@@ -28,11 +28,14 @@ function WebTile({ item, send }: { item: Item; send: Send }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     let alive = true;
-    send(`/api/watch/${item.id}`)
+    send(`/api/community/videos/${item.id}/thumbnail`)
       .then((value) => {
-        if (alive) setThumbnail((value as { thumbnail: string }).thumbnail);
+        if (!alive) return;
+        const preview = (value as { thumbnail?: string | null }).thumbnail;
+        setThumbnail(preview || "");
+        if (!preview) setFailed(true);
       })
-      .catch(() => setFailed(true));
+      .catch(() => { if (alive) setFailed(true); });
     return () => {
       alive = false;
     };

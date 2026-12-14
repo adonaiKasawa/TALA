@@ -52,6 +52,10 @@
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-title: clamp(1.25rem, 2vw, 1.75rem);
+  --profile-width: 760px;
+  --profile-avatar: 88px;
+  --profile-avatar-small: 72px;
+  --profile-grid-ratio: 3 / 4;
   --rail-width: 228px;
   --rail-compact: 84px;
   --details-width: 360px;

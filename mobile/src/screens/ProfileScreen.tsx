@@ -24,6 +24,8 @@ export function ProfileScreen({
     [username, setUsername] = useState(profile?.username || ''),
     [avatar, setAvatar] = useState(profile?.avatarUrl || ''),
     [bio, setBio] = useState(profile?.bio || '');
+  const [category, setCategory] = useState(profile?.category || ''),
+    [location, setLocation] = useState(profile?.location || '');
   const [country, setCountry] = useState(profile?.preferences.country || ''),
     [languages, setLanguages] = useState(
       profile?.preferences.languages.join(', ') || '',
@@ -127,6 +129,24 @@ export function ProfileScreen({
           />
         )}
       </Section>
+      <Section title="Informations publiques facultatives">
+        <Field
+          label="Catégorie du profil"
+          value={category}
+          onChangeText={setCategory}
+          maxLength={60}
+        />
+        <Field
+          label="Localisation publique (facultatif)"
+          value={location}
+          onChangeText={setLocation}
+          maxLength={100}
+        />
+        <Text style={styles.small}>
+          Ces deux informations sont visibles avec votre biographie selon la
+          confidentialité de votre compte.
+        </Text>
+      </Section>
       <Section title="Préférences personnelles">
         <Text style={styles.small}>
           Ces informations sont visibles uniquement par vous.
@@ -178,6 +198,8 @@ export function ProfileScreen({
             username,
             avatarUrl: avatar || null,
             bio,
+            category: category.trim(),
+            location: location.trim(),
             links,
             isPrivate,
             country: country || null,

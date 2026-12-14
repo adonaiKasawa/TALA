@@ -1,16 +1,33 @@
-import React, { useEffect, useState } from 'react';
-import {
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { request } from '../services/session';
-import { Button } from '../components/ui';
 import { ProfileScreen } from './ProfileScreen';
 import { VideoGrid, type GridItem } from './VideoGrid';
+import {
+  ProfileIdentity,
+  shareProfile,
+  type ProfileOverview,
+} from '../social/ProfileIdentity';
+import { PeopleSheet } from '../social/PeopleSheet';
+import { ProfileStories } from '../social/ProfileStories';
+import {
+  PrivateCollections,
+  ProfilePins,
+  ProfileTools,
+} from '../social/ProfileTools';
+import {
+  RoundAction,
+  SocialTabs,
+  SurfaceHeader,
+  SurfaceState,
+} from '../social/Surface';
+import {
+  palette as p,
+  radius,
+  social,
+  spacing,
+  typography,
+} from '../components/theme';
 import type { Profile } from '../types';
 type Library = {
   items: GridItem[];
@@ -22,6 +39,7 @@ type Library = {
     following: number;
   };
 };
+type Tab = 'videos' | 'long' | 'reposts' | 'favorites';
 export function MyProfile({
   profile,
   reload,
@@ -29,6 +47,7 @@ export function MyProfile({
   preview,
   library,
   creator,
+  billing,
 }: {
   profile: Profile | null;
   reload: () => Promise<void>;
@@ -36,43 +55,65 @@ export function MyProfile({
   preview: () => void;
   library: () => void;
   creator?: () => void;
+  billing?: () => void;
 }) {
   const [editing, setEditing] = useState(false),
-    [tab, setTab] = useState<'videos' | 'reposts' | 'favorites'>('videos'),
+    [tab, setTab] = useState<Tab>('videos'),
     [data, setData] = useState<Library | null>(null),
+    [overview, setOverview] = useState<ProfileOverview | null>(null),
     [error, setError] = useState(''),
-    [loading, setLoading] = useState(false);
+    [loading, setLoading] = useState(false),
+    [attempt, setAttempt] = useState(0),
+    [tools, setTools] = useState(false),
+    [collections, setCollections] = useState(false),
+    [pins, setPins] = useState(false),
+    [people, setPeople] = useState<
+      'followers' | 'following' | 'requests' | null
+    >(null);
+  const refresh = useCallback(() => setAttempt(v => v + 1), []);
   useEffect(() => {
-    let alive = true;
+    let active = true;
     if (!profile) return;
     setLoading(true);
+    setError('');
     setData(null);
-    request('/me/library?tab=' + tab)
+    void request('/me/library?tab=' + (tab === 'long' ? 'videos' : tab))
       .then(value => {
-        if (alive) {
-          setData(value as Library);
-          setError('');
-        }
+        if (active) setData(value as Library);
       })
       .catch(e => {
-        if (alive) setError(e.message);
+        if (active) setError(e.message);
       })
       .finally(() => {
-        if (alive) setLoading(false);
+        if (active) setLoading(false);
       });
     return () => {
-      alive = false;
+      active = false;
     };
-  }, [tab, profile]);
+  }, [profile, tab, attempt]);
+  useEffect(() => {
+    let active = true;
+    if (profile)
+      void request('/profiles/' + profile.username + '/overview')
+        .then(value => {
+          if (active) setOverview(value as ProfileOverview);
+        })
+        .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [profile, attempt]);
   if (!profile || editing)
     return (
-      <View style={s.flex}>
+      <View style={s.screen}>
         {profile && (
-          <Button
-            title="Retour au profil"
-            secondary
-            onPress={() => setEditing(false)}
-          />
+          <SurfaceHeader title="Modifier le profil">
+            <RoundAction
+              label="Retour au profil"
+              icon="close"
+              onPress={() => setEditing(false)}
+            />
+          </SurfaceHeader>
         )}
         <ProfileScreen
           profile={profile}
@@ -84,158 +125,275 @@ export function MyProfile({
         />
       </View>
     );
+  const items =
+    tab === 'long'
+      ? data?.items.filter(item => item.kind === 'long')
+      : tab === 'videos' && overview?.pinned.length
+      ? data?.items.filter(
+          item => !overview.pinned.some(pinned => pinned.id === item.id),
+        )
+      : data?.items;
   return (
-    <ScrollView
-      contentContainerStyle={s.page}
-      keyboardShouldPersistTaps="handled"
-    >
-      <View style={s.top}>
-        <Text numberOfLines={2} style={s.username}>
-          @{profile.username}
-        </Text>
-        <Button secondary title="Compte" onPress={account} />
-      </View>
-      <View style={s.identity}>
-        {profile.avatarUrl ? (
-          <Image source={{ uri: profile.avatarUrl }} style={s.avatar} />
-        ) : (
-          <View style={s.avatar}>
-            <Text style={s.initial}>{profile.displayName[0]}</Text>
-          </View>
-        )}
-        <Text style={s.name}>{profile.displayName}</Text>
-        <Text style={s.bio}>{profile.bio}</Text>
-      </View>
-      <View style={s.stats}>
-        {[
-          ['Abonnements', data?.stats.following],
-          ['Abonnés', data?.stats.followers],
-          ['Republications', data?.stats.reposts],
-        ].map(([label, count]) => (
-          <View key={label} style={s.stat}>
-            <Text style={s.count}>{count ?? '—'}</Text>
-            <Text style={s.muted}>{label}</Text>
-          </View>
-        ))}
-      </View>
-      <View style={s.actions}>
-        {creator && <Button title="Espace créateur" onPress={creator} />}
-        <Button
-          secondary
-          title="Modifier le profil"
-          onPress={() => setEditing(true)}
+    <View style={s.screen}>
+      <ScrollView
+        contentContainerStyle={s.content}
+        keyboardShouldPersistTaps="handled"
+      >
+        <SurfaceHeader title={'@' + profile.username}>
+          <RoundAction
+            label="Partager mon profil"
+            icon="share"
+            onPress={() =>
+              void shareProfile(profile.username).catch(e =>
+                setError(e.message),
+              )
+            }
+          />
+          <RoundAction
+            label="Outils du profil"
+            icon="more"
+            onPress={() => setTools(true)}
+          />
+          <RoundAction
+            label="Paramètres du compte"
+            icon="settings"
+            onPress={account}
+          />
+        </SurfaceHeader>
+        <ProfileIdentity
+          profile={{ ...profile, verified: overview?.profile.verified }}
+          counts={{
+            videos: data?.stats.videos ?? null,
+            followers: data?.stats.followers ?? null,
+            following: data?.stats.following ?? null,
+          }}
+          openPeople={setPeople}
         />
-        <Button secondary title="Mes brouillons" onPress={library} />
-      </View>
-      <View style={s.tabs}>
-        {(['videos', 'reposts', 'favorites'] as const).map(value => (
+        <View style={s.actions}>
           <Pressable
-            key={value}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: tab === value }}
-            onPress={() => setTab(value)}
-            style={[s.tab, tab === value && s.selected]}
+            accessibilityRole="button"
+            accessibilityLabel="Modifier le profil"
+            style={s.primaryAction}
+            onPress={() => setEditing(true)}
           >
-            <Text style={s.label}>
-              {
-                {
-                  videos: 'Vidéos',
-                  reposts: 'Republications',
-                  favorites: 'Favoris',
-                }[value]
-              }{' '}
-              {data && tab === value ? ' ' + data.stats[value] : ''}
-            </Text>
+            <Text style={s.primaryText}>Modifier le profil</Text>
           </Pressable>
-        ))}
-      </View>
-      {tab === 'favorites' && (
-        <Text style={s.muted}>Vos favoris restent privés.</Text>
-      )}
-      {!!error && (
-        <Text accessibilityRole="alert" style={s.error}>
-          {error}
-        </Text>
-      )}
-      {loading ? (
-        <Text style={s.muted}>Chargement…</Text>
-      ) : data?.items.length ? (
-        <>
-          <VideoGrid items={data.items} signedIn />
-          <Text style={s.footnote}>Vues enregistrées par TALA.</Text>
-        </>
-      ) : (
-        <Text style={s.empty}>
-          {
+          <Pressable
+            accessibilityRole="button"
+            style={s.secondaryAction}
+            onPress={preview}
+          >
+            <Text style={s.secondaryText}>Voir mon profil public</Text>
+          </Pressable>
+        </View>
+        <ProfileStories key={profile.username} username={profile.username} signedIn owner />
+        <View style={s.ownerTools}>
+          {creator && (
+            <Pressable
+              accessibilityRole="button"
+              onPress={creator}
+              style={s.tool}
+            >
+              <Text style={s.toolText}>Creator Studio</Text>
+              <Text style={s.toolDetail}>Contenus et audience</Text>
+            </Pressable>
+          )}
+          {billing && (
+            <Pressable
+              accessibilityRole="button"
+              onPress={billing}
+              style={s.tool}
+            >
+              <Text style={s.toolText}>Monétisation</Text>
+              <Text style={s.toolDetail}>Paiements et revenus</Text>
+            </Pressable>
+          )}
+        </View>
+        <View style={s.quickLinks}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={library}
+            style={s.quickLink}
+          >
+            <Text style={s.quickText}>Brouillons</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setCollections(true)}
+            style={s.quickLink}
+          >
+            <Text style={s.quickText}>Collections privées</Text>
+          </Pressable>
+        </View>
+        {!!overview?.pinned.length && tab === 'videos' && (
+          <>
+            <View style={s.section}>
+              <Text style={s.heading}>Épinglées</Text>
+            </View>
+            <VideoGrid items={overview.pinned} signedIn />
+          </>
+        )}
+        <SocialTabs
+          value={tab}
+          onChange={setTab}
+          items={[
+            { key: 'videos', label: 'Publications' },
+            { key: 'long', label: 'Vidéos' },
+            { key: 'reposts', label: 'Republiées' },
+            { key: 'favorites', label: 'Favoris' },
+          ]}
+        />
+        {tab === 'favorites' && (
+          <Text style={s.privacy}>Vos favoris restent privés.</Text>
+        )}
+        {loading ? (
+          <SurfaceState loading title="Chargement de vos contenus…" />
+        ) : error ? (
+          <SurfaceState
+            title="Vos contenus ne sont pas disponibles"
+            detail={error}
+            retry={refresh}
+          />
+        ) : items?.length ? (
+          <VideoGrid items={items} signedIn />
+        ) : tab === 'videos' && overview?.pinned.length ? null : (
+          <SurfaceState
+            title={
+              tab === 'favorites'
+                ? 'Gardez vos coups de cœur'
+                : tab === 'reposts'
+                ? 'Faites circuler les histoires'
+                : tab === 'long'
+                ? 'Vos vidéos longues, ici'
+                : 'Votre profil prend vie ici'
+            }
+            detail={
+              tab === 'favorites'
+                ? 'Enregistrez une vidéo pour la retrouver dans vos favoris.'
+                : tab === 'reposts'
+                ? 'Les vidéos que vous republiez apparaîtront ici.'
+                : 'Vos vidéos publiées apparaîtront dans cette grille.'
+            }
+          />
+        )}
+      </ScrollView>
+      {tools && (
+        <ProfileTools
+          close={() => setTools(false)}
+          actions={[
             {
-              videos: 'Vos vidéos apparaîtront ici.',
-              reposts: 'Vos republications apparaîtront ici.',
-              favorites:
-                'Enregistrez vos vidéos préférées pour les retrouver ici.',
-            }[tab]
-          }
-        </Text>
+              label: 'Actualiser le profil',
+              detail: 'Recharger vos contenus et statistiques',
+              run: refresh,
+            },
+            {
+              label: 'Mes brouillons',
+              detail: 'Reprendre un montage ou un import',
+              run: library,
+            },
+            {
+              label: 'Collections privées',
+              detail: 'Retrouver vos vidéos regroupées',
+              run: () => setCollections(true),
+            },
+            {
+              label: 'Publications épinglées',
+              detail: 'Choisir les vidéos affichées en tête du profil',
+              run: () => setPins(true),
+            },
+            {
+              label: 'Demandes d’abonnement',
+              detail: 'Accepter ou refuser les demandes reçues',
+              run: () => setPeople('requests'),
+            },
+            {
+              label: 'Compte et confidentialité',
+              detail: 'Protéger vos accès et vos informations',
+              run: account,
+            },
+          ]}
+        />
       )}
-    </ScrollView>
+      {collections && (
+        <PrivateCollections close={() => setCollections(false)} />
+      )}
+      {pins && (
+        <ProfilePins
+          pinned={overview?.pinned || []}
+          close={() => setPins(false)}
+          changed={refresh}
+        />
+      )}
+      {!!people && (
+        <PeopleSheet
+          username={profile.username}
+          kind={people}
+          signedIn
+          onFollowersChange={refresh}
+          close={() => setPeople(null)}
+        />
+      )}
+    </View>
   );
 }
 const s = StyleSheet.create({
-  flex: { flex: 1 },
-  page: { paddingBottom: 32, gap: 20 },
-  top: {
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  username: {
-    color: '#fff',
-    fontWeight: '700',
-    fontSize: 20,
-    flex: 1,
-    paddingRight: 12,
-  },
-  identity: { alignItems: 'center', paddingHorizontal: 24, gap: 10 },
-  avatar: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    backgroundColor: '#30271c',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  initial: { fontSize: 36, color: '#ffc64b' },
-  name: { fontSize: 24, fontWeight: '800', color: '#fff' },
-  bio: { color: '#ccc', textAlign: 'center', lineHeight: 20 },
-  stats: { flexDirection: 'row', justifyContent: 'space-evenly' },
-  stat: { flex: 1, alignItems: 'center', gap: 4, paddingHorizontal: 4 },
-  count: { fontSize: 20, fontWeight: '700', color: '#fff' },
-  muted: { color: '#a4a4a8', fontSize: 12, textAlign: 'center' },
+  screen: { flex: 1, backgroundColor: p.background },
+  content: { paddingBottom: spacing.xxl, gap: spacing.sm },
   actions: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: 12,
-    paddingHorizontal: 16,
+    gap: spacing.sm,
+    paddingHorizontal: social.gutter,
   },
-  tabs: {
-    flexDirection: 'row',
-    borderBottomWidth: 1,
-    borderBottomColor: '#303236',
-  },
-  tab: {
+  primaryAction: {
     flex: 1,
-    paddingHorizontal: 4,
     minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
+    borderRadius: radius.control,
+    backgroundColor: p.accent,
+    paddingHorizontal: spacing.sm,
   },
-  selected: { borderBottomColor: '#ffc64b' },
-  label: { color: '#fff', fontSize: 12, fontWeight: '600' },
-  empty: { color: '#a4a4a8', textAlign: 'center', padding: 40, lineHeight: 22 },
-  error: { color: '#ff9db2', padding: 16 },
-  footnote: { color: '#888', fontSize: 10, textAlign: 'center' },
+  primaryText: { color: p.onAccent, fontSize: 13, fontWeight: '700' },
+  secondaryAction: {
+    flex: 1,
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.control,
+    backgroundColor: p.raised,
+    paddingHorizontal: spacing.sm,
+  },
+  secondaryText: { color: p.text, fontSize: 12, fontWeight: '600' },
+  ownerTools: {
+    marginHorizontal: social.gutter,
+    marginTop: spacing.sm,
+    flexDirection: 'row',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: social.divider,
+    borderRadius: radius.control,
+  },
+  tool: { flex: 1, padding: spacing.md, minHeight: 68, gap: spacing.xs },
+  toolText: { color: p.text, fontWeight: '700', fontSize: 13 },
+  toolDetail: { color: p.secondary, fontSize: 11 },
+  quickLinks: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    paddingHorizontal: social.gutter,
+  },
+  quickLink: {
+    paddingHorizontal: spacing.md,
+    minHeight: 44,
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    backgroundColor: p.surface,
+  },
+  quickText: { color: p.secondary, fontSize: 12, fontWeight: '600' },
+  section: { paddingHorizontal: social.gutter, paddingTop: spacing.md },
+  heading: { color: p.text, ...typography.heading },
+  privacy: {
+    color: p.secondary,
+    fontSize: 12,
+    paddingHorizontal: social.gutter,
+    paddingVertical: spacing.sm,
+  },
 });

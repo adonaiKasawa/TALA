@@ -10,6 +10,8 @@ import { restore, request, signOut } from '../src/services/session';
 import { Button } from '../src/components/ui';
 import { FeedScreen } from '../src/screens/FeedScreen';
 import { NotificationsScreen } from '../src/notifications/NotificationsScreen';
+jest.mock('@react-native-documents/picker', () => ({}));
+jest.mock('react-native-blob-util', () => ({}));
 jest.mock('../src/notifications/push', () => ({
   disablePush: jest.fn(async () => {}),
   listenPush: jest.fn(async () => () => {}),
@@ -49,7 +51,7 @@ test('le retour Android retrouve la destination précédente avant de quitter le
     await ReactTestRenderer.act(async () => {
       renderer = ReactTestRenderer.create(<App />);
     });
-    for (const label of ['Recherche', 'Profil']) {
+    for (const label of ['Explorer', 'Profil']) {
       await ReactTestRenderer.act(async () => {
         renderer.root
           .findAllByProps({ accessibilityLabel: label })[0]
@@ -60,7 +62,7 @@ test('le retour Android retrouve la destination précédente avant de quitter le
       expect(back?.()).toBe(true);
     });
     expect(
-      renderer.root.findAllByProps({ accessibilityLabel: 'Recherche' })[0].props
+      renderer.root.findAllByProps({ accessibilityLabel: 'Explorer' })[0].props
         .accessibilityState.selected,
     ).toBe(true);
     await ReactTestRenderer.act(async () => {
@@ -98,7 +100,9 @@ test('présente les parcours natifs de connexion et inscription sans données te
 test('se déconnecter revient au fil public ; seul le clic Profil ouvre les parcours de connexion', async () => {
   jest.mocked(restore).mockResolvedValueOnce(true);
   jest.mocked(request).mockImplementation(async path =>
-    path === '/me/notifications'
+    path.endsWith('/overview')
+      ? { profile: { verified: false }, pinned: [], items: [] }
+      : path === '/me/notifications'
       ? { items: [], unread: 0, nextCursor: null }
       : path === '/me/notification-settings'
       ? { items: [], push: { fcm: false, web: false } }
@@ -142,12 +146,10 @@ test('se déconnecter revient au fil public ; seul le clic Profil ouvre les parc
         renderer.root.findByType(FeedScreen).props.onNotifications(),
       );
       await ReactTestRenderer.act(async () =>
-        renderer.root
-          .findByType(NotificationsScreen)
-          .props.onOpen({
-            video: { id: 'target-long', kind: 'long' },
-            actor: null,
-          }),
+        renderer.root.findByType(NotificationsScreen).props.onOpen({
+          video: { id: 'target-long', kind: 'long' },
+          actor: null,
+        }),
       );
       expect(renderer.root.findByType(FeedScreen).props.initialVideo).toBe(
         'target-long',
@@ -170,8 +172,7 @@ test('se déconnecter revient au fil public ; seul le clic Profil ouvre les parc
     );
     await ReactTestRenderer.act(async () =>
       renderer.root
-        .findAllByType(Button)
-        .find(button => button.props.title === 'Compte')!
+        .findAllByProps({ accessibilityLabel: 'Paramètres du compte' })[0]
         .props.onPress(),
     );
     await ReactTestRenderer.act(async () =>

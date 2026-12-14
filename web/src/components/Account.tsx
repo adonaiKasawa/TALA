@@ -2,12 +2,12 @@
 import { AppNavigation, useNavigation } from "./navigation/AppNavigation";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { ProfileHome, WebMessages, WebSearch } from "./Space";
+import { ProfileHome, WebSearch } from "./Space";
 import { Security } from "./Security";
 import { Videos } from "./Videos";
 import { CreatorDashboard } from './creator/CreatorDashboard';
 import { Billing } from './billing/Billing';
-import { Notifications } from './notifications/Notifications';
+import { Inbox } from './inbox/Inbox';
 import { disableWebPush } from './notifications/web-push';
 import type { SessionView } from "./types";
 async function fetchSession(): Promise<SessionView> {
@@ -23,7 +23,7 @@ export function Account({ initialTab = "profile", billingVideo, billingCreator }
   const [session, setSession] = useState<SessionView | null>(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState("");
-  const tab = initialTab;
+  const tab = ["messages", "notifications", "inbox"].includes(initialTab) ? "inbox" : initialTab;
   const load = useCallback(async () => {
     setSession(await fetchSession());
     setError("");
@@ -83,34 +83,7 @@ export function Account({ initialTab = "profile", billingVideo, billingCreator }
     <div className={"workspace product-shell" + (compact ? " rail-is-compact" : "")}>
       <AppNavigation signedIn={!!session?.profile} active={tab} onTab={selectTab} footer={session ? <button className="quiet" onClick={logout}>Se déconnecter</button> : <a className="button" href="/auth/login">Se connecter</a>} />
       <main className="workspace-main">
-        <header className="workspace-header">
-          <div>
-            <p className="eyebrow">VOTRE REGARD, VOTRE ESPACE</p>
-            <h1>
-              {tab === "videos"
-                ? "Mes vidéos"
-                : tab === "profile"
-                  ? "Bonjour, " + (session?.profile?.displayName || "bienvenue")
-                  : tab === "messages"
-                    ? "Messages"
-                    : tab === 'notifications' ? 'Notifications'
-                    : tab === 'creator' ? 'Espace créateur'
-                    : tab === 'billing' ? 'Paiements et revenus'
-                    : "Paramètres du compte"}
-            </h1>
-          </div>
-          {session && (
-            <div className="account-header-actions">
-              <span className="account-chip">{session.identity.email}</span>
-              <div className="account-mobile-actions">
-                {tab !== 'creator' && <button className="quiet" onClick={() => selectTab('creator')}>Espace créateur</button>}
-                {tab !== 'notifications' && <button className="quiet" onClick={() => selectTab('notifications')}>Notifications</button>}
-                {tab !== "security" && <button className="quiet" onClick={() => selectTab("security")}>Compte et sécurité</button>}
-                <button className="quiet" onClick={logout}>Se déconnecter</button>
-              </div>
-            </div>
-          )}
-        </header>
+        {tab === 'profile' && session?.profile ? <h1 className="sr-only">Profil</h1> : <header className="workspace-header workspace-header-compact"><h1>{tab === 'inbox' ? 'Réception' : tab === 'videos' ? 'Créer' : tab === 'creator' ? 'Creator Studio' : tab === 'billing' ? 'Paiements et revenus' : tab === 'profile' ? 'Profil' : 'Paramètres du compte'}</h1>{tab !== 'profile' && <button className="quiet" onClick={() => selectTab('profile')}>Mon profil</button>}</header>}
         {loading ? (
           <div className="loading" role="status">
             Ouverture de votre espace…
@@ -130,16 +103,15 @@ export function Account({ initialTab = "profile", billingVideo, billingCreator }
                 {error}
               </p>
             )}
-            {tab === 'billing' ? <Billing send={send} videoId={billingVideo} creatorId={billingCreator} /> : tab === 'creator' ? <CreatorDashboard send={send} /> : tab === 'notifications' ? <Notifications csrf={session.csrf} /> : tab === "videos" ? (
+            {tab === 'billing' ? <Billing send={send} videoId={billingVideo} creatorId={billingCreator} /> : tab === 'creator' ? <CreatorDashboard send={send} /> : tab === 'inbox' ? <Inbox send={send} csrf={session.csrf} initialTab={initialTab === 'notifications' ? 'activities' : initialTab === 'messages' ? 'messages' : 'all'} /> : tab === "videos" ? (
               <Videos send={send} csrf={session.csrf} />
-            ) : tab === "messages" ? (
-              <WebMessages send={send} />
             ) : tab === "search" ? (
               <WebSearch />
             ) : tab === "profile" ? (
               <ProfileHome
                 key={session.profile?.id || "new"}
                 profile={session.profile}
+                csrf={session.csrf}
                 send={send}
                 reload={load}
                 account={() => selectTab("security")}

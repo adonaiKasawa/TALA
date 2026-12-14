@@ -67,6 +67,17 @@ export const typography = {
   overlayMeta: { fontSize: 12, lineHeight: 16 },
   micro: { fontSize: 11, lineHeight: 15 },
 } as const;
+/** Shared social surfaces: profile, Explorer and the unified inbox. */
+export const social = {
+  gutter: 16,
+  header: 56,
+  avatar: 76,
+  avatarSmall: 46,
+  gridGap: 2,
+  divider: '#292c30',
+  accentSurface: '#2b2517',
+  mutedSurface: '#202327',
+} as const;
 export const colors = {
   ...palette,
   ink: palette.text,

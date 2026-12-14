@@ -21,7 +21,7 @@ export type SequenceOptions = {
   offset: number;
   clips: StudioClip[];
   seekTo?: number;
-  change: (current: Composition) => void;
+  change: (current: Composition, discrete?: boolean) => void;
   setTransition: (value: Transition, current: Composition, duration?: number) => void;
   add: (current: Composition) => Promise<boolean>;
   select: (index: number, current: Composition, source?: number) => void;

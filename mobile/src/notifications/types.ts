@@ -24,6 +24,7 @@ export type Settings = {
 };
 export const categoryLabels: Record<string, string> = {
   comments: 'Commentaires et réponses',
+  likes: 'Réactions',
   mentions: 'Mentions',
   follows: 'Abonnements',
   payments: 'Paiements',
@@ -33,6 +34,7 @@ export function notificationText(
 ) {
   if (item.action === 'request') return 'demande à vous suivre';
   if (item.action === 'accepted') return 'a accepté votre demande d’abonnement';
+  if (item.kind === 'likes') return 'a aimé votre vidéo';
   if (item.kind === 'mentions') return 'vous a mentionné dans un commentaire';
   if (item.action === 'reply') return 'a répondu à votre commentaire';
   if (item.kind === 'comments') return 'a commenté votre vidéo';

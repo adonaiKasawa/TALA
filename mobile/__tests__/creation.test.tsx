@@ -582,6 +582,8 @@ test('historique du projet : vitesse immédiate, sélection, retrait/restauratio
 
 test('les panneaux remplacent la timeline ; stickers, effets et texte animé modifient le montage', async () => {
   const appState = Object.getOwnPropertyDescriptor(AppState, 'currentState')!;
+  // Keep the sticker commands in the same gesture window on every machine.
+  const clock = jest.spyOn(Date, 'now').mockReturnValue(1_000);
   Object.defineProperty(AppState, 'currentState', { configurable: true, value: 'active' });
   let renderer!: Renderer.ReactTestRenderer;
   jest.mocked(request).mockImplementation(async () => ({}));
@@ -637,5 +639,5 @@ test('les panneaux remplacent la timeline ; stickers, effets et texte animé mod
     await Renderer.act(async () => DeviceEventEmitter.emit('keyboardDidHide', {}));
     expect(renderer.root.findByType(TrimControl).props.start).toBe(2.345);
     expect(renderer.root.findByType(TrimControl).props.compact).toBe(false);
-  } finally { if(renderer) await Renderer.act(async () => renderer.unmount()); Object.defineProperty(AppState, 'currentState', appState); }
+  } finally { clock.mockRestore(); if(renderer) await Renderer.act(async () => renderer.unmount()); Object.defineProperty(AppState, 'currentState', appState); }
 });

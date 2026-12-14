@@ -6,6 +6,7 @@ import { feedRequest } from '../src/feed/api';
 import { Button } from '../src/components/ui';
 
 jest.mock('../src/services/session', () => ({ request: jest.fn() }));
+jest.mock('@react-native-documents/picker', () => ({}));
 jest.mock('../src/feed/api', () => ({ feedRequest: jest.fn() }));
 jest.mock('../src/feed/FeedCard', () => ({ FeedCard: () => null }));
 jest.mock('../src/feed/Library', () => ({
@@ -19,10 +20,16 @@ jest.mock('react-native-blob-util', () => ({
   },
 }));
 
+function serveFeed(items: { id: string }[]) {
+  jest.mocked(feedRequest).mockImplementation(async (_signedIn, path) =>
+    (path === '/feed/stories' ? { groups: [] } : { items, nextCursor: null }) as never,
+  );
+}
+
 test('la première vidéo démarre et reste active après une actualisation sans changement de visibilité', async () => {
   AppState.currentState = 'active';
   const items = [{ id: 'first' }, { id: 'second' }];
-  jest.mocked(feedRequest).mockResolvedValue({ items, nextCursor: null });
+  serveFeed(items);
   let renderer!: Renderer.ReactTestRenderer;
   const card = (index: number) => {
     const list = renderer.root.findByType(FlatList);
@@ -72,7 +79,7 @@ test('le balayage garde les deux lecteurs en pause pendant le creux de visibilit
   jest.useFakeTimers();
   AppState.currentState = 'active';
   const items = [{ id: 'first' }, { id: 'second' }];
-  jest.mocked(feedRequest).mockResolvedValue({ items, nextCursor: null });
+  serveFeed(items);
   let renderer!: Renderer.ReactTestRenderer;
   const list = () => renderer.root.findByType(FlatList).props;
   const card = (index: number) =>

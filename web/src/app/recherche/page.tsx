@@ -1,18 +1,12 @@
 import { ProductShell } from "@/components/navigation/AppNavigation";
-import Link from "next/link";
-import { WebSearch } from "@/components/Space";
-import { ActiveChallenges } from "@/components/creation/Challenges";
-
+import { WebSearch } from "@/components/search/WebSearch";
 export const dynamic = "force-dynamic";
-
 export default function SearchPage() {
   return (
-    <ProductShell active="search"><main className="workspace-main">
-      <p>
-        <Link className="back-link" href="/">← Accueil</Link>
-      </p>
-      <WebSearch />
-      <ActiveChallenges />
-    </main></ProductShell>
+    <ProductShell active="search">
+      <main className="workspace-main">
+        <WebSearch />
+      </main>
+    </ProductShell>
   );
 }

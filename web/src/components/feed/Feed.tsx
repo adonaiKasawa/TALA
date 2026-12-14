@@ -2,6 +2,7 @@
 import { Disclosure } from "../ui/Disclosure";
 import { matchingVideoContext, rememberFeed, returningFeed } from "../navigation/VideoNavigation";
 import { Icon } from "@/components/Icon";
+import { ProfileStories } from "../profile/ProfileStories";
 import { AppNavigation, useNavigation } from "../navigation/AppNavigation";
 import { Brand } from "@/components/Brand";
 import Link from "next/link";
@@ -19,6 +20,7 @@ export function Feed({ query }: { query: Record<string, string | undefined> }) {
   const { compact } = useNavigation();
   const [saver, setSaver] = useState(false),
     [visible, setVisible] = useState(true);
+  const [storiesOpen, setStoriesOpen] = useState(false);
   const [commentsTarget, setCommentsTarget] = useState<HTMLDivElement | null>(
     null,
   );
@@ -46,6 +48,7 @@ export function Feed({ query }: { query: Record<string, string | undefined> }) {
     ...(query.tag ? { tag: query.tag } : {}),
     ...(query.video ? { video: query.video } : {}),
     ...(query.challenge ? { challenge: query.challenge } : {}),
+    ...(query.sound ? { sound: query.sound } : {}),
   }).toString();
   const send: Send = useCallback(
     (path, method, body) => community(path, method, body, session?.csrf),
@@ -191,16 +194,12 @@ export function Feed({ query }: { query: Record<string, string | undefined> }) {
         >
           <Brand />
         </Link>
-        <div>
-          <span className="eyebrow">LE MONDE À TRAVERS VOS REGARDS</span>
-          <h1>
-            {mode === "following"
-              ? "Vos créateurs."
-              : mode === "saved"
-              ? "À garder près de soi."
-              : "Un regard. Une histoire."}
-          </h1>
-        </div>
+        <h1 className="sr-only">Accueil TALA</h1>
+        <nav className="feed-modes" aria-label="Votre fil">
+          <Link href={"/?kind=" + kind} aria-current={mode === "latest" ? "page" : undefined}>Pour vous</Link>
+          <Link href={"/?mode=following&kind=" + kind} aria-current={mode === "following" ? "page" : undefined}>Abonnements</Link>
+          <Link href={"/?mode=saved&kind=" + kind} aria-current={mode === "saved" ? "page" : undefined}>Favoris</Link>
+        </nav>
         <nav className="format-switch" aria-label="Format vidéo">
           <Link
             aria-current={kind === "short" ? "page" : undefined}
@@ -243,6 +242,13 @@ export function Feed({ query }: { query: Record<string, string | undefined> }) {
           </div>
         </Disclosure>
       </header>
+      {!panel && !query.video && sessionReady && (
+        <ProfileStories
+          key={session?.profile?.id ?? "guest"}
+          csrf={session?.profile ? session.csrf : undefined}
+          onOverlayChange={setStoriesOpen}
+        />
+      )}
       <aside className="feed-context" aria-label="À propos de cette vidéo">
         <div className="context-details">
           <span className="eyebrow">DERRIÈRE LE REGARD</span>
@@ -285,13 +291,13 @@ export function Feed({ query }: { query: Record<string, string | undefined> }) {
       {query.connexion && (
         <p role="alert">La connexion n’a pas abouti. Réessayez.</p>
       )}
-      {(query.tag || query.creator || query.video || query.challenge) && (
+      {(query.tag || query.creator || query.video || query.challenge || query.sound) && (
         <p className="feed-filter">
           {query.tag
             ? "#" + query.tag
             : query.creator
             ? "@" + query.creator
-            : query.challenge ? "Vidéos du défi" : "Reprise de lecture"}{" "}
+            : query.challenge ? "Vidéos du défi" : query.sound ? "Vidéos utilisant ce son" : "Reprise de lecture"}{" "}
           <Link href={"/?kind=" + kind}>Voir tout le fil</Link>
           {query.creator && (
             <Link href={"/profil/" + query.creator}>Ouvrir le profil</Link>
@@ -323,7 +329,7 @@ export function Feed({ query }: { query: Record<string, string | undefined> }) {
               <div className="feed-slide" data-index={i} key={item.id}>
                 <FeedCard
                   item={item}
-                  active={index === i && visible}
+                  active={index === i && visible && !storiesOpen}
                   preload={index + 1 === i}
                   saver={saver}
                   send={send}

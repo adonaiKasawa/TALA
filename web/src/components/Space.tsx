@@ -1,162 +1,13 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import { ProfileForm } from "./ProfileForm";
-import { Icon } from "./Icon";
-import type { Profile, Send } from "./types";
-import { WebVideoGrid, type Item } from "./VideoGrid";
+import { useOnline } from "./inbox/useOnline";
+import type { Send } from "./types";
 import { VideoPicker, type SharedVideo } from "./messages/VideoPicker";
 import { VideoLink } from "./navigation/VideoNavigation";
-import './messages/messages.css';
+import "./messages/messages.css";
 export { WebVideoGrid } from "./VideoGrid";
 export type { Item } from "./VideoGrid";
-type Library = {
-  items: Item[];
-  stats: {
-    videos: number;
-    reposts: number;
-    favorites: number;
-    followers: number;
-    following: number;
-  };
-};
-export function ProfileHome({
-  profile,
-  send,
-  reload,
-  account,
-}: {
-  profile: Profile | null;
-  send: Send;
-  reload: () => Promise<void>;
-  account: () => void;
-}) {
-  const [editing, setEditing] = useState(false),
-    [tab, setTab] = useState("videos"),
-    [data, setData] = useState<Library | null>(null),
-    [error, setError] = useState("");
-  useEffect(() => {
-    let alive = true;
-    if (profile)
-      send("/api/community/me/library?tab=" + tab)
-        .then((value) => {
-          if (alive) {
-            setData(value as Library);
-            setError("");
-          }
-        })
-        .catch((e) => {
-          if (alive) setError(e.message);
-        });
-    return () => {
-      alive = false;
-    };
-  }, [profile, send, tab]);
-  if (!profile || editing)
-    return (
-      <section className="panel">
-        {profile && (
-          <button className="quiet" onClick={() => setEditing(false)}>
-            ← Mon profil
-          </button>
-        )}
-        <ProfileForm
-          profile={profile}
-          send={send}
-          onSaved={async () => {
-            await reload();
-            setEditing(false);
-          }}
-        />
-      </section>
-    );
-  return (
-    <section className="profile-home">
-      <header>
-        <h2>@{profile.username}</h2>
-        <button className="quiet" onClick={account}>
-          <Icon name="settings" size={20} /> Compte
-        </button>
-      </header>
-      <div className="profile-identity">
-        {profile.avatarUrl ? (
-          <Image
-            src={profile.avatarUrl}
-            alt="Votre photo de profil"
-            unoptimized
-            width={96}
-            height={96}
-          />
-        ) : (
-          <span className="profile-initial">{profile.displayName[0]}</span>
-        )}
-        <h3>{profile.displayName}</h3>
-        <p>{profile.bio}</p>
-        <div className="profile-stats">
-          <span>
-            <strong>{data?.stats.following ?? "—"}</strong>Abonnements
-          </span>
-          <span>
-            <strong>{data?.stats.followers ?? "—"}</strong>Abonnés
-          </span>
-          <span>
-            <strong>{data?.stats.reposts ?? "—"}</strong>Republications
-          </span>
-        </div>
-        <button className="button secondary" onClick={() => setEditing(true)}>
-          Modifier le profil
-        </button>
-      </div>
-      <nav className="profile-tabs" aria-label="Contenu du profil">
-        {[
-          ["videos", "Vidéos"],
-          ["reposts", "Republications"],
-          ["favorites", "Favoris"],
-        ].map(([id, label]) => (
-          <button
-            key={id}
-            aria-current={tab === id ? "page" : undefined}
-            onClick={() => {
-              if (tab === id) return;
-              setData(null);
-              setTab(id);
-            }}
-          >
-            {label}{" "}
-            {data && tab === id ? data.stats[id as keyof Library["stats"]] : ""}
-          </button>
-        ))}
-      </nav>
-      {tab === "favorites" && (
-        <p className="muted">Vos favoris restent privés.</p>
-      )}
-      {error && (
-        <p role="alert" className="notice error">
-          {error}
-        </p>
-      )}
-      {data ? (
-        <>
-          <WebVideoGrid items={data.items} send={send} />
-          {!data.items.length && (
-            <p className="empty">
-              Vos{" "}
-              {tab === "videos"
-                ? "vidéos"
-                : tab === "reposts"
-                ? "republications"
-                : "favoris"}{" "}
-              apparaîtront ici.
-            </p>
-          )}
-          <small className="muted">Vues enregistrées par TALA.</small>
-        </>
-      ) : !error ? (
-        <p role="status">Chargement…</p>
-      ) : null}
-    </section>
-  );
-}
+export { ProfileHome } from "./profile/ProfileHome";
 export { WebSearch } from "./search/WebSearch";
 
 type Message = {
@@ -183,7 +34,24 @@ type Page = {
   incomingRequest?: boolean;
   canSend?: boolean;
 };
-export function WebMessages({ send }: { send: Send }) {
+export function WebMessages({
+  send,
+  query = "",
+  unreadOnly = false,
+  active: visible = true,
+  onConversationOpen,
+  requestsOpen = 0,
+}: {
+  send: Send;
+  query?: string;
+  unreadOnly?: boolean;
+  active?: boolean;
+  onConversationOpen?: () => void;
+  requestsOpen?: number;
+}) {
+  const online = useOnline();
+  const [loading, setLoading] = useState(true);
+  const readMark = useRef("");
   const [threads, setThreads] = useState<Thread[]>([]),
     [selected, setSelected] = useState(""),
     [page, setPage] = useState<Page | null>(null),
@@ -205,6 +73,16 @@ export function WebMessages({ send }: { send: Send }) {
   }, []);
   const active = useRef(selected),
     olderLoaded = useRef(false);
+  useEffect(() => {
+    if (!requestsOpen) return;
+    const timer = setTimeout(() => {
+      setFolder("requests");
+      setSelected("");
+      active.current = "";
+      generation.current++;
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [requestsOpen]);
   function openThread(id: string) {
     generation.current++;
     active.current = id;
@@ -214,12 +92,13 @@ export function WebMessages({ send }: { send: Send }) {
     pending.current = null;
     olderLoaded.current = false;
     setSelected(id);
+    if (id) onConversationOpen?.();
   }
   const load = useCallback(async () => {
     const version = ++generation.current;
-    if (selected) {
+    if (selected && !query.trim()) {
       const value = (await send(
-        `/api/community/conversations/${selected}/messages`
+        `/api/community/conversations/${selected}/messages`,
       )) as Page;
       if (active.current !== selected || version !== generation.current) return;
       setPage((current) =>
@@ -229,38 +108,64 @@ export function WebMessages({ send }: { send: Send }) {
               nextCursor: current.nextCursor,
               items: [
                 ...current.items.filter(
-                  (old) => !value.items.some((v) => v.id === old.id)
+                  (old) => !value.items.some((v) => v.id === old.id),
                 ),
                 ...value.items,
               ],
             }
-          : value
+          : value,
       );
-      if (!value.status || value.status === "accepted")
-        await send(`/api/community/conversations/${selected}/read`, "PUT");
+      if (!value.status || value.status === "accepted") {
+        const signature = selected + ":" + (value.items.at(-1)?.id || "empty");
+        if (readMark.current !== signature) {
+          await send(`/api/community/conversations/${selected}/read`, "PUT");
+          readMark.current = signature;
+          window.dispatchEvent(new Event("tala-inbox-changed"));
+        }
+      }
     } else {
-      const value = (await send("/api/community/me/conversations")) as {
+      const filters = new URLSearchParams();
+      if (query.trim()) filters.set("q", query.trim());
+      if (unreadOnly) filters.set("unreadOnly", "true");
+      const value = (await send(
+        "/api/community/me/conversations" + (filters.size ? "?" + filters : ""),
+      )) as {
         items: Thread[];
       };
       if (version !== generation.current) return;
       setThreads(value.items);
     }
-  }, [send, selected]);
+    setLoading(false);
+    setError("");
+  }, [send, selected, query, unreadOnly]);
   useEffect(() => {
-    const initial = setTimeout(
-      () => void load().catch((e) => setError(e.message)),
-      0
-    );
-    const timer = setInterval(
-      () => void load().catch((e) => setError(e.message)),
-      5000
-    );
+    if (!visible) return;
+    const refresh = () => {
+      if (document.visibilityState === "visible" && navigator.onLine)
+        void load().catch((e) => {
+          setError(e.message);
+          setLoading(false);
+        });
+    };
+    const initial = setTimeout(refresh, 0);
+    const timer = setInterval(refresh, 10000);
+    window.addEventListener("online", refresh);
+    document.addEventListener("visibilitychange", refresh);
     return () => {
       invalidate();
       clearTimeout(initial);
       clearInterval(timer);
+      window.removeEventListener("online", refresh);
+      document.removeEventListener("visibilitychange", refresh);
     };
-  }, [load, invalidate]);
+  }, [load, invalidate, visible]);
+  useEffect(() => {
+    const to = new URLSearchParams(window.location.search).get("to");
+    if (to && /^[a-zA-Z0-9_]{3,30}$/.test(to)) {
+      const timer = setTimeout(() => setUsername(to), 0);
+      return () => clearTimeout(timer);
+    }
+  }, []);
   async function open(e: React.FormEvent) {
     e.preventDefault();
     try {
@@ -268,7 +173,7 @@ export function WebMessages({ send }: { send: Send }) {
         username: username.trim().replace(/^@/, ""),
       })) as { id: string };
       openThread(row.id);
-      setFolder('inbox');
+      setFolder("inbox");
       setUsername("");
       setError("");
     } catch (e) {
@@ -300,8 +205,9 @@ export function WebMessages({ send }: { send: Send }) {
       await send(
         `/api/community/conversations/${selected}/messages`,
         "POST",
-        data
+        data,
       );
+      window.dispatchEvent(new Event("tala-inbox-changed"));
       if (active.current !== thread) return;
       pending.current = null;
       setText("");
@@ -323,8 +229,11 @@ export function WebMessages({ send }: { send: Send }) {
         accept,
       });
       if (active.current !== thread) return;
-      if (accept) { setFolder('inbox'); await load(); }
-      else openThread("");
+      window.dispatchEvent(new Event("tala-inbox-changed"));
+      if (accept) {
+        setFolder("inbox");
+        await load();
+      } else openThread("");
       setError("");
     } catch (failure) {
       if (active.current === thread) setError((failure as Error).message);
@@ -332,25 +241,45 @@ export function WebMessages({ send }: { send: Send }) {
       setSending(false);
     }
   }
+  const displayingThread = !!selected && !query.trim();
   const displayed = threads.filter((thread) =>
-    folder === "requests" ? thread.incomingRequest : !thread.incomingRequest
+    folder === "requests" ? thread.incomingRequest : !thread.incomingRequest,
   );
   return (
     <section className="space-messages">
       <header>
-        {selected && (
+        {displayingThread && (
           <button className="quiet" onClick={() => openThread("")}>
             ← Retour
           </button>
         )}
-        <h2>{page?.peer.displayName || "Messages"}</h2>
+        <h2>
+          {displayingThread
+            ? page?.peer.displayName || "Conversation"
+            : "Messages"}
+        </h2>
       </header>
       {error && (
-        <p role="alert" className="notice error">
-          {error}
-        </p>
+        <div role="alert" className="notice error">
+          <p>{error}</p>
+          <button
+            className="quiet"
+            onClick={() => {
+              setLoading(true);
+              void load().catch((e) => {
+                setError(e.message);
+                setLoading(false);
+              });
+            }}
+          >
+            Réessayer les messages
+          </button>
+        </div>
       )}
-      {selected ? (
+      {loading && online && !page && !threads.length && (
+        <p role="status">Chargement des conversations…</p>
+      )}
+      {displayingThread ? (
         <>
           {page?.status === "pending" && (
             <div className="notice">
@@ -387,7 +316,7 @@ export function WebMessages({ send }: { send: Send }) {
               className="quiet"
               onClick={() =>
                 void send(
-                  `/api/community/conversations/${selected}/messages?before=${page.nextCursor}`
+                  `/api/community/conversations/${selected}/messages?before=${page.nextCursor}`,
                 )
                   .then((value) => {
                     const older = value as Page;
@@ -400,7 +329,7 @@ export function WebMessages({ send }: { send: Send }) {
                             items: [...older.items, ...current.items],
                             nextCursor: older.nextCursor,
                           }
-                        : current
+                        : current,
                     );
                   })
                   .catch((e) => setError(e.message))
@@ -466,7 +395,7 @@ export function WebMessages({ send }: { send: Send }) {
                 />
                 <button
                   className="button"
-                  disabled={sending || (!text.trim() && !attachment)}
+                  disabled={sending || !online || (!text.trim() && !attachment)}
                 >
                   Envoyer
                 </button>
@@ -511,23 +440,50 @@ export function WebMessages({ send }: { send: Send }) {
               key={t.id}
               onClick={() => openThread(t.id)}
             >
-              <strong>
-                {t.peer.displayName}
-                {t.unread > 0 ? " · " + t.unread + " non lu(s)" : ""}
-              </strong>
-              <small>
-                {t.status === "pending" && !t.incomingRequest
-                  ? "Demande envoyée · "
-                  : ""}
-                {t.last?.text || "Nouvelle conversation"}
-              </small>
+              <span className="inbox-peer-avatar" aria-hidden="true">
+                {t.peer.displayName[0]?.toUpperCase()}
+              </span>
+              <span className="inbox-peer-copy">
+                <strong>
+                  {t.peer.displayName}
+                  {t.unread > 0 ? " · " + t.unread + " non lu(s)" : ""}
+                </strong>
+                <small>
+                  {t.status === "pending" && !t.incomingRequest
+                    ? "Demande envoyée · "
+                    : ""}
+                  {t.last?.text ||
+                    (t.last?.video
+                      ? "Vidéo partagée"
+                      : "Nouvelle conversation")}
+                </small>
+              </span>
+              <span className="inbox-peer-meta">
+                {t.last && (
+                  <time dateTime={t.last.createdAt}>
+                    {new Date(t.last.createdAt).toLocaleDateString("fr-FR", {
+                      day: "numeric",
+                      month: "short",
+                    })}
+                  </time>
+                )}
+                {t.unread > 0 && (
+                  <span className="inbox-unread">
+                    {t.unread > 99 ? "99+" : t.unread}
+                  </span>
+                )}
+              </span>
             </button>
           ))}
-          {!displayed.length && (
+          {!loading && !error && !displayed.length && (
             <p className="empty">
               {folder === "requests"
                 ? "Aucune demande de message."
-                : "Vos conversations privées apparaîtront ici."}
+                : query.trim()
+                  ? "Aucune conversation ne correspond à cette recherche."
+                  : unreadOnly
+                    ? "Aucun message non lu."
+                    : "Vos conversations privées apparaîtront ici."}
             </p>
           )}
         </>

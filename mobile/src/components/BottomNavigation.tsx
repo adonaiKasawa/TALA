@@ -12,18 +12,20 @@ import { palette, radius, touch } from './theme';
 
 const destinations = [
   ['feed', 'Accueil', 'home'],
-  ['search', 'Recherche', 'search'],
+  ['search', 'Explorer', 'search'],
   ['videos', 'Créer', 'plus'],
-  ['messages', 'Messages', 'messages'],
+  ['inbox', 'Réception', 'messages'],
   ['profile', 'Profil', 'user'],
 ] as const;
 
 export function BottomNavigation({
   screen,
   navigate,
+  unread = 0,
 }: {
   screen: string;
   navigate: (screen: string) => void;
+  unread?: number;
 }) {
   const [keyboard, setKeyboard] = useState(false);
   useEffect(() => {
@@ -48,13 +50,21 @@ export function BottomNavigation({
       accessibilityLabel="Navigation principale"
     >
       {destinations.map(([target, label, icon]) => {
-        const selected = screen === target;
+        const selected =
+          screen === target ||
+          (target === 'inbox' &&
+            ['messages', 'notifications'].includes(screen));
         const create = target === 'videos';
         return (
           <Pressable
             key={target}
             accessibilityRole="tab"
             accessibilityLabel={label}
+            accessibilityHint={
+              target === 'inbox' && unread > 0
+                ? `${unread} éléments non lus`
+                : undefined
+            }
             accessibilityState={{ selected }}
             onPress={() => navigate(target)}
             style={({ pressed }) => [
@@ -80,6 +90,9 @@ export function BottomNavigation({
                 }
               />
             </View>
+            {target === 'inbox' && unread > 0 && (
+              <Text style={s.badge}>{unread > 99 ? '99+' : unread}</Text>
+            )}
             <Text
               maxFontSizeMultiplier={1.4}
               style={[s.label, selected && (compact ? s.feedActive : s.active)]}
@@ -93,6 +106,19 @@ export function BottomNavigation({
   );
 }
 const s = StyleSheet.create({
+  badge: {
+    position: 'absolute',
+    top: 2,
+    right: '22%',
+    backgroundColor: palette.accent,
+    color: palette.onAccent,
+    borderRadius: 10,
+    paddingHorizontal: 4,
+    minWidth: 18,
+    textAlign: 'center',
+    fontSize: 10,
+    fontWeight: '800',
+  },
   bar: {
     flexDirection: 'row',
     flexShrink: 0,

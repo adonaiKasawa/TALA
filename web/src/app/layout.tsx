@@ -4,6 +4,7 @@ import { NavigationProvider } from "@/components/navigation/AppNavigation";
 import "./styles.css";
 import "../components/space.css";
 import "./premium.css";
+import "./social-shell.css";
 
 export const metadata: Metadata = {
   title: "TALA — Chaque regard compte.",

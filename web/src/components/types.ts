@@ -4,6 +4,8 @@ export type Profile = {
   displayName: string;
   avatarUrl: string | null;
   bio: string;
+  category?: string;
+  location?: string;
   links: { label: string; url: string }[];
   isPrivate: boolean;
   preferences: {

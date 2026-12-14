@@ -257,8 +257,8 @@ export function CreateVideoWizard({
     // Composition changes are recorded by the editor callback, grouped per gesture.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clips, transition, transitionDuration]);
-  function checkpoint(current: Composition) {
-    projectHistory.current.record(snapshot(current), 'edit:' + file?.path);
+  function checkpoint(current: Composition, discrete = false) {
+    projectHistory.current.record(snapshot(current), discrete ? '' : 'edit:' + file?.path);
     if (file) drafts.current.set(file.path, current);
     setComposition(current);
     refreshHistory(value => value + 1);
