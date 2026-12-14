@@ -140,6 +140,8 @@ model Profile {
   displayName String   @db.VarChar(80)
   avatarUrl   String?  @db.VarChar(2048)
   bio         String   @default("") @db.VarChar(500)
+  category    String   @default("") @db.VarChar(60)
+  location    String   @default("") @db.VarChar(100)
   links       Json     @default("[]")
   isPrivate   Boolean  @default(false)
   languages   String[] @default([])
@@ -159,6 +161,8 @@ model Profile {
   relationsFrom CreatorRelation[] @relation("relationFrom")
   relationsTo CreatorRelation[] @relation("relationTo")
   collections Collection[]
+  stories Story[]
+  storyHighlights StoryHighlight[]
   verification VerificationRequest?
   reposts Repost[]
   commentLikes CommentLike[]
@@ -174,6 +178,43 @@ model Profile {
   acquiredFollowers CreatorAcquisition[] @relation("acquisitionCreator")
   acquisitionEvents CreatorAcquisition[] @relation("acquisitionFollower")
   @@unique([issuer, subject])
+}
+
+model Story {
+  id String @id @default(uuid())
+  profileId String
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  caption String @default("") @db.VarChar(220)
+  mime String @db.VarChar(16)
+  size Int
+  media Bytes
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  highlights StoryHighlightItem[]
+  @@index([profileId, expiresAt])
+  @@index([expiresAt])
+}
+
+model StoryHighlight {
+  id String @id @default(uuid())
+  profileId String
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title String @db.VarChar(40)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  items StoryHighlightItem[]
+  @@index([profileId, createdAt])
+}
+
+model StoryHighlightItem {
+  highlightId String
+  storyId String
+  position Int
+  highlight StoryHighlight @relation(fields: [highlightId], references: [id], onDelete: Cascade)
+  story Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  @@id([highlightId, storyId])
+  @@unique([highlightId, position])
+  @@index([storyId])
 }
 
 model DirectThread {

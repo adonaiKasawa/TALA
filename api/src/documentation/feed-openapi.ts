@@ -134,6 +134,8 @@ export function feedPaths(): OpenAPIObject['paths'] {
             'category',
             'language',
             'country',
+            'sound',
+            'challenge',
           ].map((name) => ({
             name,
             in: 'query' as const,

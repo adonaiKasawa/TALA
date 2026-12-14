@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import type { z } from 'zod';
 import { Database } from '../database/database.service.js';
 import { PushConfig } from './push-config.service.js';
-import { registerDevice } from './notification.schema.js';
+import { registerDevice, notificationKinds } from './notification.schema.js';
 @Injectable()
 export class PushDevices {
   constructor(
@@ -86,7 +86,7 @@ export class PushDevices {
       // A remote token refresh may register a device again. Category preferences
       // remain authoritative, including after disabling all devices.
       if (!id)
-        for (const kind of ['comments', 'mentions', 'follows', 'payments']) {
+        for (const kind of notificationKinds) {
           await tx.notificationPreference.upsert({
             where: { profileId_kind: { profileId, kind } },
             create: { profileId, kind, push: false },

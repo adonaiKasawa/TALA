@@ -8,6 +8,7 @@ import { notificationPaths } from './notification-openapi.js';
 import { creatorPaths } from './creator-openapi.js';
 import { messagingPaths } from './messaging-openapi.js';
 import { billingPaths } from './billing-openapi.js';
+import { storyPaths } from './story-openapi.js';
 
 export function apiDocument(): OpenAPIObject {
   const success = {
@@ -46,6 +47,7 @@ export function apiDocument(): OpenAPIObject {
       ...creatorPaths(),
       ...messagingPaths(),
       ...billingPaths(),
+      ...storyPaths(),
       '/health/live': {
         get: { tags: ['Disponibilite'], responses: { '200': success } },
       },

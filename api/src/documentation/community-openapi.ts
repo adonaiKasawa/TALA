@@ -4,7 +4,11 @@ import type {
   SchemaObject,
 } from '@nestjs/swagger';
 import { z } from 'zod';
-import { discoveryQuery } from '../feed/discovery.service.js';
+import {
+  discoveryQuery,
+  searchFilters,
+  trendFilters,
+} from '../feed/discovery.service.js';
 export function communityPaths(): OpenAPIObject['paths'] {
   const paths: OpenAPIObject['paths'] = {};
   function add(
@@ -54,6 +58,22 @@ export function communityPaths(): OpenAPIObject['paths'] {
     paths[path] ??= {};
     paths[path][method] = operation;
   }
+  add(
+    'get',
+    '/profiles/{username}/overview',
+    'Profil, relation, compteurs, épingles et premières publications selon les droits',
+    undefined,
+    true,
+  );
+  paths['/profiles/{username}/overview'].get!.description =
+    'Profil privé : compteurs null et aucune biographie, localisation, catégorie, lien ou publication sans droit de lecture. Blocage réciproque ou suspension : 404. Le pays de préférence privé n’est jamais exposé. Les publications suivantes utilisent /feed?creator= avec pagination.';
+  add(
+    'get',
+    '/me/inbox-overview',
+    'Compteurs globaux messagesUnread, activitiesUnread, requests et totalUnread',
+  );
+  paths['/me/inbox-overview'].get!.description =
+    'Agrégation de lecture des services séparés de messagerie et de notification. Exclut conversations refusées, blocages, restrictions et profils suspendus ; totalUnread additionne messages et activités visibles.';
   const collection = z.object({ name: z.string().min(1).max(80) }).strict();
   add(
     'get',
@@ -199,6 +219,18 @@ export function communityPaths(): OpenAPIObject['paths'] {
       schema: { type: 'string', minLength: 2, maxLength: 100 },
     },
   ];
+  paths['/search'].get!.parameters!.push(
+    ...Object.entries(z.toJSONSchema(searchFilters).properties || {}).map(
+      ([name, schema]) => ({
+        in: 'query' as const,
+        name,
+        required: false,
+        schema: schema as SchemaObject,
+      }),
+    ),
+  );
+  paths['/search'].get!.description =
+    'Tri relevance pondéré sur les 120 publications récentes candidates (30 résultats), recent ou popular. Filtres vidéo kind/category/language/country ; créateurs limités aux profils visibles.';
   add(
     'get',
     '/me/creator-suggestions',
@@ -216,6 +248,16 @@ export function communityPaths(): OpenAPIObject['paths'] {
     undefined,
     true,
   );
+  paths['/discover/trends'].get!.parameters = Object.entries(
+    z.toJSONSchema(trendFilters).properties || {},
+  ).map(([name, schema]) => ({
+    in: 'query' as const,
+    name,
+    required: false,
+    schema: schema as SchemaObject,
+  }));
+  paths['/discover/trends'].get!.description =
+    'Le pays ISO fourni prime sur region africa/global. Échantillon borné aux 500 dernières vidéos éligibles des sept derniers jours, rangées par spectateurs qualifiés distincts. Retourne scope et ne prétend pas représenter des tendances externes à TALA.';
   add('get', '/discover/challenges', 'Défis actifs', undefined, true);
   add(
     'post',

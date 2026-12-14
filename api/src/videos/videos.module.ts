@@ -10,6 +10,7 @@ import { MuxService } from './mux.service.js';
 import { VideosController } from './videos.controller.js';
 import { CaptionsService } from './captions.service.js';
 import { TransitionPreview } from './transition-preview.service.js';
+import { MediaProcess } from './media-process.service.js';
 @Module({
   imports: [ConfigModule, DatabaseModule, BillingModule],
   providers: [
@@ -20,8 +21,16 @@ import { TransitionPreview } from './transition-preview.service.js';
     VideosService,
     MuxService,
     CaptionsService,
+    MediaProcess,
   ],
   controllers: [VideosController],
-  exports: [VideoConfig, PrivateStorage, MediaQueue, VideosService, MuxService],
+  exports: [
+    VideoConfig,
+    PrivateStorage,
+    MediaQueue,
+    VideosService,
+    MuxService,
+    MediaProcess,
+  ],
 })
 export class VideosModule {}

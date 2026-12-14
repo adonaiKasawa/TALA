@@ -2,6 +2,7 @@ import { z } from 'zod';
 export const notificationKinds = [
   'comments',
   'mentions',
+  'likes',
   'follows',
   'payments',
 ] as const;

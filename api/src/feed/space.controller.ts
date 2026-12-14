@@ -162,8 +162,15 @@ export class SpaceController {
       return { ...row, video: { available: false } };
     }
   }
-  @Get('me/conversations') async inbox(@CurrentPrincipal() actor: Principal) {
+  @Get('me/conversations') async inbox(
+    @CurrentPrincipal() actor: Principal,
+    @Query('q') rawQ?: unknown,
+    @Query('unreadOnly') rawUnread?: unknown,
+  ) {
     const me = await this.me(actor);
+    const q = z.string().trim().max(100).default('').parse(rawQ);
+    const unreadOnly =
+      z.enum(['true', 'false']).optional().parse(rawUnread) === 'true';
     const controls = await this.feed.db.creatorRelation.findMany({
       where: {
         OR: [{ fromId: me.id }, { toId: me.id }],
@@ -187,6 +194,70 @@ export class SpaceController {
         },
         left: { suspended: false },
         right: { suspended: false },
+        AND: [
+          ...(q
+            ? [
+                {
+                  OR: [
+                    {
+                      leftId: me.id,
+                      right: {
+                        OR: [
+                          {
+                            username: {
+                              contains: q,
+                              mode: 'insensitive' as const,
+                            },
+                          },
+                          {
+                            displayName: {
+                              contains: q,
+                              mode: 'insensitive' as const,
+                            },
+                          },
+                        ],
+                      },
+                    },
+                    {
+                      rightId: me.id,
+                      left: {
+                        OR: [
+                          {
+                            username: {
+                              contains: q,
+                              mode: 'insensitive' as const,
+                            },
+                          },
+                          {
+                            displayName: {
+                              contains: q,
+                              mode: 'insensitive' as const,
+                            },
+                          },
+                        ],
+                      },
+                    },
+                    {
+                      messages: {
+                        some: {
+                          text: { contains: q, mode: 'insensitive' as const },
+                        },
+                      },
+                    },
+                  ],
+                },
+              ]
+            : []),
+          ...(unreadOnly
+            ? [
+                {
+                  messages: {
+                    some: { senderId: { not: me.id }, readAt: null },
+                  },
+                },
+              ]
+            : []),
+        ],
       },
       include: {
         left: {
@@ -248,7 +319,11 @@ export class SpaceController {
     @CurrentPrincipal() actor: Principal,
   ) {
     const { username } = z
-        .object({ username: z.string().regex(/^[a-zA-Z0-9_]{3,30}$/) })
+        .object({
+          username: z
+            .string()
+            .regex(/^[a-zA-Z0-9_][a-zA-Z0-9_.]{1,28}[a-zA-Z0-9_]$/),
+        })
         .strict()
         .parse(body),
       me = await this.me(actor),

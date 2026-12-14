@@ -5,6 +5,8 @@ import {createRequire} from 'node:module';
 import {createServer} from 'node:http';
 import {randomBytes,randomUUID,createHmac,createHash} from 'node:crypto';
 import {resolve} from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import {generateKeyPair,exportJWK,SignJWT} from 'jose';
 const require=createRequire(import.meta.url);
 const {createApiApp}=require('../dist/app.factory.js');
@@ -222,3 +224,221 @@ test('Espace : grilles privées, favoris, compteurs et conversations contrôlée
 
 
 
+
+// The social shell shares presentation while every API keeps enforcing its ACL.
+test('Profil overview : accès privé, pseudonyme pointé et localisation publique consentie', async () => {
+ const a=await actor('creator'), b=await actor(); await profile(a,true);await profile(b);
+ await db.profile.update({where:{id:a.profile.id},data:{username:'qa.'+randomBytes(6).toString('hex'),bio:'Biographie réservée',category:'Musicien',location:'Kinshasa',verifiedAt:new Date()}});
+ a.profile=await db.profile.findUnique({where:{id:a.profile.id}});const v=await video(a);
+ const path='/profiles/'+a.profile.username+'/overview';
+ let r=await api(path,'GET',undefined,null);assert.equal(r.status,200);let data=await r.json();
+ assert.equal(data.canViewContent,false);assert.equal(data.counts.videos,null);assert.equal(data.profile.bio,undefined);assert.equal(data.profile.location,undefined);assert.equal(data.profile.country,undefined);assert.deepEqual(data.items,[]);
+ data=await(await api(path,'GET',undefined,a)).json();assert.equal(data.own,true);assert.equal(data.profile.verified,true);assert.equal(data.profile.location,'Kinshasa');assert.equal(data.profile.country,undefined);assert.ok(data.items.some(i=>i.id===v.id));
+ await api('/creators/'+a.profile.username+'/relations/follow','PUT',undefined,b);
+ assert.equal((await(await api(path,'GET',undefined,b)).json()).canViewContent,false);
+ await api('/me/follow-requests/'+b.profile.id,'PUT',{accept:true},a);
+ data=await(await api(path,'GET',undefined,b)).json();assert.equal(data.canViewContent,true);assert.equal(data.profile.bio,'Biographie réservée');
+ assert.ok((await(await api('/feed?creator='+a.profile.username,'GET',undefined,b)).json()).items.some(i=>i.id===v.id));
+ await api('/creators/'+b.profile.username+'/relations/block','PUT',undefined,a);
+ assert.equal((await api(path,'GET',undefined,b)).status,404);
+ await db.profile.update({where:{id:a.profile.id},data:{suspended:true}});assert.equal((await api(path,'GET',undefined,null)).status,404);
+});
+
+test('Réception : compteurs globaux, recherche de message autorisé et exclusion des blocages',async()=>{
+ const a=await actor(),b=await actor(),c=await actor();for(const x of[a,b,c])await profile(x);
+ const create=async(peer,text,status='accepted')=>{const[leftId,rightId]=[a.profile.id,peer.profile.id].sort();return db.directThread.create({data:{pairKey:leftId+':'+rightId,leftId,rightId,status,requestFromId:peer.profile.id,messages:{create:{senderId:peer.profile.id,clientId:randomUUID(),text}}}});};
+ const t=await create(b,'orchidee message autorisé','pending');await create(c,'autre échange');
+ let r=await api('/me/inbox-overview','GET',undefined,null);assert.equal(r.status,401);
+ let data=await(await api('/me/inbox-overview','GET',undefined,a)).json();assert.equal(data.messagesUnread,2);assert.equal(data.requests,1);assert.equal(data.totalUnread,data.messagesUnread+data.activitiesUnread);
+ let rows=await(await api('/me/conversations?q=orchidee&unreadOnly=true','GET',undefined,a)).json();assert.equal(rows.items.length,1);assert.equal(rows.items[0].id,t.id);
+ assert.equal((await(await api('/me/conversations?q=orchidee','GET',undefined,c)).json()).items.length,0);
+ await db.directMessage.updateMany({where:{threadId:t.id},data:{readAt:new Date()}});
+ assert.equal((await(await api('/me/conversations?q=orchidee&unreadOnly=true','GET',undefined,a)).json()).items.length,0);
+ await api('/creators/'+c.profile.username+'/relations/block','PUT',undefined,a);
+ data=await(await api('/me/inbox-overview','GET',undefined,a)).json();assert.equal(data.messagesUnread,0);
+});
+
+test('Réactions : notification unique, recherche et retrait cohérent',async()=>{
+ const a=await actor('creator'),b=await actor();await profile(a);await profile(b);const v=await video(a,{title:'Orchidee QA'});
+ for(let i=0;i<2;i++)assert.equal((await api('/videos/'+v.id+'/reactions/like','PUT',undefined,b)).status,200);
+ let data=await(await api('/me/notifications?kind=likes&q=Orchidee&unreadOnly=true','GET',undefined,a)).json();assert.equal(data.items.length,1);assert.equal(data.items[0].kind,'likes');
+ assert.equal((await(await api('/me/inbox-overview','GET',undefined,a)).json()).activitiesUnread,1);
+ assert.equal((await(await api('/me/notifications?kind=likes&q=Absent','GET',undefined,a)).json()).unread,1);
+ await api('/videos/'+v.id+'/reactions/like','DELETE',undefined,b);
+ assert.equal((await(await api('/me/notifications?kind=likes','GET',undefined,a)).json()).items.length,0);
+});
+
+test('Miniatures : consultation publique sans donner accès à une vidéo privée',async()=>{
+ const a=await actor('creator');await profile(a);const v=await video(a);
+ const r=await api('/videos/'+v.id+'/thumbnail','GET',undefined,null);assert.equal(r.status,200);const data=await r.json();assert.ok(data.thumbnail.includes('/thumbnail?'));assert.equal(data.url,undefined);assert.equal(data.expiresIn,300);
+ await db.profile.update({where:{id:a.profile.id},data:{isPrivate:true}});
+ assert.equal((await api('/videos/'+v.id+'/thumbnail','GET',undefined,null)).status,404);
+ assert.equal((await api('/videos/'+v.id+'/thumbnail','GET',undefined,a)).status,200);
+});
+
+test('Gestion des abonnés privés : liste réservée au propriétaire et révocation effective',async()=>{
+ const a=await actor('creator'),b=await actor(),c=await actor();await profile(a,true);await profile(b,true);await profile(c);
+ await db.creatorRelation.create({data:{fromId:b.profile.id,toId:a.profile.id,kind:'follow'}});
+ const path='/creators/'+a.profile.username+'/followers';
+ let data=await(await api(path,'GET',undefined,a)).json();assert.equal(data.items[0].id,b.profile.id);
+ assert.equal((await api(path,'GET',undefined,c)).status,404);
+ assert.equal((await api('/me/followers/'+b.profile.id,'DELETE',undefined,a)).status,200);
+ data=await(await api(path,'GET',undefined,a)).json();assert.equal(data.items.length,0);
+ assert.equal((await(await api('/profiles/'+a.profile.username+'/overview','GET',undefined,b)).json()).canViewContent,false);
+});
+
+test('Explorer : filtres vidéo, portée géographique et son sans fuite privée',async()=>{
+ const a=await actor('creator');await profile(a);const name='orchidee'+randomBytes(4).toString('hex');
+ const cd=await video(a,{title:name,country:'CD',viewCount:40}),fr=await video(a,{title:name,country:'FR',viewCount:90}),long=await video(a,{title:name,country:'CD',kind:'long',duration:90});
+ const sound=await(await api('/videos/'+cd.id+'/sound','POST',{label:name,reuseAllowed:true},a)).json();assert.ok(sound.id);
+ let data=await(await api('/search?q='+name+'&country=CD&kind=short&sort=popular','GET',undefined,null)).json();assert.deepEqual(data.videos.map(v=>v.id),[cd.id]);
+ data=await(await api('/feed?sound='+sound.id,'GET',undefined,null)).json();assert.deepEqual(data.items.map(v=>v.id),[cd.id]);
+ const national=await(await api('/discover/trends?country=CD','GET',undefined,null)).json();assert.equal(national.scope.country,'CD');assert.ok(!national.videos.some(v=>v.id===fr.id));
+ const africa=await(await api('/discover/trends?region=africa','GET',undefined,null)).json();assert.ok(africa.videos.some(v=>v.id===cd.id));assert.ok(!africa.videos.some(v=>v.id===fr.id));
+ assert.equal((await api('/search?q='+name+'&sort=invalid','GET',undefined,null)).status,400);
+ await db.profile.update({where:{id:a.profile.id},data:{isPrivate:true}});
+ data=await(await api('/feed?sound='+sound.id,'GET',undefined,null)).json();assert.equal(data.items.length,0);
+});
+
+
+test('Stories de l’accueil : abonnements autorisés, ordre et exclusion des archives', async () => {
+  const member = await actor(), author = await actor(), publicAuthor = await actor();
+  await profile(member);
+  await profile(author, true);
+  await profile(publicAuthor);
+  const now = Date.now();
+  const seed = async (who, moment, expired = false) => db.story.create({
+    data: {
+      profileId: who.profile.id, caption: 'Story de validation', mime: 'image/jpeg',
+      size: 3, media: new Uint8Array([255, 216, 255]), createdAt: new Date(now + moment),
+      expiresAt: new Date(now + (expired ? -1000 : 3_600_000)),
+    },
+  });
+  const own = await seed(member, -4000);
+  const first = await seed(author, -3000);
+  const second = await seed(author, -2000);
+  const expired = await seed(author, -86400000, true);
+  await seed(publicAuthor, -1000);
+  await api('/me/story-highlights', 'POST', { title: 'Archive', storyIds: [expired.id] }, author);
+  const home = async (who) => {
+    const response = await api('/feed/stories', 'GET', undefined, who);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    return (await response.json()).groups;
+  };
+  assert.deepEqual((await home(null)).map(group => group.id), [publicAuthor.profile.id, member.profile.id]);
+  const relation = '/creators/' + author.profile.username + '/relations/follow';
+  await api(relation, 'PUT', undefined, member);
+  assert.deepEqual((await home(member)).map(group => group.id), [member.profile.id]);
+  await api('/me/follow-requests/' + member.profile.id, 'PUT', { accept: true }, author);
+  const groups = await home(member);
+  assert.deepEqual(groups.map(group => [group.own, group.stories.map(story => story.id)]), [[true, [own.id]], [false, [first.id, second.id]]]);
+  assert.ok(groups.every(group => group.stories.every(story => !('media' in story))));
+  await db.profile.update({ where: { id: author.profile.id }, data: { suspended: true } });
+  assert.deepEqual((await home(member)).map(group => group.id), [member.profile.id]);
+  await db.profile.update({ where: { id: author.profile.id }, data: { suspended: false } });
+  await api('/creators/' + member.profile.username + '/relations/block', 'PUT', undefined, author);
+  assert.deepEqual((await home(member)).map(group => group.id), [member.profile.id]);
+});
+
+test('Stories : publication de vrais médias, confidentialité et cycle de vie des albums', async () => {
+  const creator = await actor(), follower = await actor(), outsider = await actor();
+  await profile(creator, true);
+  await profile(follower);
+  await profile(outsider);
+  const route = '/profiles/' + creator.profile.username + '/stories';
+  const ffmpeg = promisify(execFile);
+  const { stdout: photo } = await ffmpeg(process.env.FFMPEG_PATH, [
+    '-v', 'error', '-f', 'lavfi', '-i', 'color=c=gold:s=96x160',
+    '-frames:v', '1', '-threads', '1', '-c:v', 'png', '-f', 'image2pipe', '-',
+  ], { encoding: 'buffer', windowsHide: true });
+  const { stdout: clip } = await ffmpeg(process.env.FFMPEG_PATH, [
+    '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=96x160:rate=10',
+    '-t', '1', '-c:v', 'libx264', '-threads', '1', '-pix_fmt', 'yuv420p',
+    '-movflags', 'frag_keyframe+empty_moov', '-f', 'mp4', '-',
+  ], { encoding: 'buffer', windowsHide: true });
+  const publish = (mime, body, who = creator) => fetch(base + '/stories', {
+    method: 'POST', body, headers: {
+      'content-type': mime,
+      'x-story-caption': encodeURIComponent('Une histoire à Kinshasa'),
+      ...(who ? { authorization: 'Bearer ' + who.token } : {}),
+    },
+  });
+  assert.equal((await publish('image/png', photo, null)).status, 401);
+  assert.equal((await publish('image/svg+xml', photo)).status, 400);
+  assert.equal((await publish('image/png', Buffer.from('wrong'))).status, 400);
+  assert.equal((await publish('image/png', Buffer.alloc(6 * 1024 * 1024 + 1))).status, 413);
+  const photoResponse = await publish('image/png', photo);
+  assert.equal(photoResponse.status, 201, await photoResponse.clone().text());
+  const first = await photoResponse.json();
+  assert.equal(first.mime, 'image/jpeg');
+  assert.ok(!('media' in first));
+  const elapsed = Date.parse(first.expiresAt) - Date.parse(first.createdAt);
+  assert.ok(Math.abs(elapsed - 86400000) < 1000);
+  const clipResponse = await publish('video/mp4', clip);
+  assert.equal(clipResponse.status, 201, await clipResponse.clone().text());
+  const second = await clipResponse.json();
+  const mediaUrl = '/stories/' + first.id + '/media';
+  assert.equal((await api(route, 'GET', undefined, null)).status, 404);
+  assert.equal((await api(mediaUrl, 'GET', undefined, outsider)).status, 404);
+  assert.equal((await api('/stories/' + first.id, 'DELETE', undefined, outsider)).status, 404);
+
+  const username = creator.profile.username;
+  await api('/creators/' + username + '/relations/follow', 'PUT', undefined, follower);
+  assert.equal((await api(route, 'GET', undefined, follower)).status, 404);
+  await api('/me/follow-requests/' + follower.profile.id, 'PUT', { accept: true }, creator);
+  assert.equal((await (await api(route, 'GET', undefined, follower)).json()).active.length, 2);
+  const jpeg = await api(mediaUrl, 'GET', undefined, follower);
+  assert.equal(jpeg.headers.get('content-type'), 'image/jpeg');
+  assert.equal(jpeg.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(Array.from(new Uint8Array(await jpeg.arrayBuffer()).slice(0, 3)), [255, 216, 255]);
+  const mp4Url = base + '/stories/' + second.id + '/media';
+  const headers = { authorization: 'Bearer ' + follower.token };
+  const head = await fetch(mp4Url, { method: 'HEAD', headers });
+  assert.ok(Number(head.headers.get('content-length')) > 16);
+  const part = await fetch(mp4Url, { headers: { ...headers, range: 'bytes=0-7' } });
+  assert.equal(part.status, 206);
+  assert.equal(Buffer.from(await part.arrayBuffer()).subarray(4).toString(), 'ftyp');
+  assert.equal((await fetch(mp4Url, { headers: { ...headers, range: 'bytes=9999999-' } })).status, 416);
+
+  await db.story.updateMany({ where: { profileId: creator.profile.id }, data: { expiresAt: new Date(Date.now() - 1000) } });
+  assert.deepEqual((await (await api(route, 'GET', undefined, follower)).json()).active, []);
+  assert.equal((await api(mediaUrl, 'GET', undefined, follower)).status, 404);
+  assert.equal((await api(mediaUrl, 'GET', undefined, creator)).status, 200);
+  assert.equal((await (await api('/me/stories', 'GET', undefined, creator)).json()).archive.length, 2);
+  assert.equal((await api('/me/story-highlights', 'POST', { title: 'Volé', storyIds: [first.id] }, outsider)).status, 400);
+  const albumResponse = await api('/me/story-highlights', 'POST', { title: 'Kinshasa', storyIds: [second.id, first.id] }, creator);
+  assert.equal(albumResponse.status, 201);
+  const album = await albumResponse.json();
+  let publicPage = await (await api(route, 'GET', undefined, follower)).json();
+  assert.deepEqual(publicPage.highlights[0].stories.map(item => item.id), [second.id, first.id]);
+  assert.equal((await api(mediaUrl, 'GET', undefined, follower)).status, 200);
+  assert.equal((await api('/me/story-highlights/' + album.id, 'PUT', { title: 'Autre', storyIds: [first.id] }, outsider)).status, 400);
+  await api('/me/story-highlights/' + album.id, 'PUT', { title: 'Souvenirs', storyIds: [first.id] }, creator);
+  publicPage = await (await api(route, 'GET', undefined, follower)).json();
+  assert.equal(publicPage.highlights[0].title, 'Souvenirs');
+  assert.equal((await api('/stories/' + second.id + '/media', 'GET', undefined, follower)).status, 404);
+
+  await api('/creators/' + follower.profile.username + '/relations/block', 'PUT', undefined, creator);
+  assert.equal((await api(mediaUrl, 'GET', undefined, follower)).status, 404);
+  await db.profile.update({ where: { id: creator.profile.id }, data: { isPrivate: false } });
+  assert.equal((await api(mediaUrl, 'GET', undefined, null)).status, 200);
+  await db.profile.update({ where: { id: creator.profile.id }, data: { suspended: true } });
+  assert.equal((await api(mediaUrl, 'GET', undefined, null)).status, 404);
+  await db.profile.update({ where: { id: creator.profile.id }, data: { suspended: false } });
+  await db.story.updateMany({ where: { profileId: creator.profile.id }, data: { expiresAt: new Date(Date.now() - 31 * 86400000) } });
+  const { StoriesService } = require('../dist/stories/stories.service.js');
+  await app.get(StoriesService).purge();
+  assert.equal(await db.story.count({ where: { profileId: creator.profile.id } }), 1);
+  assert.equal((await api('/me/story-highlights/' + album.id, 'DELETE', undefined, creator)).status, 200);
+  await app.get(StoriesService).purge();
+  assert.equal(await db.story.count({ where: { profileId: creator.profile.id } }), 0);
+
+  const quota = createHash('sha256').update('story-publish:' + creator.profile.id).digest('hex');
+  await db.rateBucket.update({ where: { key: quota }, data: { count: 9 } });
+  const last = await publish('image/png', photo);
+  assert.equal(last.status, 201);
+  const issued = await last.json();
+  assert.equal((await api('/stories/' + issued.id, 'DELETE', undefined, creator)).status, 200);
+  assert.equal((await publish('image/png', photo)).status, 409);
+});

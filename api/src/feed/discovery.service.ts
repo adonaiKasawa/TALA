@@ -19,6 +19,27 @@ import {
   logLoss,
   type Sample,
 } from './ranking.js';
+export const searchFilters = z.object({
+  kind: z.enum(['short', 'long']).optional(),
+  category: z.string().max(60).optional(),
+  language: z.string().max(35).optional(),
+  country: z
+    .string()
+    .regex(/^[A-Z]{2}$/)
+    .optional(),
+  sort: z.enum(['recent', 'popular', 'relevance']).default('relevance'),
+});
+export const trendFilters = z.object({
+  country: z
+    .string()
+    .regex(/^[A-Z]{2}$/)
+    .optional(),
+  region: z.enum(['africa', 'global']).default('global'),
+});
+const africanCountries =
+  'DZ AO BJ BW BF BI CV CM CF TD KM CG CD CI DJ EG GQ ER SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW EH'.split(
+    ' ',
+  );
 export const discoveryQuery = z
   .object({
     kind: z.enum(['short', 'long']).default('short'),
@@ -53,10 +74,24 @@ export class DiscoveryService {
         : {}),
     };
   }
-  async search(q: string, actor?: Principal) {
+  async search(
+    q: string,
+    actor?: Principal,
+    filters: z.infer<typeof searchFilters> = { sort: 'relevance' },
+  ) {
     const me = await this.feed.viewer(actor),
       excluded = await this.feed.exclusions(me?.id);
-    const where = await this.eligible(actor);
+    const where: Prisma.VideoWhereInput = {
+      AND: [
+        await this.eligible(actor),
+        {
+          ...(filters.kind ? { kind: filters.kind } : {}),
+          ...(filters.country ? { country: filters.country } : {}),
+          ...(filters.language ? { language: filters.language } : {}),
+          ...(filters.category ? { category: filters.category } : {}),
+        },
+      ],
+    };
     const [videos, creators, sounds, hashtagVideos] = await Promise.all([
       this.feed.db.video.findMany({
         where: {
@@ -72,9 +107,21 @@ export class DiscoveryService {
             },
           ],
         },
-        take: 30,
-        orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
-        select: { id: true },
+        take: filters.sort === 'relevance' ? 120 : 30,
+        orderBy: [
+          ...(filters.sort === 'popular'
+            ? [{ viewCount: 'desc' as const }]
+            : []),
+          { publishedAt: 'desc' },
+          { id: 'desc' },
+        ],
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          hashtags: true,
+          viewCount: true,
+        },
       }),
       this.feed.db.profile.findMany({
         where: {
@@ -115,7 +162,27 @@ export class DiscoveryService {
     ]);
     return {
       videos: await this.community.readableItems(
-        videos.map((v) => v.id),
+        (filters.sort === 'relevance'
+          ? videos.sort((a, b) => {
+              const score = (v: typeof a) =>
+                (v.title.toLocaleLowerCase() === q.toLocaleLowerCase()
+                  ? 100
+                  : 0) +
+                (v.title.toLocaleLowerCase().startsWith(q.toLocaleLowerCase())
+                  ? 30
+                  : 0) +
+                (v.hashtags.includes(q.replace(/^#/, '').toLocaleLowerCase())
+                  ? 20
+                  : 0) +
+                (v.title.toLocaleLowerCase().includes(q.toLocaleLowerCase())
+                  ? 10
+                  : 0);
+              return score(b) - score(a) || b.viewCount - a.viewCount;
+            })
+          : videos
+        )
+          .slice(0, 30)
+          .map((v) => v.id),
         actor,
       ),
       creators: creators.map((p) => ({
@@ -465,8 +532,20 @@ export class DiscoveryService {
         'Personnalisation réinitialisée ; abonnements, favoris et historique conservés.',
     };
   }
-  async trends(actor?: Principal) {
-    const eligible = await this.eligible(actor);
+  async trends(
+    actor?: Principal,
+    filters: z.infer<typeof trendFilters> = { region: 'global' },
+  ) {
+    const eligible: Prisma.VideoWhereInput = {
+      AND: [
+        await this.eligible(actor),
+        filters.country
+          ? { country: filters.country }
+          : filters.region === 'africa'
+            ? { country: { in: africanCountries } }
+            : {},
+      ],
+    };
     const videos = await this.feed.db.video.findMany({
       where: {
         AND: [
@@ -504,6 +583,12 @@ export class DiscoveryService {
         tags.set(tag, viewers);
       }
     return {
+      scope: {
+        region: filters.region,
+        country: filters.country || null,
+        windowDays: 7,
+        sampleLimit: 500,
+      },
       videos: await this.community.readableItems(
         sorted.slice(0, 20).map((v) => v.id),
         actor,

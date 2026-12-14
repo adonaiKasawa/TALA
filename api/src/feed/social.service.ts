@@ -15,7 +15,10 @@ import { recordAcquisition } from '../creator/metrics.js';
 
 @Injectable()
 export class SocialService {
-  constructor(private readonly feed: FeedService, private readonly notifications: NotificationsStore) {}
+  constructor(
+    private readonly feed: FeedService,
+    private readonly notifications: NotificationsStore,
+  ) {}
   async summary(id: string, actor?: Principal) {
     const v = await this.feed.requireReadable(id, actor);
     const me = await this.feed.viewer(actor);
@@ -51,7 +54,7 @@ export class SocialService {
     };
   }
   async react(id: string, kind: string, enabled: boolean, actor: Principal) {
-    await this.feed.requireReadable(id, actor);
+    const video = await this.feed.requireReadable(id, actor);
     const me = (await this.feed.viewer(actor, true))!;
     const db = this.feed.db;
     await db.$transaction(async (tx) => {
@@ -68,6 +71,26 @@ export class SocialService {
         await tx.videoReaction.deleteMany({
           where: { profileId: me.id, videoId: id, kind },
         });
+      if (kind === 'like' && video.profileId) {
+        if (enabled)
+          await this.notifications.create(tx, {
+            recipientId: video.profileId,
+            actorId: me.id,
+            kind: 'likes',
+            action: 'like',
+            key: `like:${me.id}:${id}`,
+            videoId: id,
+          });
+        else
+          await tx.notification.deleteMany({
+            where: {
+              recipientId: video.profileId,
+              actorId: me.id,
+              kind: 'likes',
+              videoId: id,
+            },
+          });
+      }
     });
     return { enabled };
   }
@@ -106,7 +129,12 @@ export class SocialService {
         });
         if (blocked) throw new NotFoundException('Profil indisponible.');
       }
-      const alreadyFollowed = enabled && kind === 'follow' ? await tx.creatorRelation.count({ where: { fromId: me.id, toId: target.id, kind: 'follow' } }) : 0;
+      const alreadyFollowed =
+        enabled && kind === 'follow'
+          ? await tx.creatorRelation.count({
+              where: { fromId: me.id, toId: target.id, kind: 'follow' },
+            })
+          : 0;
       if (enabled)
         await tx.creatorRelation.upsert({
           where: { fromId_toId_kind: { fromId: me.id, toId: target.id, kind } },
@@ -136,9 +164,16 @@ export class SocialService {
         await tx.creatorRelation.deleteMany({
           where: { fromId: me.id, toId: target.id, kind: 'follow_request' },
         });
-      if (enabled && kind === 'follow' && !alreadyFollowed) await recordAcquisition(tx, me.id, target.id);
+      if (enabled && kind === 'follow' && !alreadyFollowed)
+        await recordAcquisition(tx, me.id, target.id);
       if (enabled && ['follow', 'follow_request'].includes(kind))
-        await this.notifications.create(tx, { recipientId: target.id, actorId: me.id, kind: 'follows', action: kind === 'follow' ? 'follow' : 'request', key: `${kind}:${me.id}:${target.id}` });
+        await this.notifications.create(tx, {
+          recipientId: target.id,
+          actorId: me.id,
+          kind: 'follows',
+          action: kind === 'follow' ? 'follow' : 'request',
+          key: `${kind}:${me.id}:${target.id}`,
+        });
     });
     return { enabled, pending: kind === 'follow_request' };
   }
@@ -195,6 +230,7 @@ export class SocialService {
     if (
       !p ||
       p.suspended ||
+      me?.suspended ||
       (p.isPrivate &&
         p.id !== me?.id &&
         !(await db.creatorRelation.count({
@@ -203,11 +239,13 @@ export class SocialService {
       (await this.feed.exclusions(me?.id)).includes(p.id)
     )
       throw new NotFoundException('Profil indisponible.');
-    const excluded = await this.feed.exclusions(me?.id);
+    const own = p.id === me?.id;
+    const excluded = await this.feed.exclusions(me?.id, !own);
+    const visible = own ? { suspended: false, id: { notIn: excluded } } : profileVisibility(me?.id, excluded);
     const where =
       kind === 'followers'
-        ? { toId: p.id, from: profileVisibility(me?.id, excluded) }
-        : { fromId: p.id, to: profileVisibility(me?.id, excluded) };
+        ? { toId: p.id, from: visible }
+        : { fromId: p.id, to: visible };
     const [total, rows] = await Promise.all([
       db.creatorRelation.count({ where: { ...where, kind: 'follow' } }),
       db.creatorRelation.findMany({
@@ -221,7 +259,7 @@ export class SocialService {
       total,
       items: rows.map((r) => {
         const q = kind === 'followers' ? r.from : r.to;
-        return { username: q.username, displayName: q.displayName };
+        return { ...(own ? { id: q.id } : {}), username: q.username, displayName: q.displayName };
       }),
     };
   }
@@ -350,13 +388,30 @@ export class SocialService {
       });
       const recipients = new Map<string, 'comment' | 'reply' | 'mention'>();
       if (video.profileId) recipients.set(video.profileId, 'comment');
-      if (body.parentId) { const parent = await tx.videoComment.findUnique({ where: { id: body.parentId } }); if (parent) recipients.set(parent.profileId, 'reply'); }
+      if (body.parentId) {
+        const parent = await tx.videoComment.findUnique({
+          where: { id: body.parentId },
+        });
+        if (parent) recipients.set(parent.profileId, 'reply');
+      }
       const names = mentionedUsernames(body.text);
       if (names.length) {
-        const mentioned = await tx.profile.findMany({ where: { username: { in: names }, suspended: false }, select: { id: true } });
+        const mentioned = await tx.profile.findMany({
+          where: { username: { in: names }, suspended: false },
+          select: { id: true },
+        });
         for (const target of mentioned) recipients.set(target.id, 'mention');
       }
-      for (const [recipientId, action] of recipients) await this.notifications.create(tx, { recipientId, actorId: me.id, kind: action === 'mention' ? 'mentions' : 'comments', action, key: `comment:${comment.id}:${recipientId}`, videoId: id, commentId: comment.id });
+      for (const [recipientId, action] of recipients)
+        await this.notifications.create(tx, {
+          recipientId,
+          actorId: me.id,
+          kind: action === 'mention' ? 'mentions' : 'comments',
+          action,
+          key: `comment:${comment.id}:${recipientId}`,
+          videoId: id,
+          commentId: comment.id,
+        });
       return comment;
     });
     return { id: row.id };

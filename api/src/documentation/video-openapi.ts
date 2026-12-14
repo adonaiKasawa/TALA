@@ -25,6 +25,18 @@ export function videoPaths(): OpenAPIObject['paths'] {
       content: { 'application/json': { schema } },
     }) as RequestBodyObject;
   const paths: OpenAPIObject['paths'] = {
+    '/videos/{id}/thumbnail': {
+      get: {
+        tags: ['Lecture'],
+        security: [{}, { Bearer: [] }],
+        summary:
+          'Miniature visible avec URL signée cinq minutes, sans jeton de lecture',
+        parameters: [id],
+        responses: response,
+        description:
+          'Respecte la confidentialité et les blocages. La miniature d’une vidéo exclusive reste visible ; la lecture et le téléchargement conservent leur contrôle d’achat indépendant.',
+      },
+    },
     '/me/videos': {
       get: {
         ...secured,

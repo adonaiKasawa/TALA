@@ -74,8 +74,28 @@ export function notificationPaths(): OpenAPIObject['paths'] {
     '/me/notifications': {
       get: {
         ...op('Lister mon activité et son compteur de non-lus'),
+        description:
+          'Filtres appliqués avant pagination. Curseur signé lié aux filtres ; unread reste le total visible global, sans dépendre de la recherche.',
         parameters: [
           { name: 'cursor', in: 'query', schema: { type: 'string' } },
+          {
+            name: 'q',
+            in: 'query',
+            schema: { type: 'string', maxLength: 100 },
+          },
+          {
+            name: 'kind',
+            in: 'query',
+            schema: {
+              type: 'string',
+              enum: ['comments', 'mentions', 'likes', 'follows', 'payments'],
+            },
+          },
+          {
+            name: 'unreadOnly',
+            in: 'query',
+            schema: { type: 'string', enum: ['true', 'false'] },
+          },
         ],
       },
     },

@@ -34,6 +34,8 @@ const fields = {
   displayName: z.string().trim().min(1).max(80),
   avatarUrl: httpsUrl.nullable().optional(),
   bio: z.string().trim().max(500),
+  category: z.string().trim().max(60).optional(),
+  location: z.string().trim().max(100).optional(),
   links: z
     .array(
       z.strictObject({

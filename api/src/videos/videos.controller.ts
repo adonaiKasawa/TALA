@@ -234,6 +234,16 @@ export class VideosController {
   ) {
     return this.videos.retry(videoId.parse(id), actor);
   }
+  @OptionalAuth() @Get('videos/:id/thumbnail') async thumbnail(
+    @Param('id') id: string,
+    @CurrentPrincipal() actor?: Principal,
+  ) {
+    const v = await this.videos.readable(videoId.parse(id), actor);
+    return v.driver !== 'mux' ||
+      editRecipe.parse(v.editRecipe || {}).customCover
+      ? { thumbnail: this.videos.localUrl(v.id, 'thumbnail'), expiresIn: 300 }
+      : this.mux.thumbnail(v);
+  }
   @OptionalAuth() @Get('videos/:id/playback') async playback(
     @Param('id') id: string,
     @CurrentPrincipal() actor?: Principal,

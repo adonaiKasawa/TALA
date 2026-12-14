@@ -14,9 +14,10 @@ export const feedQuery = z
       .optional(),
     video: z.uuid().optional(),
     challenge: z.uuid().optional(),
+    sound: z.uuid().optional(),
     creator: z
       .string()
-      .regex(/^[a-zA-Z0-9_]{3,30}$/)
+      .regex(/^[a-zA-Z0-9_][a-zA-Z0-9_.]{1,28}[a-zA-Z0-9_]$/)
       .optional(),
     tag: z
       .string()

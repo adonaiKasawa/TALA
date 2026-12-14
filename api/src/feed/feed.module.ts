@@ -15,9 +15,11 @@ import { NotificationsModule } from '../notifications/notifications.module.js';
 import { NotificationsController } from './notifications.controller.js';
 import { CreatorController } from '../creator/creator.controller.js';
 import { CreatorService } from '../creator/creator.service.js';
+import { ExperienceController } from './experience.controller.js';
 @Module({
   imports: [DatabaseModule, VideosModule, NotificationsModule, BillingModule],
   controllers: [
+    ExperienceController,
     CreatorController,
     NotificationsController,
     CommunityController,

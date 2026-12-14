@@ -24,8 +24,11 @@ export class ProfilesService {
       displayName: profile.displayName,
       avatarUrl: profile.avatarUrl,
       bio: profile.bio,
+      category: profile.category,
+      location: profile.location,
       links: profile.links,
       isPrivate: profile.isPrivate,
+      verified: !!profile.verifiedAt,
       preferences: {
         languages: profile.languages,
         country: profile.country,
@@ -144,6 +147,12 @@ export class ProfilesService {
       : 0;
     return profile.isPrivate && !follower
       ? summary
-      : { ...summary, bio: profile.bio, links: profile.links };
+      : {
+          ...summary,
+          bio: profile.bio,
+          links: profile.links,
+          category: profile.category,
+          location: profile.location,
+        };
   }
 }

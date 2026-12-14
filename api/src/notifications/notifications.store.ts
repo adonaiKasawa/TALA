@@ -17,7 +17,10 @@ import type { z } from 'zod';
 
 @Injectable()
 export class NotificationsStore {
-  constructor(readonly db: Database, readonly config: PushConfig) {}
+  constructor(
+    readonly db: Database,
+    readonly config: PushConfig,
+  ) {}
   visibleWhere(recipientId: string): Prisma.NotificationWhereInput {
     return {
       recipientId,
@@ -118,6 +121,7 @@ export class NotificationsStore {
         | 'comment'
         | 'reply'
         | 'mention'
+        | 'like'
         | 'payment';
       key: string;
       videoId?: string;
@@ -179,10 +183,76 @@ export class NotificationsStore {
         skipDuplicates: true,
       });
   }
-  async list(profileId: string, cursor?: string) {
-    const scope = 'notifications:' + profileId,
+  async list(
+    profileId: string,
+    cursor?: string,
+    filters: {
+      q?: string;
+      kind?: (typeof notificationKinds)[number];
+      unreadOnly?: boolean;
+    } = {},
+  ) {
+    const filtered = !!(filters.q || filters.kind || filters.unreadOnly);
+    const scope =
+        'notifications:' +
+        profileId +
+        (filtered
+          ? ':' +
+            JSON.stringify([
+              filters.q || '',
+              filters.kind || '',
+              !!filters.unreadOnly,
+            ])
+          : ''),
       after = cursorDecode(cursor, scope),
-      where = { ...this.visibleWhere(profileId), inApp: true };
+      base = { ...this.visibleWhere(profileId), inApp: true },
+      where: Prisma.NotificationWhereInput = {
+        AND: [
+          base,
+          ...(filters.kind ? [{ kind: filters.kind }] : []),
+          ...(filters.unreadOnly ? [{ readAt: null }] : []),
+          ...(filters.q
+            ? [
+                {
+                  OR: [
+                    {
+                      actor: {
+                        username: {
+                          contains: filters.q,
+                          mode: 'insensitive' as const,
+                        },
+                      },
+                    },
+                    {
+                      actor: {
+                        displayName: {
+                          contains: filters.q,
+                          mode: 'insensitive' as const,
+                        },
+                      },
+                    },
+                    {
+                      video: {
+                        title: {
+                          contains: filters.q,
+                          mode: 'insensitive' as const,
+                        },
+                      },
+                    },
+                    {
+                      comment: {
+                        text: {
+                          contains: filters.q,
+                          mode: 'insensitive' as const,
+                        },
+                      },
+                    },
+                  ],
+                },
+              ]
+            : []),
+        ],
+      };
     const [rows, unread] = await Promise.all([
       this.db.notification.findMany({
         where: {
@@ -205,7 +275,7 @@ export class NotificationsStore {
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         take: 31,
       }),
-      this.db.notification.count({ where: { ...where, readAt: null } }),
+      this.db.notification.count({ where: { ...base, readAt: null } }),
     ]);
     const items = rows.slice(0, 30),
       last = items.at(-1);
@@ -265,6 +335,7 @@ export class NotificationsStore {
     return this.create(tx, {
       recipientId,
       kind: 'payments',
+      action: 'payment',
       key: 'payment:' + eventId + ':' + recipientId,
     });
   }

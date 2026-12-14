@@ -320,9 +320,13 @@ test('unsigned callback cannot credit; exact provider verification and idempoten
     await db.billingJournal.count({ where: { operationId: a.id } }),
     0,
   );
+  assert.equal(await db.notification.count({where:{dedupeKey:{startsWith:'payment:'+row.id+':'}}}),0);
   remote.amount = '10.00';
   await recheck(row, '0');
   await recheck(row, '0');
+  const receipts=await db.notification.findMany({where:{dedupeKey:{startsWith:'payment:'+row.id+':'}}});
+  assert.equal(receipts.length,2);
+  assert.ok(receipts.every(n=>n.kind==='payments'&&n.action==='payment'));
   const summary = await service.summary(actors.creator);
   assert.equal(summary.wallet.totalMinor, '700');
   assert.equal(summary.wallet.availableMinor, '0');
@@ -367,6 +371,11 @@ test('unknown POST is never resent; authenticated callback candidate can recover
 });
 test('exclusive gate protects playback/download; subscription does not unlock PPV; refund revokes', async () => {
   await service.setOffer(actors.creator, video.id, '12.50', true);
+  const preview = await fetch(base + '/videos/' + video.id + '/thumbnail');
+  assert.equal(preview.status, 200);
+  const previewData = await preview.json();
+  assert.ok(previewData.thumbnail);
+  assert.equal(previewData.url, undefined);
   assert.equal(
     (await fetch(base + '/videos/' + video.id + '/playback')).status,
     402,

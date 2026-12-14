@@ -200,6 +200,28 @@ export class MuxService {
       },
     });
   }
+  async thumbnail(v: Video) {
+    if (!v.muxPlaybackId)
+      throw new ServiceUnavailableException('Miniature en préparation.');
+    const { SignJWT, importPKCS8 } = await import('jose');
+    const c = this.config.value;
+    const key = await importPKCS8(
+      createPrivateKey(await readFile(c.MUX_SIGNING_PRIVATE_KEY_PATH!, 'utf8'))
+        .export({ type: 'pkcs8', format: 'pem' })
+        .toString(),
+      'RS256',
+    );
+    const token = await new SignJWT({ time: v.thumbnailTime })
+      .setProtectedHeader({ alg: 'RS256', kid: c.MUX_SIGNING_KEY_ID! })
+      .setSubject(v.muxPlaybackId)
+      .setAudience('t')
+      .setExpirationTime(Math.floor(Date.now() / 1000) + 300)
+      .sign(key);
+    return {
+      thumbnail: `https://image.mux.com/${v.muxPlaybackId}/thumbnail.jpg?token=${token}`,
+      expiresIn: 300,
+    };
+  }
   async playback(v: Video) {
     if (!v.muxPlaybackId)
       throw new ServiceUnavailableException('Lecture en préparation.');

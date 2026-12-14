@@ -12,6 +12,7 @@ import { z } from 'zod';
 import { Database } from '../database/database.service.js';
 import type { Principal } from '../auth/auth.metadata.js';
 import { IdentitySyncService } from '../auth/identity-sync.service.js';
+import { NotificationsStore } from '../notifications/notifications.store.js';
 import type { BillingOperation, Prisma } from '../generated/prisma/client.js';
 import { BillingConfig } from './billing-config.service.js';
 import { BillingAccess } from './billing-access.service.js';
@@ -88,6 +89,7 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
     private readonly access: BillingAccess,
     private readonly provider: FlexPayClient,
     private readonly identity: IdentitySyncService,
+    private readonly notifications: NotificationsStore,
   ) {}
   onModuleInit() {
     if (this.config.enabled) {
@@ -720,6 +722,16 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
       },
     });
     await this.audit(tx, 'provider', 'payment.settled', row.id);
+    for (const profileId of new Set(
+      [row.ownerProfileId, row.beneficiaryProfileId].filter(
+        (id): id is string => !!id,
+      ),
+    )) {
+      if (
+        await tx.profile.count({ where: { id: profileId, suspended: false } })
+      )
+        await this.notifications.payment(tx, profileId, row.id);
+    }
   }
   async poll() {
     if (!this.config.enabled || this.running) return;

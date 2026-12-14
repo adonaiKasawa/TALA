@@ -56,6 +56,7 @@ export class FeedService {
       input.language || '',
       input.country || '',
       ...(input.challenge ? [input.challenge] : []),
+      ...(input.sound ? ['sound:' + input.sound] : []),
     ]);
     const cursor = cursorDecode(input.cursor, scope);
     const excluded = await this.exclusions(viewer?.id);
@@ -85,6 +86,7 @@ export class FeedService {
       ...(!input.creator && !input.video ? { trial: false } : {}),
       ...(input.video ? { id: input.video } : {}),
       ...(input.challenge ? { challengeId: input.challenge } : {}),
+      ...(input.sound ? { soundId: input.sound } : {}),
       profile: {
         ...profileVisibility(viewer?.id, excluded),
         ...(input.creator ? { username: input.creator } : {}),

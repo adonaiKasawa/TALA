@@ -15,6 +15,7 @@ import { PushDevices } from '../notifications/push-devices.service.js';
 import {
   notificationSettings,
   registerDevice,
+  notificationKind,
 } from '../notifications/notification.schema.js';
 @Controller('me')
 export class NotificationsController {
@@ -29,10 +30,19 @@ export class NotificationsController {
   @Get('notifications') async list(
     @CurrentPrincipal() actor: Principal,
     @Query('cursor') cursor?: unknown,
+    @Query('q') q?: unknown,
+    @Query('kind') kind?: unknown,
+    @Query('unreadOnly') unreadOnly?: unknown,
   ) {
     return this.store.list(
       await this.me(actor),
       z.string().max(800).optional().parse(cursor),
+      {
+        q: z.string().trim().max(100).default('').parse(q),
+        kind: notificationKind.optional().parse(kind),
+        unreadOnly:
+          z.enum(['true', 'false']).optional().parse(unreadOnly) === 'true',
+      },
     );
   }
   @Get('notification-settings') async preferences(

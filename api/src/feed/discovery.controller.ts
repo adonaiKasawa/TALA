@@ -14,7 +14,12 @@ import {
   OptionalAuth,
   type Principal,
 } from '../auth/auth.metadata.js';
-import { DiscoveryService, discoveryQuery } from './discovery.service.js';
+import {
+  DiscoveryService,
+  discoveryQuery,
+  searchFilters,
+  trendFilters,
+} from './discovery.service.js';
 @Controller()
 export class DiscoveryController {
   constructor(private readonly service: DiscoveryService) {}
@@ -22,10 +27,15 @@ export class DiscoveryController {
     return this.service.page(discoveryQuery.parse(q), a);
   }
   @OptionalAuth() @Get('search') search(
-    @Query('q') q: unknown,
+    @Query() query: Record<string, unknown>,
     @CurrentPrincipal() a?: Principal,
   ) {
-    return this.service.search(z.string().trim().min(2).max(100).parse(q), a);
+    const { q, ...filters } = query;
+    return this.service.search(
+      z.string().trim().min(2).max(100).parse(q),
+      a,
+      searchFilters.strict().parse(filters),
+    );
   }
   @Get('me/creator-suggestions') suggestions(@CurrentPrincipal() a: Principal) {
     return this.service.suggestions(a);
@@ -34,9 +44,10 @@ export class DiscoveryController {
     return this.service.reset(a);
   }
   @OptionalAuth() @Get('discover/trends') trends(
+    @Query() query: unknown,
     @CurrentPrincipal() a?: Principal,
   ) {
-    return this.service.trends(a);
+    return this.service.trends(a, trendFilters.strict().parse(query));
   }
   @OptionalAuth() @Get('discover/challenges') challenges() {
     return this.service.challenges();

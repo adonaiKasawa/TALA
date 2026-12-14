@@ -8,6 +8,7 @@ import { ProfilesModule } from './profiles/profiles.module.js';
 import { HealthController } from './health/health.controller.js';
 import { VideosModule } from './videos/videos.module.js';
 import { FeedModule } from './feed/feed.module.js';
+import { StoriesModule } from './stories/stories.module.js';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { FeedModule } from './feed/feed.module.js';
     ProfilesModule,
     VideosModule,
     FeedModule,
+    StoriesModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],
